@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信頼性工学 2026｜授業資料</title>
+<meta name="description" content="日本大学 情報科学専攻「信頼性工学」2026年度の授業資料。教科書『ディペンダビリティ保証入門』の紹介と、各回のスライドを掲載します。">
+<style>
+  :root { --ink: #2b3033; --muted: #646b6f; --accent: #00798a; --paper: #fbfbf9; --soft: #eef4f5; --line: #d5dcde; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, "Yu Gothic", sans-serif;
+    font-size: 16px; line-height: 1.85; overflow-wrap: anywhere;
+  }
+  a { color: var(--accent); text-underline-offset: 0.2em; }
+  a:hover { color: var(--ink); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  header, main, footer { max-width: 920px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+  header { padding-top: 56px; padding-bottom: 28px; border-bottom: 3px solid var(--accent); }
+  .label { margin: 0 0 6px; color: var(--muted); font-size: 0.88rem; }
+  h1 { margin: 0; font-size: 2.1rem; line-height: 1.3; letter-spacing: 0.02em; }
+  .lead { margin: 14px 0 0; max-width: 40em; }
+  nav { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.92rem; }
+  h2 { margin: 52px 0 14px; font-size: 1.35rem; padding-left: 12px; border-left: 5px solid var(--accent); line-height: 1.4; }
+  p { margin: 0 0 14px; }
+  ul { margin: 0 0 14px; padding-left: 1.4em; }
+  .goal { margin: 0 0 16px; padding: 14px 18px; background: var(--soft); border-left: 4px solid var(--accent); font-weight: 700; }
+  .book { display: grid; grid-template-columns: 190px 1fr; gap: 28px; align-items: start; }
+  .book img { width: 100%; height: auto; border: 1px solid var(--line); }
+  .book h3 { margin: 0 0 2px; font-size: 1.3rem; line-height: 1.4; }
+  .sub { margin: 0 0 10px; color: var(--muted); }
+  .credit { color: var(--muted); font-size: 0.82rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; line-height: 1.6; margin-bottom: 14px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 0.84rem; color: var(--muted); font-weight: 700; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  #lectures td:nth-child(1), #lectures td:nth-child(2), #lectures td:nth-child(4), #lectures td:nth-child(5), #lectures td:nth-child(6) { white-space: nowrap; }
+  #lectures a { font-weight: 700; }
+  .small { color: var(--muted); font-size: 0.88rem; }
+  footer { margin-top: 64px; padding-top: 18px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
+  @media (max-width: 600px) {
+    header { padding-top: 36px; }
+    h1 { font-size: 1.7rem; }
+    .book { grid-template-columns: 1fr; }
+    .book img { max-width: 170px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="label">日本大学 情報科学専攻　2026年度後期</p>
+  <h1>信頼性工学 2026</h1>
+  <p class="lead">システムの信頼性や安全性を分析し、モデルで表し、保証する手法を学ぶ授業です。教科書の紹介と、各回のスライドを掲載します。</p>
+  <nav aria-label="ページ内">
+    <a href="#about">授業について</a>
+    <a href="#book">教科書</a>
+    <a href="#lectures">各回のスライド</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about">
+    <h2>授業について</h2>
+    <p class="goal">システムの信頼性や安全性の分析・モデリング・保証の手法を学ぶ</p>
+    <p>扱う手法は、次の3つに分かれます。</p>
+    <ul>
+      <li><b>安全分析</b>：FTA・FMEA、Attack Tree・TARA、STAMP/STPA、STPA-Sec</li>
+      <li><b>MBSE</b>：SysML・UAFによるアーキテクチャの記述</li>
+      <li><b>アシュアランスケース</b>：GSN記法、D-Caseによる合意形成</li>
+    </ul>
+    <p>ある手法の成果物は、次の手法の入力になります。安全分析で得たハザードや安全制約をもとに設計を進め、分析と設計の結果を、安全性を論証するための証拠として使います。第11・12回の総合演習では、L4自動駐車システムを題材に、すべての手法を通して適用します。</p>
+    <p class="small">担当：松野 裕（日本大学）</p>
+  </section>
+
+  <section id="book">
+    <h2>教科書</h2>
+    <div class="book">
+      <img src="slides/img/book_cover_9784339029598.jpg" alt="『ディペンダビリティ保証入門』の表紙" width="194" height="286">
+      <div>
+        <h3>ディペンダビリティ保証入門</h3>
+        <p class="sub">安全分析・MBSE・アシュアランスケースによる統合アプローチ</p>
+        <p>松野 裕・高井 利憲・岡本 圭史 共著<br>
+        コロナ社、2026年9月25日発行、A5判196ページ<br>
+        ISBN 978-4-339-02959-8</p>
+        <p>自動運転のように、運用中も環境やソフトウェアが変わり続けるシステムの安全性を、どう保証するかを扱う本です。安全分析、MBSE、アシュアランスケースを一冊で解説し、第6章の総合演習で、1つのシステムにすべての手法を適用します。</p>
+        <p><a href="https://www.coronasha.co.jp/np/isbn/9784339029598/">コロナ社の書籍ページ</a></p>
+        <p class="credit">書誌情報・表紙画像：コロナ社</p>
+      </div>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>章</th><th>題名</th><th>授業で扱う回</th></tr></thead>
+      <tbody>
+        <tr><td>1章</td><td>ディペンダビリティの基礎</td><td>第1回</td></tr>
+        <tr><td>2章</td><td>安全分析の基本手法：FTAとFMEA</td><td>第2〜4回</td></tr>
+        <tr><td>3章</td><td>安全分析手法STAMP/STPA</td><td>第5〜6回</td></tr>
+        <tr><td>4章</td><td>モデルベースシステムズエンジニアリング</td><td>第7〜8回</td></tr>
+        <tr><td>5章</td><td>アシュアランスケースとD-Caseによる合意形成</td><td>第9〜10回</td></tr>
+        <tr><td>6章</td><td>総合演習：自動運転システムの安全性分析と保証</td><td>第11〜12回</td></tr>
+        <tr><td>7章</td><td>まとめと今後の展望</td><td>第13回</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="lectures">
+    <h2>各回のスライド</h2>
+    <p>題名を選ぶと、スライドをブラウザで読めます。スライドのページで F キーか「発表モード」を押すと、1枚ずつ全画面で表示します。</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>回</th><th>日付</th><th>題名</th><th>教科書</th><th>形式</th><th>スライド</th></tr></thead>
+      <tbody>
+        <tr><td>OD</td><td>9/16〜24</td><td>信頼性工学の現在</td><td>—</td><td>オンデマンド</td><td>—</td></tr>
+        <tr><td>1</td><td>9/25</td><td><a href="slides/lec01.html">イントロダクション：ディペンダビリティの基礎</a></td><td>1章</td><td>オンデマンド</td><td>38枚</td></tr>
+        <tr><td>2</td><td>10/2</td><td><a href="slides/lec02.html">FTA（故障木解析）の基礎</a></td><td>2章</td><td>対面</td><td>33枚</td></tr>
+        <tr><td>3</td><td>10/9</td><td><a href="slides/lec03.html">FTAの定量分析とFMEAの基礎</a></td><td>2章</td><td>対面</td><td>46枚</td></tr>
+        <tr><td>4</td><td>10/16</td><td><a href="slides/lec04.html">Attack TreeとTARA：セキュリティ分析</a></td><td>2章</td><td>対面</td><td>36枚</td></tr>
+        <tr><td>5</td><td>10/23</td><td><a href="slides/lec05.html">STAMP/STPA：新しい安全分析手法</a></td><td>3章</td><td>対面</td><td>45枚</td></tr>
+        <tr><td>6</td><td>11/6</td><td><a href="slides/lec06.html">STPAの実践とSTPA-Sec</a></td><td>3章</td><td>対面</td><td>32枚</td></tr>
+        <tr><td>7</td><td>11/13</td><td><a href="slides/lec07.html">システムズエンジニアリングの基礎</a></td><td>4章</td><td>対面</td><td>37枚</td></tr>
+        <tr><td>8</td><td>11/20</td><td>MBSEとUAFによるアーキテクチャ設計</td><td>4章</td><td>対面</td><td>—</td></tr>
+        <tr><td>9</td><td>11/27</td><td>アシュアランスケースとGSN記法</td><td>5章</td><td>対面</td><td>—</td></tr>
+        <tr><td>10</td><td>12/4</td><td>D-Caseによる合意形成と適用事例</td><td>5章</td><td>対面</td><td>—</td></tr>
+        <tr><td>11</td><td>12/11</td><td>総合演習（前半）：従来手法とSTPA</td><td>6章</td><td>対面</td><td>—</td></tr>
+        <tr><td>12</td><td>12/18</td><td>総合演習（後半）：MBSEとアシュアランスケース</td><td>6章</td><td>対面</td><td>—</td></tr>
+        <tr><td>13</td><td>12/25</td><td>まとめと今後の展望</td><td>7章</td><td>対面</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">掲載しているのは学生配布用の版で、演習の解答例は含みません。これからの回は、授業の後に追加します。</p>
+  </section>
+</main>
+
+<footer>
+  <p>松野 裕（日本大学）　<a href="https://www.matsulab.org/">松野研究室</a></p>
+</footer>
+</body>
+</html>
