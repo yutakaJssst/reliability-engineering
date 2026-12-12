@@ -122,6 +122,15 @@ svg.viz{width:100%;height:auto;display:block;user-select:none}
 .rf-wave{stroke:var(--blue);fill:none;stroke-width:2;stroke-dasharray:4 4;animation:flowDash .7s linear infinite}
 @keyframes flowDash{to{stroke-dashoffset:-26}}
 @keyframes pulseEdge{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+.mission-bar{background:#f8fbff;border-bottom:1px solid var(--line);padding:5px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.psu-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:5px 7px;background:var(--well);border:1px solid var(--line);border-radius:5px;margin-top:4px;font-size:12px}
+.psu-row input[type=range]{flex:1;min-width:120px;accent-color:var(--pwr)}
+.thumb-grid{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:6px;margin:6px 0}
+.thumb-card{border:1px solid var(--line);border-radius:5px;background:#0f172a;padding:3px;display:flex;flex-direction:column;gap:2px}
+.thumb-card canvas{width:100%;height:auto;border-radius:3px;display:block}
+.thumb-cap{font-size:10px;color:#cbd5e1;font-family:var(--mono);display:flex;justify-content:space-between;gap:4px;padding:0 2px}
+canvas.rad-full{width:100%;height:165px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.resv-item{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--well);border-radius:4px;margin-top:3px;font-family:var(--mono);font-size:11.5px}
 /* Responsive */
 @media(max-width:1180px){
 .stage-grid.split{grid-template-columns:1fr}
@@ -187,6 +196,21 @@ label{min-height:36px}
 <div class="notice">
 <span>※ 電力・バッテリ容量・軌道周期・送信時間などの数値は演習用モデル値です（実機計測値の代替ではありません）。図はすべてオリジナルSVGで描画しています。</span>
 <span id="top_status_pill" class="pill blue">RDS-3配線: 3個直列（実機確認済）</span>
+</div>
+<div id="mission_bar" class="mission-bar">
+<span id="mb_badge" class="pill blue">情報班：予約撮影</span>
+<div id="mb_cam_btns" class="ctrl-group">
+<button id="mb_resv3" class="primary sm">撮影予約 (+3分)</button>
+<button id="mb_reqdata_c" class="sm">保存データ要求</button>
+<button id="mb_tlm_c" class="sm">TLM取得</button>
+</div>
+<div id="mb_rad_btns" class="ctrl-group hide">
+<button id="mb_start_rad" class="primary sm">ミッション開始 (MODE_MISSION)</button>
+<button id="mb_reqdata_r" class="sm">保存データ要求</button>
+<button id="mb_tlm_r" class="sm">TLM取得</button>
+</div>
+<span id="mb_stat" class="small mono" style="margin-left:auto">予約: 0件 / 保存画像: 0枚</span>
+<button id="mb_open_gs" class="sm">地上局パネル</button>
 </div>
 <div id="blind_banner" class="blind-banner hide">
 <span><strong>運用者ブラインド表示中</strong>：衛星内部の真値（実電圧・内部故障・真時刻・内部モード）は非表示です。受信済みテレメトリとACK/NACKから判断してください。</span>
@@ -439,7 +463,12 @@ label{min-height:36px}
 <input type="checkbox" id="b_bat_in" checked>
 </label>
 </div>
-<div id="bench_insp_note" class="small">通電前の目視・導通確認を模擬します（場面Aでは軌道上構成に固定）。</div>
+<div id="psu_bar" class="psu-row">
+<label><input type="checkbox" id="b_psu_on"> 可変安定化電源 (試験T3)</label>
+<input type="range" id="b_psu_v" min="3.00" max="4.20" step="0.05" value="3.90" disabled aria-label="可変安定化電源電圧">
+<b id="b_psu_val" class="mono">3.90 V</b>
+</div>
+<div id="bench_insp_note" class="small">通電前の目視・導通確認および可変電源による電圧低下試験を模擬します（場面Aでは軌道上構成に固定）。</div>
 </div>
 </div>
 </div>
@@ -811,6 +840,16 @@ label{min-height:36px}
 </div>
 </div>
 </div>
+<div id="orb_rad_panel" class="phys-box hide" style="margin-top:10px">
+<h3>
+<span>放射線観測プロット（RE1〜RE3・SAA 検出）</span>
+<span id="orb_rad_pill" class="pill grey">データなし</span>
+</h3>
+<canvas id="orb_rad_canvas" class="rad-full" width="840" height="165"></canvas>
+<div id="orb_rad_meta" class="small mono" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px">
+<span>最新観測値: —</span><span>SAA警戒閾値: 15.0 cps（赤破線）</span><span>凡例: 橙実線=地上局受信 / 青破線=衛星記録済</span>
+</div>
+</div>
 <div class="phys-box" style="margin-top:10px">
 <h3>
 <span>RF パケットフレーム・インスペクタ（直近フレーム）</span>
@@ -1012,6 +1051,13 @@ label{min-height:36px}
 <option value="oob">帯域外</option>
 </select>
 </div>
+<div class="f-row">
+<label for="d_xbee_rec">通信機無応答時の再初期化</label>
+<select id="d_xbee_rec">
+<option value="0">OFF</option>
+<option value="30">ON（30秒）</option>
+</select>
+</div>
 </div>
 <div class="grp" data-lens="elec">
 <h4>ミッション観測パラメータ</h4>
@@ -1080,6 +1126,10 @@ label{min-height:36px}
 <label><input type="checkbox" id="f_badcrc"> 次回コマンドCRC破損</label>
 </div>
 <div class="f-row left">
+<button id="f_xbee_hang" class="sm danger">XBee無応答 (ハング)</button>
+<button id="f_xbee_unhang" class="sm">XBeeハング解除</button>
+</div>
+<div class="f-row left">
 <button id="f_xtalk" class="sm">他班混信 (GS-2→SAT-2) 発生</button>
 <button id="f_clear_all" class="sm">全故障をクリア</button>
 </div>
@@ -1113,6 +1163,10 @@ label{min-height:36px}
 <button id="c_send" class="primary">送信</button>
 </div>
 </div>
+<div id="gs_resv_box" class="grp hide">
+<h4>待機中の撮影予約 <span id="gs_resv_cnt" class="small">0件</span></h4>
+<div id="gs_resv_list" class="small"></div>
+</div>
 <div class="grp">
 <h4>最新受信テレメトリ <span id="gs_tlm_age" class="small">未受信</span></h4>
 <div id="g_tlm" class="small">まだテレメトリを受信していません。</div>
@@ -1122,6 +1176,7 @@ label{min-height:36px}
 <div class="f-row left" id="truth_row">
 <label><input type="checkbox" id="truth"> 真の時刻を表示</label>
 </div>
+<div id="img_thumbs" class="thumb-grid hide"></div>
 <canvas id="rad_chart" class="rad-mini hide" width="340" height="96"></canvas>
 <div id="g_data" class="small">まだデータを受信していません。</div>
 </div>
@@ -1211,7 +1266,8 @@ let uiState = {
  lens: 'all',      // 'all' | 'elec' | 'info' | 'blind'
  probe: 'rds_test',
  buses: { pwr: true, spi: true, i2c: true, uart: true, adc: true, rf: true },
- predLocked: false
+ predLocked: false,
+ lastThumbKey: ''
 };
 function createInitialState(scene, mission){
  const isA = scene === 'A';
@@ -1225,12 +1281,14 @@ function createInitialState(scene, mission){
   stowed: isA,                   // Scene A Deployer stowed
   rds3Model: 'series3',          // Confirmed real hardware default: 3-in-series
   bInsul: 'ok', bPol: 'ok', bAnt: 'ok', bBatIn: true,
+  psuOn: false, psuV: 3.90,
   fuseTripped: false, shortHeat: 0,
   soc: 0.8, damaged: false, cutoff: false, powered: false,
   loadW: 0, chargeW: 0, disMa: 0, chgMa: 0, busV: 0,
   lowUnderSec: 0, glitch: 0, vBuf: [],
   bootT: 0, booted: false, mode: 'OFF', lowAuto: false,
   offset: 0, waitElapsed: 0, hung: false, hungSince: 0,
+  xbeeHung: false, xbeeHangSince: 0, xbeeCyclePulse: 0,
   transHist: [], lastTrans: null,
   reservations: [], store: [], used: 0, lastMeas: -1e9,
   tx: null, q: [], dl: false, dlTlm: false, dlFail: 0,
@@ -1272,6 +1330,7 @@ function readParams(){
   order: $('d_order').value,
   gsBlock: $('d_gsblock').value === 'block',
   freqSetting: $('d_freq').value,
+  xbeeRecSec: +$('d_xbee_rec').value || 0,
   interval: Math.max(1, +$('d_int').value || 1)
  };
  F = {
@@ -1293,8 +1352,10 @@ function readParams(){
   S.bPol = $('b_pol').value;
   S.bAnt = $('b_ant').value;
   S.bBatIn = $('b_bat_in').checked;
+  S.psuOn = $('b_psu_on').checked;
+  S.psuV = +$('b_psu_v').value || 3.90;
  } else {
-  S.bInsul = 'ok'; S.bPol = 'ok'; S.bAnt = 'ok'; S.bBatIn = true; S.ext = false;
+  S.bInsul = 'ok'; S.bPol = 'ok'; S.bAnt = 'ok'; S.bBatIn = true; S.ext = false; S.psuOn = false;
  }
 }
 function rdsEff(i){
@@ -1320,6 +1381,7 @@ function radiation(p){
  return Math.round(v * 10) / 10;
 }
 function trueVoltage(){
+ if (S.scene === 'B' && S.psuOn) return Math.max(P.vMin, S.psuV - P.sagVperW * S.loadW);
  if (!S.bBatIn) return 0;
  return Math.max(P.vMin, P.vMin + (P.vMax - P.vMin) * S.soc - P.sagVperW * S.loadW);
 }
@@ -1451,7 +1513,8 @@ function step(){
  S.vBuf.push(vTrue);
  if (S.vBuf.length > 180) S.vBuf.shift();
  const vObc = obcPerceivedVoltage();
- if (D.lowV > 0 && S.bBatIn && vObc <= D.lowV){
+ const hasSrc = S.bBatIn || (S.scene === 'B' && S.psuOn);
+ if (D.lowV > 0 && hasSrc && vObc <= D.lowV){
   S.lowUnderSec++;
  } else {
   S.lowUnderSec = 0;
@@ -1468,7 +1531,9 @@ function step(){
  } else {
   S.cutoff = false;
  }
- const powered = path && !S.cutoff && S.bBatIn && S.soc > 0 && !S.fuseTripped && !(hwFault && S.shortHeat > 0);
+ if (S.xbeeCyclePulse > 0) S.xbeeCyclePulse--;
+ const hasEnergy = S.soc > 0 || (S.scene === 'B' && S.psuOn);
+ const powered = path && !S.cutoff && hasSrc && hasEnergy && !S.fuseTripped && !(hwFault && S.shortHeat > 0);
  if (powered && !S.powered){
   boot('給電開始・OBC起動');
  }
@@ -1521,7 +1586,14 @@ function step(){
       return false;
      }
      const p = position(S.t);
-     if (storeItem({ k: 'img', resv: r.time, stamp: now, real: S.t, pos: p.label, from: r.from }, P.imgUnits)){
+     const imgObj = {
+      k: 'img', resv: r.time, stamp: now, real: S.t, pos: p.label,
+      lat: p.lat, lon: p.lon, sun: S.sun, scene: S.scene,
+      tumbleDeg: Math.round(Math.random() * 360),
+      earthPitch: Math.round(Math.random() * 140 - 70),
+      seed: ((S.t + 1) * 2654435761) >>> 0, from: r.from
+     };
+     if (storeItem(imgObj, P.imgUnits)){
       log('sat', '予約撮影実行・保存（予約 ' + fmt(r.time) + ' / OBC時刻 ' + fmt(now) + '）。');
      }
      useJ += P.camJ;
@@ -1534,9 +1606,15 @@ function step(){
     storeItem({ k: 'rec', stamp: obcTime(), real: S.t, pos: p.label, val: radiation(p) }, 1);
     useJ += P.measJ;
    }
+   if (S.xbeeHung && D.xbeeRecSec > 0 && S.t - S.xbeeHangSince >= D.xbeeRecSec){
+    S.xbeeHung = false;
+    S.xbeeCyclePulse = 3;
+    S.dlFail = 0;
+    log('sat', '通信機電源再投入（再初期化）実行');
+   }
    if (!txAllowed()){
     stopTx();
-   } else {
+   } else if (!S.xbeeHung && S.xbeeCyclePulse === 0){
     if (!S.tx && !S.q.length){
      if (S.dl){
       if (!link){
@@ -1685,9 +1763,9 @@ function sendCommand(override){
   dirty = true; return;
  }
  log('gs', 'コマンド送信：' + head + (crcOk ? '' : ' [CRC異常]'));
- if (!S.powered || S.hung || (S.scene === 'B' && S.bAnt === 'open') || Math.random() < F.loss){
+ if (!S.powered || S.hung || S.xbeeHung || S.xbeeCyclePulse > 0 || (S.scene === 'B' && S.bAnt === 'open') || Math.random() < F.loss){
   recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'DROP');
-  log('env', '応答なし（未到達または衛星無応答）。');
+  log('env', S.xbeeHung ? '応答なし（通信機無応答）。' : '応答なし（未到達または衛星無応答）。');
   dirty = true; return;
  }
  if (D.order === 'data' && S.dl && (S.tx || S.q.length)){
@@ -1792,8 +1870,10 @@ function computeDmm(pt){
   const v33 = S.powered ? 3.30 : 0.00;
   return { lbl: '3.3V ライン (センサ/XBee)', val: v33.toFixed(2) + ' V', sub: S.powered ? '正常出力（3.3V Conv動作中）' : '給電なし' };
  }
- const vb = S.bBatIn ? trueVoltage() : 0;
- return { lbl: 'バッテリ端子 (BAT +/-)', val: (S.bPol === 'rev' && S.scene === 'B' ? '-' : '') + vb.toFixed(2) + ' V', sub: S.bBatIn ? ('残量 ' + Math.round(S.soc * 100) + '%' + (S.bPol === 'rev' && S.scene === 'B' ? ' ※極性逆転' : '')) : 'バッテリ未装着' };
+ const vb = (S.bBatIn || (S.scene === 'B' && S.psuOn)) ? trueVoltage() : 0;
+ const sub = (S.scene === 'B' && S.psuOn) ? ('可変安定化電源モード（設定 ' + S.psuV.toFixed(2) + 'V）')
+  : (S.bBatIn ? ('残量 ' + Math.round(S.soc * 100) + '%' + (S.bPol === 'rev' && S.scene === 'B' ? ' ※極性逆転' : '')) : 'バッテリ未装着');
+ return { lbl: 'バッテリ端子 (BAT +/-)', val: (S.bPol === 'rev' && S.scene === 'B' ? '-' : '') + vb.toFixed(2) + ' V', sub };
 }
 function render(){
  const blind = uiState.lens === 'blind' && S.scene === 'A';
@@ -1819,7 +1899,7 @@ function render(){
  } else {
   $('k_pow').innerHTML = S.powered ? '<span style="color:var(--ok)">あり</span>' : '<span style="color:var(--ng)">なし</span>';
   $('k_bus').textContent = S.busV.toFixed(2) + 'V';
-  $('k_bat').textContent = (S.bBatIn ? vTrue.toFixed(2) + 'V (' + Math.round(S.soc * 100) + '%)' : '未装着');
+  $('k_bat').textContent = (S.scene === 'B' && S.psuOn) ? (vTrue.toFixed(2) + 'V (可変電源)') : (S.bBatIn ? vTrue.toFixed(2) + 'V (' + Math.round(S.soc * 100) + '%)' : '未装着');
   $('k_chg').textContent = S.chgMa + 'mA';
   $('k_temp').innerHTML = temp > 60 ? '<span style="color:var(--ng)">' + temp + '℃</span>' : (temp + '℃');
   $('k_mode').textContent = modeLabel() + (S.hung ? ' [無応答]' : '') + (S.tx ? ' [TX:' + S.tx.kind + ']' : '');
@@ -1829,14 +1909,30 @@ function render(){
  const cyc = recentCycles();
  $('k_cycle_pill').textContent = '遷移: ' + cyc + '回 / 2分';
  $('k_cycle_pill').className = 'pill ' + (cyc >= 6 ? 'warn' : 'grey');
+ renderMissionBar(blind);
  renderPhysical(p1, p2, p3, fq, blind);
  renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind);
- renderOrbitAndPackets(fq);
+ renderOrbitAndPackets(fq, blind);
  renderFsm(blind);
  renderWaveform(blind);
  renderGroundStation(blind);
  renderLog();
  dirty = false;
+}
+function renderMissionBar(blind){
+ const isCam = S.mission === 'camera';
+ $('mb_badge').textContent = isCam ? '情報班：予約撮影' : '電子班：放射線観測';
+ $('mb_badge').className = 'pill ' + (isCam ? 'blue' : 'pwr');
+ $('mb_cam_btns').classList.toggle('hide', !isCam);
+ $('mb_rad_btns').classList.toggle('hide', isCam);
+ if (isCam){
+  const resvN = blind ? (S.tlm ? S.tlm.resv + '(TLM)' : '?') : S.reservations.length;
+  const imgN = blind ? (S.tlm ? S.tlm.stored + '(TLM)' : '?') : S.store.filter(x => x.k === 'img').length;
+  $('mb_stat').textContent = '予約: ' + resvN + '件 / 衛星保存画像: ' + imgN + '枚 / 受信済: ' + S.rxImg.length + '枚';
+ } else {
+  const recN = blind ? (S.tlm ? S.tlm.stored + '(TLM)' : '?') : S.store.filter(x => x.k === 'rec').length;
+  $('mb_stat').textContent = '間隔: ' + D.interval + 's / 衛星保存: ' + recN + '件 / 受信済: ' + S.rxRecCount + '件';
+ }
 }
 function renderPhysical(p1, p2, p3, fq, blind){
  const isA = S.scene === 'A';
@@ -1871,8 +1967,8 @@ function renderPhysical(p1, p2, p3, fq, blind){
   else $('rds3_pin').setAttribute('x', pressed ? '234' : '239');
  });
  $('pcb_mis_txt').textContent = S.mission === 'camera' ? 'カメラ (予約撮影)' : '放射線センサ (計数)';
- $('pcb_rf_txt').textContent = (isA ? 'UHF ' : 'XBee ') + fq.label + ' (UART)';
- $('pcb_tx_led').setAttribute('fill', S.tx && !blind ? '#005bbb' : '#cbd5e1');
+ $('pcb_rf_txt').textContent = (isA ? 'UHF ' : 'XBee ') + fq.label + (S.xbeeHung && !blind ? ' [HANG]' : ' (UART)');
+ $('pcb_tx_led').setAttribute('fill', S.xbeeHung && !blind ? '#c62828' : (S.tx && !blind ? '#005bbb' : '#cbd5e1'));
  $('pcb_ant_txt').textContent = S.bAnt === 'open' ? 'SMAアンテナ: 未接続' : 'SMAアンテナ: 接続済';
  $('pcb_ant_txt').setAttribute('fill', S.bAnt === 'open' ? '#c62828' : '#0d7a5f');
  $('pcb_sw_st').textContent = S.sw ? 'ON' : 'OFF';
@@ -1900,7 +1996,10 @@ function renderPhysical(p1, p2, p3, fq, blind){
   el.setAttribute('stroke-width', active ? '2.4' : '1');
  });
  $('btn_fuse_rst').classList.toggle('hide', !S.fuseTripped);
- ['b_insul','b_pol','b_ant','b_bat_in'].forEach(id => $(id).disabled = isA);
+ ['b_insul','b_pol','b_ant','b_bat_in','b_psu_on'].forEach(id => $(id).disabled = isA);
+ $('b_psu_v').disabled = isA || !S.psuOn;
+ $('b_psu_val').textContent = (S.psuOn && !isA ? S.psuV : (+$('b_psu_v').value || 3.9)).toFixed(2) + ' V';
+ $('psu_bar').classList.toggle('lens-dim', isA);
 }
 function setWire(id, state){
  const el = $(id); if (!el) return;
@@ -1920,7 +2019,7 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
  $('l1_cdh_clk').textContent = blind ? 'OBC: 非公開' : (S.powered ? 'OBC: ' + fmt(obcTime()) : 'OBC: --');
  $('l1_sens_temp').textContent = blind ? '-- ℃' : (temp + ' ℃');
  $('l1_comm_freq').textContent = fq.label + (fq.oob ? ' [帯域外]' : '');
- $('l1_comm_tx').textContent = S.tx && !blind ? ('送信中: ' + S.tx.kind) : (txAllowed() ? '送信待機' : 'RF抑止');
+ $('l1_comm_tx').textContent = S.xbeeHung && !blind ? 'HANG (無応答)' : (S.tx && !blind ? ('送信中: ' + S.tx.kind) : (txAllowed() ? '送信待機' : 'RF抑止'));
  $('l1_gs_link').textContent = S.link ? '可視：交信可' : '可視外 (LOS)';
  $('l1_gs_link').setAttribute('fill', S.link ? '#0d7a5f' : '#9a6000');
  $('l1_gs_tlm').textContent = S.tlm ? ('最終TLM: ' + fmt(S.tlm.rx)) : '最終TLM: 未受信';
@@ -1948,7 +2047,7 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
  setWire('w_sw_chg', chgOn ? 'on' : 'cut');
  setWire('w_chg_ic', chgOn ? 'on' : 'cut');
  setWire('w_ic_bat', chgOn ? 'on' : 'cut');
- const d1 = S.bBatIn && S.soc > 0 && !S.cutoff && !S.fuseTripped;
+ const d1 = (S.bBatIn || (S.scene === 'B' && S.psuOn)) && (S.soc > 0 || (S.scene === 'B' && S.psuOn)) && !S.cutoff && !S.fuseTripped;
  const d2 = d1 && !p2;
  const d3 = d2 && !p1;
  const d4 = isSeries3 ? (d3 && !p3) : d3;
@@ -1962,15 +2061,15 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
  setWire('w_5v_obc', S.powered ? 'on' : 'cut');
  setWire('w_33v_sens', S.powered ? 'on' : 'cut');
  setWire('w_obc_mem', S.powered ? 'on' : 'cut');
- setWire('w_obc_rf', S.powered ? 'on' : 'cut');
+ setWire('w_obc_rf', (S.powered && S.xbeeCyclePulse === 0) ? 'on' : 'cut');
  const solW = (S.scene === 'A' && S.sun) ? (P.solarW * (F.solar ? 0.5 : 1)) : 0;
  $('n_solar_v').textContent = solW.toFixed(2) + ' W';
  $('n_ext_v').textContent = S.scene === 'B' ? (S.ext ? '1.00 W' : '未接続') : '軌道上なし';
  $('n_srcsw_st').textContent = S.pwrSrc;
  $('n_cschg_ma').textContent = S.chgMa + ' mA';
  $('n_chg_st').textContent = chgOn ? '充電中' : (S.rds3Model === 'diagram' && p3 ? '(-)側遮断' : '待機');
- $('n_bat_v').textContent = blind ? '---' : (S.bBatIn ? vTrue.toFixed(2) + 'V' : '未装着');
- $('n_bat_soc').textContent = blind ? '非公開' : (Math.round(S.soc * 100) + '%' + (S.cutoff ? ' 停止' : ''));
+ $('n_bat_v').textContent = blind ? '---' : ((S.bBatIn || (S.scene === 'B' && S.psuOn)) ? vTrue.toFixed(2) + 'V' : '未装着');
+ $('n_bat_soc').textContent = blind ? '非公開' : ((S.scene === 'B' && S.psuOn) ? '可変電源' : (Math.round(S.soc * 100) + '%' + (S.cutoff ? ' 停止' : '')));
  const setRdsNode = (idRect, idTxt, pressed, flt) => {
   const t = blind ? '?' : (flt !== 'ok' ? flt.toUpperCase() : (pressed ? 'CUT(押下)' : '導通'));
   const c = blind ? '#64748b' : (flt !== 'ok' ? '#c62828' : (pressed ? '#8592a6' : '#0d7a5f'));
@@ -1997,7 +2096,19 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
  $('n_mem_use').textContent = blind ? '---' : (S.used + ' / ' + storageCap());
  $('n_rf_freq').textContent = fq.label;
  $('n_rf_freq').setAttribute('fill', fq.oob ? '#c62828' : '#142030');
- $('n_rf_st').textContent = S.tx && !blind ? ('TX: ' + S.tx.kind) : (txAllowed() ? '受信待機' : 'RF抑止');
+ if (S.xbeeHung && !blind){
+  $('n_rf').setAttribute('stroke', '#c62828');
+  $('n_rf_st').textContent = 'HANG (無応答)';
+  $('n_rf_st').setAttribute('fill', '#c62828');
+ } else if (S.xbeeCyclePulse > 0 && !blind){
+  $('n_rf').setAttribute('stroke', '#d96b00');
+  $('n_rf_st').textContent = '電源再投入中';
+  $('n_rf_st').setAttribute('fill', '#d96b00');
+ } else {
+  $('n_rf').setAttribute('stroke', '#6d3eb5');
+  $('n_rf_st').textContent = S.tx && !blind ? ('TX: ' + S.tx.kind) : (txAllowed() ? '受信待機' : 'RF抑止');
+  $('n_rf_st').setAttribute('fill', '#475569');
+ }
  $('n_temp_v').textContent = blind ? '---' : (temp + ' ℃');
  $('n_mis_lbl').textContent = S.mission === 'camera' ? 'カメラ' : '放射線計';
  $('n_gs_link').textContent = S.link ? '可視：交信可' : '可視外 (LOS)';
@@ -2008,7 +2119,7 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
   if (el) el.classList.toggle('bus-dim', !uiState.buses[k]);
  });
 }
-function renderOrbitAndPackets(fq){
+function renderOrbitAndPackets(fq, blind){
  const isA = S.scene === 'A';
  $('orb_sceneA').classList.toggle('hide', !isA);
  $('orb_sceneB').classList.toggle('hide', isA);
@@ -2095,6 +2206,66 @@ function renderOrbitAndPackets(fq){
   $('pkt_res_pill').className = 'pill grey';
   $('pkt_tbody').innerHTML = '<tr><td colspan="7" class="small">まだパケットの送受信がありません。</td></tr>';
  }
+ const showRad = S.mission === 'radiation';
+ $('orb_rad_panel').classList.toggle('hide', !showRad);
+ if (showRad) drawOrbRadChart(blind);
+}
+function drawOrbRadChart(blind){
+ const c = $('orb_rad_canvas'), g = c.getContext('2d'), W = c.width, H = c.height;
+ g.clearRect(0, 0, W, H);
+ const padL = 46, padR = 14, padT = 14, padB = 24, pW = W - padL - padR, pH = H - padT - padB;
+ const rx = S.rxRec.slice(-120);
+ const onb = blind ? [] : S.store.filter(x => x.k === 'rec').slice(-120);
+ const allPts = rx.concat(onb);
+ const maxV = Math.max(30, ...allPts.map(r => r.val), 20);
+ g.strokeStyle = '#e2e8f0'; g.fillStyle = '#475569'; g.font = '11px monospace'; g.lineWidth = 1;
+ for (const f of [0, 0.5, 1]){
+  const y = padT + pH * (1 - f);
+  g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke();
+  g.fillText(Math.round(maxV * f) + 'cps', 2, y + 4);
+ }
+ const saaY = padT + pH * (1 - Math.min(1, 15 / maxV));
+ g.strokeStyle = '#c62828'; g.setLineDash([6, 4]);
+ g.beginPath(); g.moveTo(padL, saaY); g.lineTo(W - padR, saaY); g.stroke(); g.setLineDash([]);
+ g.fillStyle = '#c62828'; g.fillText('SAA 15cps', W - padR - 64, saaY - 4);
+ const plotSeries = (arr, col, dashed) => {
+  if (!arr.length) return;
+  g.strokeStyle = col; g.lineWidth = dashed ? 1.5 : 2.2;
+  if (dashed) g.setLineDash([4, 3]);
+  g.beginPath();
+  arr.forEach((r, i) => {
+   const x = padL + (i / Math.max(1, arr.length - 1)) * pW;
+   const y = padT + pH * (1 - Math.min(1, r.val / maxV));
+   i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke();
+  if (dashed) g.setLineDash([]);
+  arr.forEach((r, i) => {
+   if (r.val >= 15){
+    const x = padL + (i / Math.max(1, arr.length - 1)) * pW;
+    const y = padT + pH * (1 - Math.min(1, r.val / maxV));
+    g.fillStyle = '#c62828'; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill();
+   }
+  });
+ };
+ plotSeries(onb, '#60a5fa', true);
+ plotSeries(rx, '#d96b00', false);
+ if (!allPts.length){
+  g.fillStyle = '#64748b'; g.font = '12px sans-serif';
+  g.fillText('MODE_MISSION で放射線測定を開始するとプロットが表示されます', padL + 16, padT + pH / 2);
+  $('orb_rad_pill').textContent = 'データなし'; $('orb_rad_pill').className = 'pill grey';
+  $('orb_rad_meta').innerHTML = '<span>最新観測値: —</span><span>SAA警戒閾値: 15.0 cps（赤破線）</span><span>凡例: 橙実線=地上局受信 / 青破線=衛星記録済</span>';
+  return;
+ }
+ const latest = rx.length ? rx[rx.length - 1] : onb[onb.length - 1];
+ const peak = Math.max(...allPts.map(r => r.val));
+ const inSaa = latest.val >= 15;
+ $('orb_rad_pill').textContent = inSaa ? ('SAA高線量域: ' + latest.val + ' cps') : ('通常域: ' + latest.val + ' cps');
+ $('orb_rad_pill').className = 'pill ' + (inSaa ? 'ng' : 'ok');
+ g.fillStyle = '#475569'; g.font = '10px monospace';
+ g.fillText(fmt(allPts[0].stamp), padL, H - 6);
+ g.fillText(fmt(latest.stamp), W - padR - 66, H - 6);
+ $('orb_rad_meta').innerHTML = '<span>最新: <b>' + latest.val + ' cps</b> (' + esc(latest.pos) + ')</span><span>ピーク: <b>' + peak.toFixed(1) + ' cps</b> / 受信 ' + S.rxRecCount + '件 (保存 ' + onb.length + '件)</span><span>橙実線=受信 / 青破線=衛星保存</span>';
 }
 function renderFsm(blind){
  const cur = blind ? null : S.mode;
@@ -2207,7 +2378,62 @@ function renderWaveform(blind){
  });
  g.stroke();
 }
+function drawCamThumb(canvas, img){
+ const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+ let seed = (img.seed || 12345) >>> 0;
+ const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+ if (img.scene === 'B'){
+  g.fillStyle = '#e2e8f0'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 1;
+  for (let x = 15; x < W; x += 20){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 12; y < H; y += 16){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = '#334155'; g.fillRect(26, 20, 68, 28);
+  g.fillStyle = '#cbd5e1'; g.font = '9px monospace'; g.fillText('LAB BENCH', 35, 37);
+ } else {
+  g.fillStyle = '#07111f'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#e2e8f0';
+  for (let i = 0; i < 24; i++){
+   const sx = rnd() * W, sy = rnd() * (H - 14), sr = rnd() > 0.8 ? 1.3 : 0.8;
+   g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+  }
+  const pitch = typeof img.earthPitch === 'number' ? img.earthPitch : 0;
+  if (Math.abs(pitch) <= 45){
+   const ang = ((img.tumbleDeg || 0) * Math.PI) / 180;
+   const ex = W / 2 + Math.cos(ang) * 44, ey = H / 2 + Math.sin(ang) * 44 + (pitch * 0.45);
+   g.beginPath(); g.arc(ex, ey, 46, 0, Math.PI * 2);
+   g.fillStyle = img.sun ? '#1d4ed8' : '#0f172a'; g.fill();
+   g.strokeStyle = img.sun ? '#93c5fd' : '#38bdf8'; g.lineWidth = 2; g.stroke();
+   if (img.sun){
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let i = 0; i < 4; i++){
+     g.beginPath(); g.ellipse(ex + (rnd()-0.5)*34, ey + (rnd()-0.5)*28, 10 + rnd()*10, 3 + rnd()*3, rnd()*3, 0, Math.PI*2); g.fill();
+    }
+   }
+  } else {
+   g.fillStyle = '#94a3b8'; g.font = '8.5px sans-serif';
+   g.fillText('宇宙空間(姿勢外れ)', 14, 28);
+  }
+ }
+ g.fillStyle = 'rgba(15,23,42,0.78)'; g.fillRect(0, H - 15, W, 15);
+ g.fillStyle = '#e2e8f0'; g.font = '8.5px monospace';
+ g.fillText(fmt(img.stamp) + ' ' + (img.scene === 'B' ? 'LAB' : (Math.abs(img.earthPitch||0)<=45 ? 'EARTH' : 'SPACE')), 3, H - 4);
+}
 function renderGroundStation(blind){
+ const showResv = S.mission === 'camera' && (blind ? (S.tlm && S.tlm.resv > 0) : S.reservations.length > 0);
+ $('gs_resv_box').classList.toggle('hide', !showResv);
+ if (showResv){
+  if (blind){
+   $('gs_resv_cnt').textContent = S.tlm.resv + '件 (TLM)';
+   $('gs_resv_list').innerHTML = '<div class="small">運用者ブラインド中：最新TLMの予約件数のみ表示</div>';
+  } else {
+   $('gs_resv_cnt').textContent = S.reservations.length + '件';
+   const nowObc = obcTime();
+   $('gs_resv_list').innerHTML = S.reservations.map((r, idx) => {
+    const rem = Math.max(0, Math.ceil(r.time - nowObc));
+    return '<div class="resv-item"><span>#' + (idx+1) + ' 予約 ' + fmt(r.time) + ' (' + esc(r.from) + ')</span><b>残り ' + dur(rem) + '</b></div>';
+   }).join('');
+  }
+ }
  if (S.tlm){
   const m = S.tlm;
   $('gs_tlm_age').textContent = '最終受信: ' + fmt(m.rx) + ' (' + (S.t - m.rx) + '秒前)';
@@ -2219,6 +2445,26 @@ function renderGroundStation(blind){
  } else {
   $('gs_tlm_age').textContent = '未受信';
   $('g_tlm').textContent = 'まだテレメトリを受信していません。';
+ }
+ const thumbWrap = $('img_thumbs');
+ const thumbKey = S.rxImg.length + ':' + (S.rxImg.length ? S.rxImg[S.rxImg.length - 1].rx : 0);
+ if (S.rxImg.length){
+  thumbWrap.classList.remove('hide');
+  if (uiState.lastThumbKey !== thumbKey){
+   uiState.lastThumbKey = thumbKey;
+   thumbWrap.innerHTML = '';
+   for (const img of S.rxImg.slice(-4).reverse()){
+    const card = document.createElement('div'); card.className = 'thumb-card';
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 72;
+    drawCamThumb(cv, img);
+    const cap = document.createElement('div'); cap.className = 'thumb-cap';
+    cap.textContent = esc(img.pos).slice(0, 14);
+    card.appendChild(cv); card.appendChild(cap); thumbWrap.appendChild(card);
+   }
+  }
+ } else {
+  thumbWrap.classList.add('hide');
+  if (uiState.lastThumbKey){ uiState.lastThumbKey = ''; thumbWrap.innerHTML = ''; }
  }
  const truth = !blind && $('truth').checked;
  let h = '';
@@ -2324,6 +2570,8 @@ function resetSim(scene, mission, note){
  $('btn_misCam').classList.toggle('on', mission === 'camera');
  $('btn_misRad').classList.toggle('on', mission === 'radiation');
  $('b_insul').value = 'ok'; $('b_pol').value = 'ok'; $('b_ant').value = 'ok'; $('b_bat_in').checked = true;
+ $('b_psu_on').checked = false; $('b_psu_v').value = '3.90';
+ uiState.lastThumbKey = '';
  readParams();
  log('env', note || (scene === 'A' ? '場面A（軌道上）：放出機構収納状態で初期化。' : '場面B（実習室）：机上電源OFF状態で初期化。'));
  dirty = true;
@@ -2376,8 +2624,9 @@ function buildEvidenceMarkdown(){
   '送信優先=' + D.order,
   '可視外送信=' + (D.gsBlock ? '抑止' : '許可'),
   '周波数設定=' + D.freqSetting,
+  '通信機再初期化=' + (D.xbeeRecSec > 0 ? D.xbeeRecSec + 's' : 'OFF'),
   'WDT=' + D.wdtSec + 's',
-  '測定間隔=' + D.interval + 's'
+  '測定間隔=' + D.interval + 's' + (S.scene === 'B' && S.psuOn ? ', 可変電源=' + S.psuV.toFixed(2) + 'V' : '')
  ];
  const fltList = [];
  F.rds.forEach((v,i) => { if (v !== 'ok') fltList.push('RDS-' + (i+1) + ':' + v); });
@@ -2390,6 +2639,7 @@ function buildEvidenceMarkdown(){
  if (F.sensor) fltList.push('放射線センサ0固定');
  if (F.loss) fltList.push('RF損失' + Math.round(F.loss*100) + '%');
  if (F.freqDrift) fltList.push('周波数逸脱');
+ if (S.xbeeHung) fltList.push('XBee無応答');
  if (S.scene === 'B' && S.bInsul !== 'ok') fltList.push('配線短絡');
  if (S.scene === 'B' && S.bPol !== 'ok') fltList.push('バッテリ逆接続');
  if (S.scene === 'B' && S.bAnt !== 'ok') fltList.push('アンテナ未接続');
@@ -2530,6 +2780,32 @@ function bindEvents(){
   log('env', 'EPS保護ヒューズを復帰。');
   dirty = true;
  };
+ $('b_psu_on').onchange = () => {
+  readParams();
+  log('env', '場面B 可変安定化電源：' + (S.psuOn ? ('ON (' + S.psuV.toFixed(2) + 'V)') : 'OFF'));
+  dirty = true;
+ };
+ $('b_psu_v').oninput = () => {
+  readParams();
+  $('b_psu_val').textContent = S.psuV.toFixed(2) + ' V';
+  dirty = true;
+ };
+ $('b_psu_v').onchange = () => {
+  readParams();
+  if (S.psuOn) log('env', '可変安定化電源 電圧設定：' + S.psuV.toFixed(2) + ' V');
+  dirty = true;
+ };
+ $('mb_resv3').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'RESERVE_CAPTURE', param: 3 });
+ $('mb_reqdata_c').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'REQUEST_DATA', param: 0 });
+ $('mb_tlm_c').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'GET_TLM', param: 0 });
+ $('mb_start_rad').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'MODE_MISSION', param: 0 });
+ $('mb_reqdata_r').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'REQUEST_DATA', param: 0 });
+ $('mb_tlm_r').onclick = () => sendCommand({ src: 'GS-1', dest: 'SAT-1', cmd: 'GET_TLM', param: 0 });
+ $('mb_open_gs').onclick = () => {
+  $('drawer').classList.remove('collapsed');
+  $('btn_drawer_toggle').textContent = '»';
+  applyDrawerTab('gs');
+ };
  document.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   if (actEl){ handleSvgAction(actEl.dataset.act); return; }
@@ -2579,6 +2855,12 @@ function bindEvents(){
   }
  };
  $('f_unhang').onclick = () => { if (S.hung){ S.hung = false; log('env', '故障解除：OBCハング手動解除'); dirty = true; } };
+ $('f_xbee_hang').onclick = () => {
+  if (!S.xbeeHung){ S.xbeeHung = true; S.xbeeHangSince = S.t; log('env', '故障注入：XBee無応答（ハング）'); dirty = true; }
+ };
+ $('f_xbee_unhang').onclick = () => {
+  if (S.xbeeHung){ S.xbeeHung = false; log('env', '故障解除：XBeeハング手動解除'); dirty = true; }
+ };
  const fireXtalk = () => sendCommand({ src: 'GS-2', dest: 'SAT-2', cmd: 'MODE_MISSION', param: 0 });
  $('f_xtalk').onclick = fireXtalk;
  $('btn_xtalk_now').onclick = fireXtalk;
@@ -2586,7 +2868,7 @@ function bindEvents(){
   ['f_rds1','f_rds2','f_rds3'].forEach(id => $(id).value = 'ok');
   $('f_drift').value = '0'; $('f_adcdelay').value = '0'; $('f_loss').value = '0';
   ['f_batt','f_solar','f_hot','f_small','f_sensor','f_freq_drift','f_badcrc'].forEach(id => $(id).checked = false);
-  S.hung = false;
+  S.hung = false; S.xbeeHung = false;
   readParams(); log('env', '全故障注入を解除。'); dirty = true;
  };
  document.querySelectorAll('[id^=d_],[id^=f_]').forEach(el => {
