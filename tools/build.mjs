@@ -305,6 +305,47 @@ ${lec.data.map((d, i) => slide(d, i + 1, total)).join('\n')}
 `;
   fs.writeFileSync(path.join(root, 'slides', `lec${lec.nn}.html`), html);
 });
+
+// 補助資料：HEPTA-SAT シミュレーター チュートリアル（解答スライド・講師ノート除外）
+let tutorialSummary = '';
+const simTutFile = path.join(src, 'lectures', 'sim_tutorial.json');
+if (fs.existsSync(simTutFile)) {
+  const tutData = JSON.parse(fs.readFileSync(simTutFile, 'utf8')).filter(d => d.role !== 'answer');
+  const total = tutData.length, t = tutData[0];
+  const name = plain(t.subtitle);
+  const meta = (t.info || []).at(-1) || '';
+  const tutHtml = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(name)}｜信頼性工学 2026</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">信頼性工学 2026</a>
+  <h1>${esc(name)}</h1>
+  <span class="meta">${esc(meta)}・${total}枚</span>
+  <button type="button" id="present">発表モード</button>
+</header>
+<main class="deck">
+${tutData.map((d, i) => slide(d, i + 1, total)).join('\n')}
+</main>
+<nav class="pager">
+  <a href="../simulator.html">HEPTA-SAT シミュレーターを開く</a>
+  <a href="../">一覧へ</a>
+  <span></span>
+</nav>
+<button type="button" id="exit" aria-label="発表モードを終了">終了</button>
+<script src="deck.js"></script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(root, 'slides', 'sim_tutorial.html'), tutHtml);
+  tutorialSummary = `、シミュレーター手引き ${total}枚`;
+}
+
 usedImages.add(imgMap.bookCover);
 for (const f of usedImages) fs.copyFileSync(path.join(src, 'img', f), path.join(root, 'slides/img', f));
 
@@ -325,4 +366,4 @@ const chapterRows = CHAPTERS.map(([c, t]) => {
 const index = fs.readFileSync(path.join(root, 'tools/index.template.html'), 'utf8')
   .replace('<!--LECTURES-->', rows).replace('<!--CHAPTERS-->', chapterRows).replaceAll('{{BOOK_URL}}', BOOK_URL);
 fs.writeFileSync(path.join(root, 'index.html'), index);
-console.log(lectures.map(l => `第${l.no}回 ${l.data.length}枚`).join('、'), `／画像 ${usedImages.size}点`);
+console.log(lectures.map(l => `第${l.no}回 ${l.data.length}枚`).join('、') + tutorialSummary, `／画像 ${usedImages.size}点`);

@@ -6,12 +6,13 @@
 
 - `index.html`：授業と教科書の紹介、シミュレーターおよび各回のスライドへのリンク
 - `simulator.html`：第11・12回の総合演習向け HEPTA-SAT ブラウザ版シミュレーター（単一 HTML。授業内限定図は使用せず、オリジナルの SVG/Canvas 描画のみで構成）
+- `slides/sim_tutorial.html`：HEPTA-SAT シミュレーターの使い方と安全分析検証の手引きスライド（学生配布用19枚。ドリル解答と講師ノートは含まない）
 - `slides/lecNN.html`：各回のスライド（学生配布用。演習の解答例と講師ノートは含まない）
 - `slides/deck.css`、`slides/deck.js`：スライドの表示と発表モード
 - `slides/img/`：スライドで使う図
 - `tools/build.mjs`、`tools/index.template.html`：上のHTMLを作るスクリプトとトップページのひな形
 
-`index.html` と `slides/lecNN.html` は生成物です。直接は編集しません。
+`index.html`、`slides/lecNN.html`、`slides/sim_tutorial.html` は生成物です。直接は編集しません。
 
 ## 更新
 

@@ -40,11 +40,15 @@
   .small { color: var(--muted); font-size: 0.88rem; }
   .sim-card { padding: 18px 20px; background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--accent); margin-bottom: 14px; }
   .sim-card p:last-child { margin-bottom: 0; }
+  .sim-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 6px; }
   .sim-btn {
-    display: inline-block; margin-top: 4px; padding: 8px 16px;
+    display: inline-block; padding: 8px 16px;
     background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; border-radius: 3px;
+    border: 1.5px solid var(--accent);
   }
-  .sim-btn:hover { background: var(--ink); color: #fff; }
+  .sim-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .sim-btn-sub { background: #fff; color: var(--accent); }
+  .sim-btn-sub:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
   footer { margin-top: 64px; padding-top: 18px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
   @media (max-width: 600px) {
     header { padding-top: 36px; }
@@ -116,7 +120,10 @@
     <h2>HEPTA-SAT シミュレーター</h2>
     <div class="sim-card">
       <p>第11・12回の総合演習で扱う教育用超小型衛星キット <b>HEPTA-SAT</b> の構成と動作を、ブラウザ上で試せるインタラクティブなシミュレーターです。1U 衛星の物理構造、電源・信号アーキテクチャ、運用モードの状態遷移、および安全分析シナリオ（電源遮断、異常発生時の挙動など）を視覚的に確認できます。</p>
-      <p><a class="sim-btn" href="simulator.html">HEPTA-SAT シミュレーターを開く</a></p>
+      <p class="sim-actions">
+        <a class="sim-btn" href="simulator.html">HEPTA-SAT シミュレーターを開く</a>
+        <a class="sim-btn sim-btn-sub" href="slides/sim_tutorial.html">シミュレーター手引きスライド（19枚）</a>
+      </p>
     </div>
     <p class="small">インストール不要で動作します。図表はすべてオリジナルの SVG/Canvas で描画しており、授業内限定資料の画像は含みません。</p>
   </section>
