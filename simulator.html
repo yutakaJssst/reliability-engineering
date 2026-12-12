@@ -235,7 +235,7 @@ label{min-height:36px}
 <div class="phys-grid">
 <div class="phys-box">
 <h3>
-<span id="phys_sat_title">1U CubeSat 筐体（10cm角）</span>
+<span id="phys_sat_title">1U CubeSat 筐体（100×100×113.5mm）</span>
 <span id="phys_env_pill" class="pill grey">実習室</span>
 </h3>
 <svg id="svg_cube" class="viz" viewBox="0 0 340 285" role="img" aria-label="1U CubeSatおよび放出機構">
@@ -334,96 +334,99 @@ label{min-height:36px}
 <span>基板スタック構成（クリックで操作・プローブ）</span>
 <span class="pill blue">物理基板3層</span>
 </h3>
-<svg id="svg_stack" class="viz" viewBox="0 0 430 285" role="img" aria-label="HEPTA-SAT 基板スタック">
+<svg id="svg_stack" class="viz" viewBox="0 0 430 310" role="img" aria-label="HEPTA-SAT 基板スタック">
 <g stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2">
-<line x1="28" y1="22" x2="28" y2="264"/><line x1="402" y1="22" x2="402" y2="264"/>
-</g>
-<g id="layer_sensor" class="lens-info-sub">
-<rect x="18" y="10" width="394" height="58" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
-<text x="28" y="26" font-size="11.5" font-weight="700" fill="#0369a1">① センサ／ミッション基板（User Board）</text>
-<rect x="28" y="33" width="76" height="26" rx="4" fill="#fff" stroke="#64748b"/>
-<text x="66" y="50" text-anchor="middle" font-size="10.5">9軸 IMU</text>
-<rect x="112" y="33" width="66" height="26" rx="4" fill="#fff" stroke="#64748b"/>
-<text x="145" y="50" text-anchor="middle" font-size="10.5">GPS</text>
-<rect x="186" y="33" width="78" height="26" rx="4" fill="#fff" stroke="#64748b"/>
-<text x="225" y="50" text-anchor="middle" font-size="10.5">温度センサ</text>
-<rect id="pcb_mis_box" x="272" y="33" width="130" height="26" rx="4" fill="#e6f0fb" stroke="#005bbb"/>
-<text id="pcb_mis_txt" x="337" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">カメラ / 放射線計</text>
-</g>
-<g id="layer_comm">
-<rect x="18" y="78" width="394" height="54" rx="6" fill="#f5f3ff" stroke="#6d3eb5" stroke-width="1.6"/>
-<text x="28" y="94" font-size="11.5" font-weight="700" fill="#5b21b6">② 通信基板（XBee 2.4GHz / 軌道上 435MHz想定）</text>
-<rect x="28" y="101" width="132" height="24" rx="4" fill="#fff" stroke="#6d3eb5"/>
-<text id="pcb_rf_txt" x="94" y="117" text-anchor="middle" font-size="10.5">XBee 2.4GHz (UART)</text>
-<circle id="pcb_tx_led" cx="182" cy="113" r="5" fill="#cbd5e1" stroke="#475569"/>
-<text x="192" y="117" font-size="10" fill="#475569">TX</text>
-<rect x="236" y="101" width="166" height="24" rx="4" fill="#fff" stroke="#94a3b8"/>
-<text id="pcb_ant_txt" x="319" y="117" text-anchor="middle" font-size="10.5" fill="#0d7a5f">SMAアンテナ: 接続済</text>
+<line x1="28" y1="20" x2="28" y2="296"/><line x1="402" y1="20" x2="402" y2="296"/>
 </g>
 <g id="layer_eps_cdh">
-<rect x="18" y="142" width="394" height="136" rx="7" fill="#fffbeb" stroke="#d96b00" stroke-width="2.2"/>
-<rect x="18" y="142" width="394" height="24" rx="6" fill="#fef3c7" stroke="#d96b00" stroke-width="1.2"/>
-<text x="28" y="158" font-size="11.5" font-weight="700" fill="#9a3412">③ EPS ＆ C&amp;DH 共通基板（1枚の基板に両機能を搭載）</text>
-<rect x="26" y="172" width="124" height="58" rx="5" fill="#eff6ff" stroke="#005bbb" stroke-dasharray="4 2"/>
-<text x="88" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">C&amp;DH 領域</text>
-<rect id="pcb_obc" x="34" y="192" width="54" height="30" rx="3" fill="#fff" stroke="#005bbb"/>
-<text x="61" y="211" text-anchor="middle" font-size="10" font-weight="700">OBC</text>
-<rect x="94" y="192" width="48" height="30" rx="3" fill="#fff" stroke="#475569"/>
-<text x="118" y="211" text-anchor="middle" font-size="9.5">MEM</text>
-<rect x="158" y="172" width="246" height="58" rx="5" fill="#fff7ed" stroke="#d96b00" stroke-dasharray="4 2"/>
-<text x="166" y="185" font-size="10" font-weight="700" fill="#9a3412">EPS 領域（クリックで操作）</text>
+<rect x="18" y="8" width="394" height="132" rx="7" fill="#fffbeb" stroke="#d96b00" stroke-width="2.2"/>
+<rect x="18" y="8" width="394" height="23" rx="6" fill="#fef3c7" stroke="#d96b00" stroke-width="1.2"/>
+<text x="28" y="23" font-size="11" font-weight="700" fill="#9a3412">① EPS / C&amp;DH ボード — 電源・OBC共通基板</text>
+<rect x="26" y="36" width="124" height="58" rx="5" fill="#eff6ff" stroke="#005bbb" stroke-dasharray="4 2"/>
+<text x="88" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#005bbb">C&amp;DH 領域</text>
+<rect id="pcb_obc" x="32" y="55" width="58" height="32" rx="3" fill="#fff" stroke="#005bbb"/>
+<text x="61" y="68" text-anchor="middle" font-size="9.5" font-weight="700">OBC</text>
+<text x="61" y="81" text-anchor="middle" font-size="8.5" fill="#005bbb">RP2350</text>
+<rect x="94" y="55" width="50" height="32" rx="3" fill="#fff" stroke="#475569"/>
+<text x="119" y="75" text-anchor="middle" font-size="8.5" font-weight="700">microSD</text>
+<rect x="156" y="36" width="248" height="58" rx="5" fill="#fff7ed" stroke="#d96b00" stroke-dasharray="4 2"/>
+<text x="164" y="49" font-size="10" font-weight="700" fill="#9a3412">EPS 領域（クリックで操作）</text>
 <g class="svg-btn" data-act="sw">
-<rect id="pcb_sw_bg" class="btn-bg" x="165" y="191" width="66" height="32" rx="4" fill="#fff" stroke="#475569"/>
-<text x="198" y="204" text-anchor="middle" font-size="9.5" fill="#475569">Power SW</text>
-<text id="pcb_sw_st" x="198" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#c62828">OFF</text>
+<rect id="pcb_sw_bg" class="btn-bg" x="162" y="55" width="70" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="197" y="68" text-anchor="middle" font-size="8.8" fill="#475569">Flight/Pwr SW</text>
+<text id="pcb_sw_st" x="197" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c62828">OFF</text>
 </g>
 <g class="svg-btn" data-act="pwrsrc">
-<rect id="pcb_src_bg" class="btn-bg" x="237" y="191" width="84" height="32" rx="4" fill="#fff" stroke="#475569"/>
-<text x="279" y="204" text-anchor="middle" font-size="9.5" fill="#475569">EXT | SOLAR</text>
-<text id="pcb_src_st" x="279" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">EXT</text>
+<rect id="pcb_src_bg" class="btn-bg" x="237" y="55" width="84" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="279" y="68" text-anchor="middle" font-size="9" fill="#475569">EXT | SOLAR</text>
+<text id="pcb_src_st" x="279" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">EXT</text>
 </g>
 <g id="pcb_ext_btn" class="svg-btn" data-act="ext">
-<rect id="pcb_ext_bg" class="btn-bg" x="327" y="191" width="70" height="32" rx="4" fill="#fff" stroke="#475569"/>
-<text x="362" y="204" text-anchor="middle" font-size="9.5" fill="#475569">外部電源</text>
-<text id="pcb_ext_st" x="362" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">未接続</text>
+<rect id="pcb_ext_bg" class="btn-bg" x="326" y="55" width="72" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="362" y="68" text-anchor="middle" font-size="9" fill="#475569">外部電源</text>
+<text id="pcb_ext_st" x="362" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">未接続</text>
 </g>
 <g class="svg-btn" data-act="rbf1">
-<rect id="pcb_rbf1_bg" class="btn-bg" x="26" y="236" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
-<text x="67" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-1</text>
-<text id="pcb_rbf1_st" x="67" y="263" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-2)</text>
+<rect id="pcb_rbf1_bg" class="btn-bg" x="26" y="100" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
+<text x="67" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-1</text>
+<text id="pcb_rbf1_st" x="67" y="127" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-2)</text>
 </g>
 <g class="svg-btn" data-act="rbf2">
-<rect id="pcb_rbf2_bg" class="btn-bg" x="114" y="236" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
-<text x="155" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-2</text>
-<text id="pcb_rbf2_st" x="155" y="263" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-3)</text>
+<rect id="pcb_rbf2_bg" class="btn-bg" x="114" y="100" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
+<text x="155" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-2</text>
+<text id="pcb_rbf2_st" x="155" y="127" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-3)</text>
 </g>
 <g class="svg-btn" data-probe="rds_test">
-<rect class="btn-bg" x="202" y="236" width="66" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
-<text x="235" y="250" text-anchor="middle" font-size="9" fill="#9ef5cf">裏面TEST</text>
-<text x="235" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">RDS Ω</text>
+<rect class="btn-bg" x="202" y="100" width="66" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="235" y="114" text-anchor="middle" font-size="9" fill="#9ef5cf">裏面TEST</text>
+<text x="235" y="127" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">RDS Ω</text>
 </g>
 <g class="svg-btn" data-probe="v5">
-<rect class="btn-bg" x="273" y="236" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
-<text x="293" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
-<text x="293" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">5.0V</text>
+<rect class="btn-bg" x="273" y="100" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="293" y="114" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="293" y="127" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">5.0V</text>
 </g>
 <g class="svg-btn" data-probe="v33">
-<rect class="btn-bg" x="317" y="236" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
-<text x="337" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
-<text x="337" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">3.3V</text>
+<rect class="btn-bg" x="317" y="100" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="337" y="114" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="337" y="127" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">3.3V</text>
 </g>
 <g class="svg-btn" data-probe="vbat">
-<rect class="btn-bg" x="361" y="236" width="43" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
-<text x="382" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
-<text x="382" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">BAT</text>
+<rect class="btn-bg" x="361" y="100" width="43" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="382" y="114" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="382" y="127" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">BAT</text>
 </g>
+</g>
+<g id="layer_comm">
+<rect x="18" y="148" width="394" height="88" rx="6" fill="#f5f3ff" stroke="#6d3eb5" stroke-width="1.6"/>
+<text x="28" y="164" font-size="11" font-weight="700" fill="#5b21b6">② COM / SENSOR ボード — 通信・基本センサ一体基板</text>
+<rect x="28" y="170" width="142" height="24" rx="4" fill="#fff" stroke="#6d3eb5"/>
+<text id="pcb_rf_txt" x="99" y="186" text-anchor="middle" font-size="10">XBee S2C 2.4GHz (UART)</text>
+<circle id="pcb_tx_led" cx="184" cy="182" r="5" fill="#cbd5e1" stroke="#475569"/>
+<text x="194" y="186" font-size="10" fill="#475569">TX</text>
+<rect x="224" y="170" width="178" height="24" rx="4" fill="#fff" stroke="#94a3b8"/>
+<text id="pcb_ant_txt" x="313" y="186" text-anchor="middle" font-size="10" fill="#0d7a5f">U.FLアンテナ: 接続済</text>
+<rect x="28" y="201" width="80" height="26" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="68" y="218" text-anchor="middle" font-size="10">9軸 IMU</text>
+<rect x="114" y="201" width="64" height="26" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="146" y="218" text-anchor="middle" font-size="10">GPS</text>
+<rect x="184" y="201" width="82" height="26" rx="4" fill="#fff" stroke="#65a30d"/>
+<text x="225" y="218" text-anchor="middle" font-size="10">温度(Pt)</text>
+<rect id="pcb_cam_box" x="272" y="201" width="130" height="26" rx="4" fill="#e6f0fb" stroke="#005bbb"/>
+<text id="pcb_cam_txt" x="337" y="218" text-anchor="middle" font-size="10" font-weight="700" fill="#005bbb">カメラ (I²C+SPI)</text>
+</g>
+<g id="layer_sensor" class="lens-info-sub">
+<rect x="18" y="244" width="394" height="58" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="28" y="260" font-size="11" font-weight="700" fill="#0369a1">③ USER DEFINED ボード — 拡張ミッション基板</text>
+<rect id="pcb_mis_box" x="28" y="267" width="374" height="27" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
+<text id="pcb_mis_txt" x="215" y="284" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">拡張I/O空き（カメラは②に実装）</text>
 </g>
 <g id="pcb_short_badge" class="hide">
-<rect x="125" y="156" width="180" height="34" rx="6" fill="#c62828" stroke="#fff" stroke-width="2"/>
-<text id="pcb_short_txt" x="215" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">過電流・保護遮断</text>
+<rect x="125" y="56" width="180" height="34" rx="6" fill="#c62828" stroke="#fff" stroke-width="2"/>
+<text id="pcb_short_txt" x="215" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">過電流・保護遮断</text>
 </g>
 </svg>
-<div class="small">※ 構成図の「EPS」と「C&amp;DH」は機能区分であり、実機では同一基板（③）上に実装されます。</div>
+<div class="small">※ 実機は3層スタック構成（①EPS/C&amp;DH共通基板＋②COM/SENSOR一体基板＋③USER DEFINED拡張基板）です。</div>
 </div>
 </div>
 <div class="bench-strip">
@@ -564,9 +567,13 @@ label{min-height:36px}
 <text id="l1_gs_other" x="782" y="334" text-anchor="middle" font-size="10" fill="#9a6000">同室: GS-2 / SAT-2</text>
 </g>
 <g id="l1_stpa_ov" class="hide">
-<path d="M270 104 Q240 82 212 104" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar_stpa)"/>
-<rect x="196" y="60" width="96" height="20" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
-<text x="244" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d3eb5">[授業想定] 遮断指令</text>
+<path d="M270 100 Q240 78 212 100" fill="none" stroke="#6d3eb5" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar_stpa)"/>
+<rect x="176" y="56" width="132" height="20" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
+<text x="242" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#6d3eb5">[授業想定] 過放電遮断</text>
+<path d="M270 162 Q240 182 212 162" fill="none" stroke="#0d7a5f" stroke-width="2" marker-end="url(#ar_stpa)"/>
+<path d="M418 182 Q452 216 496 248" fill="none" stroke="#0d7a5f" stroke-width="1.8" marker-end="url(#ar_stpa)"/>
+<rect x="196" y="186" width="214" height="20" rx="4" fill="#e6f6f0" stroke="#0d7a5f"/>
+<text x="303" y="200" text-anchor="middle" font-size="9" font-weight="700" fill="#0d7a5f">GP20→3.3V EN / GP1→XBee RST [実機]</text>
 <path d="M782 214 Q782 95 434 104" fill="none" stroke="#6d3eb5" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#ar_stpa)"/>
 <text x="640" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d3eb5">制御アクション (CMD)</text>
 <rect x="676" y="26" width="188" height="74" rx="6" fill="#f3ecfc" stroke="#6d3eb5" stroke-width="1.5"/>
@@ -586,7 +593,7 @@ label{min-height:36px}
 <rect x="12" y="14" width="548" height="314" rx="8" fill="#fffdf7" stroke="#f59e0b" stroke-dasharray="6 3"/>
 <text x="22" y="31" font-size="11" font-weight="700" fill="#9a3412">EPS（電源回路：C&amp;DHと同一基板）</text>
 <rect x="572" y="14" width="336" height="314" rx="8" fill="#f8fbff" stroke="#60a5fa" stroke-dasharray="6 3"/>
-<text x="582" y="31" font-size="11" font-weight="700" fill="#005bbb">C&amp;DH（OBC: EPSと同一基板）・メモリ・通信</text>
+<text x="582" y="31" font-size="11" font-weight="700" fill="#005bbb">C&amp;DH（OBC: RP2350）・microSD・通信</text>
 <rect x="12" y="340" width="896" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
 <text x="22" y="357" font-size="11" font-weight="700" fill="#475569">データバス・センサ・RFリンク・地上局</text>
 <g id="l2_bus_pwr" fill="none">
@@ -606,8 +613,8 @@ label{min-height:36px}
 <path id="w_bat_rds2" d="M452 156 L422 156 L422 214 L394 214" class="flow-cut"/>
 <path id="w_rds2_rds1" d="M316 214 L286 214" class="flow-cut"/>
 <path id="w_rds1_mid" d="M214 214 L184 214" class="flow-cut"/>
-<path id="w_mid_psw" d="M110 214 L92 214 L92 252 L134 252" class="flow-cut"/>
-<path id="w_psw_csdis" d="M214 252 L254 252" class="flow-cut"/>
+<path id="w_mid_psw" d="M110 214 L92 214 L92 252 L124 252" class="flow-cut"/>
+<path id="w_psw_csdis" d="M220 252 L254 252" class="flow-cut"/>
 <path id="w_csdis_conv" d="M338 252 L374 252 L374 268 L586 268" class="flow-cut"/>
 <path id="w_5v_obc" d="M642 238 L642 152" class="flow-cut"/>
 <path id="w_33v_sens" d="M744 294 L744 374" class="flow-cut"/>
@@ -616,23 +623,30 @@ label{min-height:36px}
 </g>
 <g id="l2_bus_spi" fill="none" stroke="#0d7a5f" stroke-width="2">
 <path d="M712 86 L772 86"/>
+<path d="M400 124 L434 124 L434 40 L636 40 L636 66"/>
+<path id="l2_spi_cam" d="M696 152 L696 364 L352 364 L352 370"/>
 <text x="742" y="81" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d7a5f" stroke="none">SPI</text>
+<text x="358" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d7a5f" stroke="none">SPI（microSD / 外付ADC / カメラ）</text>
 </g>
 <g id="l2_bus_i2c" fill="none" stroke="#4f46e5" stroke-width="2">
-<path d="M664 152 L664 388 L382 388"/>
-<text x="530" y="382" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5" stroke="none">I²C（9軸IMU / 温度 / ミッション）</text>
+<path d="M664 152 L664 392 L382 392"/>
+<path d="M268 392 L258 392"/>
+<text x="530" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5" stroke="none">I²C（9軸IMU / カメラ・拡張）</text>
 </g>
 <g id="l2_bus_uart" fill="none" stroke="#0284c7" stroke-width="2">
 <path d="M712 140 L772 188"/>
-<path d="M680 152 L680 434 L382 434"/>
+<path d="M680 152 L680 446 L382 446"/>
 <text x="720" y="172" font-size="9.5" font-weight="700" fill="#0284c7" stroke="none">UART</text>
-<text x="530" y="428" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7" stroke="none">UART（GPS / XBee）</text>
+<text x="530" y="440" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7" stroke="none">UART（GPS / XBee）</text>
 </g>
 <g id="l2_bus_adc" fill="none" stroke="#65a30d" stroke-width="1.8" stroke-dasharray="4 3">
-<path d="M179 52 L179 38 L628 38 L628 66"/>
-<path d="M380 52 L380 38"/>
-<path d="M296 232 L296 184 L598 184 L598 118"/>
-<text x="255" y="33" font-size="9.5" font-weight="700" fill="#4d7c0f" stroke="none">アナログ(ADC): 電流/電圧モニタ</text>
+<path d="M179 52 L179 42 L326 42 L326 114"/>
+<path d="M380 92 L380 114"/>
+<path d="M296 234 L296 176 L580 176 L580 118 L598 118"/>
+<path d="M498 182 L498 176"/>
+<path d="M28 393 L18 393 L18 334 L566 334 L566 176 L580 176"/>
+<text x="366" y="171" text-anchor="middle" font-size="9" font-weight="700" fill="#4d7c0f" stroke="none">アナログ(OBC ADC0/2)</text>
+<text x="348" y="324" text-anchor="middle" font-size="9" font-weight="700" fill="#4d7c0f" stroke="none">アナログ(ADC1: 温度 Pt+OpAmp)</text>
 </g>
 <g id="l2_bus_rf" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 4">
 <path id="l2_rf_path" d="M834 218 L834 374"/>
@@ -659,6 +673,9 @@ label{min-height:36px}
 <rect x="344" y="52" width="72" height="40" rx="4" fill="#f8fafc" stroke="#64748b"/>
 <text x="380" y="68" text-anchor="middle" font-size="8.5" fill="#475569">Current SENS</text>
 <text id="n_cschg_ma" x="380" y="83" text-anchor="middle" font-size="9" font-weight="700" font-family="monospace">0 mA</text>
+<rect x="286" y="114" width="114" height="36" rx="4" fill="#e6f6f0" stroke="#0d7a5f" stroke-width="1.4"/>
+<text x="343" y="129" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d7a5f">外付ADC (SPI)</text>
+<text x="343" y="143" text-anchor="middle" font-size="8.2" fill="#475569">SOLAR/CHG 電流</text>
 <rect x="446" y="52" width="96" height="42" rx="5" fill="#fff" stroke="#d96b00" stroke-width="1.6"/>
 <text x="494" y="70" text-anchor="middle" font-size="10.5" font-weight="700">充電IC</text>
 <text id="n_chg_st" x="494" y="85" text-anchor="middle" font-size="9" fill="#475569">待機</text>
@@ -688,9 +705,9 @@ label{min-height:36px}
 <text x="147" y="206" text-anchor="middle" font-size="8.5" fill="#64748b">直結(比較)</text>
 </g>
 <g class="svg-btn" data-act="sw">
-<rect id="n_psw" class="btn-bg" x="134" y="234" width="80" height="36" rx="5" fill="#fff" stroke="#475569" stroke-width="1.8"/>
-<text x="174" y="249" text-anchor="middle" font-size="9.5" font-weight="700">電源SW</text>
-<text id="n_psw_st" x="174" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">OFF</text>
+<rect id="n_psw" class="btn-bg" x="124" y="234" width="96" height="36" rx="5" fill="#fff" stroke="#475569" stroke-width="1.8"/>
+<text x="172" y="249" text-anchor="middle" font-size="9" font-weight="700">電源(Flight)SW</text>
+<text id="n_psw_st" x="172" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">OFF</text>
 </g>
 <rect x="254" y="234" width="84" height="36" rx="4" fill="#f8fafc" stroke="#64748b"/>
 <text x="296" y="248" text-anchor="middle" font-size="8.5" fill="#475569">CS DISCHARGE</text>
@@ -701,31 +718,34 @@ label{min-height:36px}
 <text x="639" y="258" text-anchor="middle" font-size="10.5" font-weight="700">5.0V Conv</text>
 <text id="n_conv5_v" x="639" y="278" text-anchor="middle" font-size="10.5" font-family="monospace">0.00 V</text>
 <rect id="n_conv33" x="702" y="238" width="96" height="56" rx="5" fill="#fff" stroke="#d96b00" stroke-width="1.6"/>
-<text x="750" y="258" text-anchor="middle" font-size="10.5" font-weight="700">3.3V Conv</text>
-<text id="n_conv33_v" x="750" y="278" text-anchor="middle" font-size="10.5" font-family="monospace">0.00 V</text>
+<text x="750" y="255" text-anchor="middle" font-size="10.5" font-weight="700">3.3V Conv</text>
+<text x="750" y="268" text-anchor="middle" font-size="8.5" fill="#0d7a5f">EN: GP20</text>
+<text id="n_conv33_v" x="750" y="285" text-anchor="middle" font-size="10.5" font-family="monospace">0.00 V</text>
 <g class="svg-btn" data-inspect="obc">
 <rect id="n_obc" class="btn-bg" x="598" y="66" width="114" height="86" rx="6" fill="#fff" stroke="#005bbb" stroke-width="2"/>
-<text x="655" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#005bbb">OBC (C&amp;DH)</text>
+<text x="655" y="87" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005bbb">OBC (RP2350)</text>
 <text id="n_obc_mode" x="655" y="107" text-anchor="middle" font-size="11" font-weight="700">OFF</text>
 <text id="n_obc_v" x="655" y="124" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#475569">VSYS: 0.0V</text>
 <text id="n_obc_33" x="655" y="140" text-anchor="middle" font-size="9" fill="#0d7a5f">OBC 3.3V出力</text>
 </g>
 <rect id="n_mem" x="772" y="66" width="122" height="54" rx="5" fill="#fff" stroke="#0d7a5f" stroke-width="1.6"/>
-<text x="833" y="86" text-anchor="middle" font-size="10.5" font-weight="700">メモリ (SPI)</text>
+<text x="833" y="86" text-anchor="middle" font-size="10.5" font-weight="700">microSD (SPI)</text>
 <text id="n_mem_use" x="833" y="105" text-anchor="middle" font-size="9.5" font-family="monospace">0 / 1000</text>
 <rect id="n_rf" x="772" y="152" width="122" height="66" rx="5" fill="#fff" stroke="#6d3eb5" stroke-width="1.8"/>
-<text x="833" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">通信機 (XBee/RF)</text>
+<text x="833" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">通信機 (XBee S2C)</text>
 <text id="n_rf_freq" x="833" y="190" text-anchor="middle" font-size="9.5" font-family="monospace">2.4 GHz</text>
 <text id="n_rf_st" x="833" y="207" text-anchor="middle" font-size="9.5" fill="#475569">TX待機</text>
-<rect x="28" y="370" width="110" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
-<text x="83" y="390" text-anchor="middle" font-size="10.5" font-weight="700">9軸 IMU</text>
-<text x="83" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C / 3.3V</text>
+<g data-inspect="temp" class="svg-btn">
+<rect class="btn-bg" x="28" y="370" width="110" height="46" rx="5" fill="#fff" stroke="#65a30d" stroke-width="1.6"/>
+<text x="83" y="388" text-anchor="middle" font-size="10" font-weight="700">温度センサ (Pt)</text>
+<text id="n_temp_v" x="83" y="406" text-anchor="middle" font-size="9.5" font-family="monospace">24 ℃ / ADC1</text>
+</g>
 <rect x="148" y="370" width="110" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
-<text x="203" y="390" text-anchor="middle" font-size="10.5" font-weight="700">温度センサ</text>
-<text id="n_temp_v" x="203" y="406" text-anchor="middle" font-size="9.5" font-family="monospace">24 ℃</text>
+<text x="203" y="390" text-anchor="middle" font-size="10.5" font-weight="700">9軸 IMU</text>
+<text x="203" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C / 3.3V</text>
 <rect x="268" y="370" width="114" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
-<text id="n_mis_lbl" x="325" y="390" text-anchor="middle" font-size="10.5" font-weight="700">カメラ / 放射線</text>
-<text id="n_mis_st" x="325" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C / 3.3V</text>
+<text id="n_mis_lbl" x="325" y="390" text-anchor="middle" font-size="10.5" font-weight="700">カメラ</text>
+<text id="n_mis_st" x="325" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C + SPI / 3.3V</text>
 <rect x="268" y="424" width="114" height="44" rx="5" fill="#fff" stroke="#0284c7"/>
 <text x="325" y="443" text-anchor="middle" font-size="10.5" font-weight="700">GPS受信機</text>
 <text x="325" y="459" text-anchor="middle" font-size="9" fill="#475569">UART / 位置・時刻</text>
@@ -736,8 +756,12 @@ label{min-height:36px}
 <text x="807" y="456" text-anchor="middle" font-size="9" fill="#64748b">USB-XBee / 地上局ソフト</text>
 <g id="l2_stpa_ov" class="hide">
 <path d="M598 100 Q550 112 528 190 L402 190" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#m_stpa2)"/>
-<rect x="432" y="196" width="154" height="22" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
-<text x="509" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d3eb5">[授業想定] C&amp;DH→EPS遮断</text>
+<rect x="434" y="196" width="144" height="22" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
+<text x="506" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d3eb5">[授業想定] 過放電遮断</text>
+<path d="M708 152 L746 236" fill="none" stroke="#0d7a5f" stroke-width="2" marker-end="url(#m_stpa2)"/>
+<path d="M712 115 L770 162" fill="none" stroke="#0d7a5f" stroke-width="1.8" marker-end="url(#m_stpa2)"/>
+<rect x="576" y="302" width="230" height="20" rx="4" fill="#e6f6f0" stroke="#0d7a5f"/>
+<text x="691" y="316" text-anchor="middle" font-size="9" font-weight="700" fill="#0d7a5f">GP20→3.3V EN / GP1→XBee RST [実機]</text>
 <rect x="412" y="374" width="286" height="94" rx="6" fill="#f3ecfc" stroke="#6d3eb5" stroke-width="1.6"/>
 <text x="555" y="392" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d3eb5">STPA プロセスモデル（電圧認識のズレ）</text>
 <text id="stpa_l2_true" x="424" y="413" font-size="10.5" font-family="monospace">実バッテリ電圧 : -- V</text>
@@ -837,6 +861,7 @@ label{min-height:36px}
 <button id="btn_emis_rst" class="sm">電波モニタを0に戻す</button>
 <button id="btn_xtalk_now" class="sm">他班通信(GS-2→SAT-2)を1回発生</button>
 </div>
+<div class="small" style="margin-top:4px">※ 実機キットは 2.4 GHz XBee のみ（場面Aの 435.0 MHz は軌道運用・RE7 想定）</div>
 </div>
 </div>
 </div>
@@ -856,15 +881,16 @@ label{min-height:36px}
 <span id="pkt_res_pill" class="pill grey">待機中</span>
 </h3>
 <div id="pkt_frame" class="pkt-frame">
-<div class="pkt-field"><span>HDR</span><span>0xAA</span></div>
+<div class="pkt-field"><span>HDR</span><span>0x7E</span></div>
 <div class="pkt-field"><span>Dest</span><span>—</span></div>
-<div class="pkt-field"><span>Src</span><span>—</span></div>
+<div class="pkt-field"><span>Src[RI1]</span><span>—</span></div>
 <div class="pkt-field"><span>Cmd/Type</span><span>—</span></div>
 <div class="pkt-field"><span>Param</span><span>—</span></div>
 <div class="pkt-field"><span>Seq</span><span>#00</span></div>
 <div class="pkt-field"><span>CRC</span><span>—</span></div>
 <div class="pkt-field"><span>Freq</span><span>—</span></div>
 </div>
+<div class="small" style="margin-bottom:6px">※ 教科書標準フレーム（0x7E・6項目）に情報班 RI1 検証用の Src を付加</div>
 <table class="tbl">
 <thead><tr><th>時刻</th><th>方向</th><th>送信元→宛先</th><th>種別 / Cmd</th><th>周波数</th><th>CRC</th><th>結果</th></tr></thead>
 <tbody id="pkt_tbody"><tr><td colspan="7" class="small">まだパケットの送受信がありません。</td></tr></tbody>
@@ -916,7 +942,7 @@ label{min-height:36px}
 <rect id="fn_WAIT" x="148" y="50" width="94" height="48" rx="8" fill="#fff"/>
 <rect id="fn_STANDBY" x="280" y="50" width="90" height="48" rx="8" fill="#fff"/>
 <rect id="fn_MISSION" x="414" y="50" width="88" height="48" rx="8" fill="#fff"/>
-<rect id="fn_LOW" x="404" y="162" width="108" height="44" rx="8" fill="#fff"/>
+<rect id="fn_LOW" x="398" y="162" width="122" height="44" rx="8" fill="#fff"/>
 <rect id="fn_SAFE" x="274" y="162" width="100" height="44" rx="8" fill="#fff"/>
 </g>
 <g text-anchor="middle" fill="#142030" font-size="11.5" font-weight="700">
@@ -924,7 +950,7 @@ label{min-height:36px}
 <text x="195" y="71">起動待ち</text><text x="195" y="87" font-size="9.5" font-weight="400" fill="#475569">WAIT (RF抑止)</text>
 <text x="325" y="71">待機</text><text x="325" y="87" font-size="9.5" font-weight="400" fill="#475569">STANDBY</text>
 <text x="458" y="71">ミッション</text><text x="458" y="87" font-size="9.5" font-weight="400" fill="#475569">MISSION</text>
-<text x="458" y="181">低電力</text><text x="458" y="196" font-size="9.5" font-weight="400" fill="#475569">LOW (RF抑止)</text>
+<text x="459" y="180" font-size="10.2">省電力 (Power Save)</text><text x="459" y="196" font-size="9.5" font-weight="400" fill="#475569">LOW (RF抑止)</text>
 <text x="324" y="181">Safe</text><text x="324" y="196" font-size="9.5" font-weight="400" fill="#475569">SAFE (保護)</text>
 </g>
 <g fill="#475569" font-size="9.5">
@@ -1151,11 +1177,11 @@ label{min-height:36px}
 <option value="GET_TLM">GET_TLM（テレメトリ要求）</option>
 <option value="RESERVE_CAPTURE">RESERVE_CAPTURE（撮影予約）</option>
 <option value="SET_INTERVAL">SET_INTERVAL（測定間隔変更）</option>
-<option value="REQUEST_DATA">REQUEST_DATA（保存データ要求）</option>
+<option value="REQUEST_DATA">SEND_STORED_DATA / REQUEST_DATA（保存データ要求）</option>
 <option value="MODE_MISSION">MODE_MISSION（ミッション遷移）</option>
 <option value="MODE_STANDBY">MODE_STANDBY（待機遷移）</option>
-<option value="MODE_LOW">MODE_LOW（低電力遷移）</option>
-<option value="RECOVER">RECOVER（SAFE復帰）</option>
+<option value="MODE_LOW">MODE_POWER_SAVE / MODE_LOW（省電力遷移）</option>
+<option value="RECOVER">RECOVER / CLEAR_ERROR（SAFE復帰）</option>
 </select>
 </div>
 <div class="f-row">
@@ -1793,14 +1819,17 @@ function sendCommand(override){
   log('sat', '状態 WAIT のためコマンド拒否：' + cmd + '（Dest=' + dest + ', Src=' + src + '）');
   dirty = true; return;
  }
- if (S.mode === 'SAFE' && cmd !== 'RECOVER'){
+ if (S.mode === 'SAFE' && cmd !== 'RECOVER' && cmd !== 'CLEAR_ERROR'){
   recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'REJECT_SAFE');
   log('sat', '状態 SAFE のためコマンド拒否：' + cmd + '（Dest=' + dest + ', Src=' + src + '）');
   dirty = true; return;
  }
+ const normCmd = cmd === 'SEND_STORED_DATA' ? 'REQUEST_DATA'
+  : (cmd === 'MODE_POWER_SAVE' ? 'MODE_LOW'
+  : (cmd === 'CLEAR_ERROR' ? 'RECOVER' : cmd));
  let done = true;
  const meta = '（Dest=' + dest + ', Src=' + src + (crcOk ? '' : ', CRC=ERR') + '）';
- switch (cmd){
+ switch (normCmd){
   case 'GET_TLM':
    log('sat', 'コマンド実行: GET_TLM ' + meta);
    enqueue('TLM', true);
@@ -1815,16 +1844,16 @@ function sendCommand(override){
    break;
   }
   case 'MODE_LOW':
-   enterLow('コマンド MODE_LOW', false);
+   enterLow('コマンド ' + cmd, false);
    break;
   case 'RECOVER':
    if (S.mode === 'SAFE'){
     S.mode = 'STANDBY';
-    recordTransition('SAFE', 'STANDBY', 'RECOVER');
-    log('sat', 'コマンド実行: RECOVER → モード: STANDBY ' + meta);
+    recordTransition('SAFE', 'STANDBY', cmd);
+    log('sat', 'コマンド実行: ' + cmd + ' → モード: STANDBY ' + meta);
    } else {
     done = false;
-    log('sat', 'コマンド無視: RECOVER（現在モード ' + S.mode + '）');
+    log('sat', 'コマンド無視: ' + cmd + '（現在モード ' + S.mode + '）');
    }
    break;
   case 'RESERVE_CAPTURE':
@@ -1845,7 +1874,7 @@ function sendCommand(override){
   }
   case 'REQUEST_DATA':
    S.dl = true; S.dlTlm = false; S.dlFail = 0;
-   log('sat', 'コマンド実行: REQUEST_DATA（保存 ' + S.store.length + ' 件）' + meta);
+   log('sat', 'コマンド実行: ' + cmd + '（保存 ' + S.store.length + ' 件）' + meta);
    break;
   default:
    done = false;
@@ -1966,10 +1995,17 @@ function renderPhysical(p1, p2, p3, fq, blind){
   if (idx <= 2) $('rds' + idx + '_pin').setAttribute('x', pressed ? '96' : '91');
   else $('rds3_pin').setAttribute('x', pressed ? '234' : '239');
  });
- $('pcb_mis_txt').textContent = S.mission === 'camera' ? 'カメラ (予約撮影)' : '放射線センサ (計数)';
- $('pcb_rf_txt').textContent = (isA ? 'UHF ' : 'XBee ') + fq.label + (S.xbeeHung && !blind ? ' [HANG]' : ' (UART)');
+ const isCam = S.mission === 'camera';
+ $('pcb_cam_box').setAttribute('fill', isCam ? '#e6f0fb' : '#f8fafc');
+ $('pcb_cam_box').setAttribute('stroke', isCam ? '#005bbb' : '#94a3b8');
+ $('pcb_cam_txt').setAttribute('fill', isCam ? '#005bbb' : '#64748b');
+ $('pcb_mis_box').setAttribute('fill', isCam ? '#f8fafc' : '#fff7ed');
+ $('pcb_mis_box').setAttribute('stroke', isCam ? '#94a3b8' : '#d96b00');
+ $('pcb_mis_txt').textContent = isCam ? '拡張I/O空き（カメラは②に実装）' : '電子班: 放射線センサ (拡張I/O)';
+ $('pcb_mis_txt').setAttribute('fill', isCam ? '#475569' : '#9a3412');
+ $('pcb_rf_txt').textContent = (isA ? 'UHF ' : 'XBee S2C ') + fq.label + (S.xbeeHung && !blind ? ' [HANG]' : '');
  $('pcb_tx_led').setAttribute('fill', S.xbeeHung && !blind ? '#c62828' : (S.tx && !blind ? '#005bbb' : '#cbd5e1'));
- $('pcb_ant_txt').textContent = S.bAnt === 'open' ? 'SMAアンテナ: 未接続' : 'SMAアンテナ: 接続済';
+ $('pcb_ant_txt').textContent = S.bAnt === 'open' ? 'U.FLアンテナ: 未接続' : 'U.FLアンテナ: 接続済';
  $('pcb_ant_txt').setAttribute('fill', S.bAnt === 'open' ? '#c62828' : '#0d7a5f');
  $('pcb_sw_st').textContent = S.sw ? 'ON' : 'OFF';
  $('pcb_sw_st').setAttribute('fill', S.sw ? '#0d7a5f' : '#c62828');
@@ -2109,8 +2145,11 @@ function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
   $('n_rf_st').textContent = S.tx && !blind ? ('TX: ' + S.tx.kind) : (txAllowed() ? '受信待機' : 'RF抑止');
   $('n_rf_st').setAttribute('fill', '#475569');
  }
- $('n_temp_v').textContent = blind ? '---' : (temp + ' ℃');
- $('n_mis_lbl').textContent = S.mission === 'camera' ? 'カメラ' : '放射線計';
+ $('n_temp_v').textContent = blind ? '---' : (temp + ' ℃ / ADC1');
+ const isCam2 = S.mission === 'camera';
+ $('n_mis_lbl').textContent = isCam2 ? 'カメラ' : '放射線計 (User)';
+ $('n_mis_st').textContent = isCam2 ? 'I²C + SPI / 3.3V' : '拡張I/O / 3.3V';
+ $('l2_spi_cam').classList.toggle('hide', !isCam2);
  $('n_gs_link').textContent = S.link ? '可視：交信可' : '可視外 (LOS)';
  $('n_gs_link').setAttribute('fill', S.link ? '#0d7a5f' : '#9a6000');
  $('n_gs_last').textContent = S.packets.length ? ('直近: ' + S.packets[0].cmd + ' (' + S.packets[0].result + ')') : '直近: なし';
@@ -2191,7 +2230,7 @@ function renderOrbitAndPackets(fq, blind){
   $('pkt_res_pill').textContent = p.dir + ': ' + p.result;
   $('pkt_res_pill').className = 'pill ' + (p.result === 'ACK' || p.result === 'RX' ? 'ok' : (p.result === 'BUSY' || p.result === 'BLOCKED' ? 'warn' : 'ng'));
   $('pkt_frame').innerHTML = [
-   ['HDR', '0xAA'], ['Dest', esc(p.dest)], ['Src', esc(p.src)],
+   ['HDR', '0x7E'], ['Dest', esc(p.dest)], ['Src[RI1]', esc(p.src)],
    ['Cmd/Type', esc(p.cmd)], ['Param', esc(p.param)], ['Seq', '#' + pad(p.seq)],
    ['CRC', p.crcOk ? 'OK' : 'ERR'], ['Freq', esc(p.freq)]
   ].map(([k,v]) => '<div class="pkt-field"><span>' + k + '</span><span' + (k==='CRC'&&!p.crcOk?' style="color:var(--ng)"':'') + '>' + v + '</span></div>').join('');
@@ -2679,7 +2718,7 @@ async function copyText(text, msgEl, msg){
 function handleSvgAction(act){
  if (act === 'sw'){
   S.sw = !S.sw;
-  log('env', '操作：Power SW → ' + (S.sw ? 'ON' : 'OFF'));
+  log('env', '操作：電源スイッチ (Flight SW) → ' + (S.sw ? 'ON' : 'OFF'));
  } else if (act === 'pwrsrc'){
   S.pwrSrc = S.pwrSrc === 'SOLAR' ? 'EXT' : 'SOLAR';
   log('env', '操作：EXT|SOLAR 切替 → ' + S.pwrSrc);
@@ -2817,7 +2856,8 @@ function bindEvents(){
    const info = {
     solar: '太陽電池：場面Aの日照時に最大 ' + P.solarW + 'W（劣化時50%）。EXT|SOLARスイッチがSOLAR側のとき充電経路へ接続。',
     batt: 'バッテリ：公称3.0〜4.2V、モデル容量 ' + capacity().toFixed(2) + 'Wh。現在の実残量 ' + Math.round(S.soc*100) + '%。',
-    obc: 'OBC (C&DH)：5.0V ConvからVSYS給電。I²C/SPI/UART/ADC経由で各機器を制御。'
+    obc: 'OBC (RP2350)：5.0V ConvからVSYS給電。GP20で3.3V Conv EN、GP1でXBee Resetを制御。SPI/I²C/UART/ADC経由で各機器を管理。',
+    temp: '温度センサ (Pt RTD + OpAmp)：アナログ出力をOBC ADC1（GP27）で読取り。'
    };
    $('sys_inspect_bar').textContent = info[k] || '';
   }
