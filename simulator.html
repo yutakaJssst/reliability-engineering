@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEPTA-SAT システム・安全保証シミュレーター（信頼性工学）</title>
+<style>
+:root{
+--bg:#f2f5f9;--surf:#ffffff;--well:#eef2f7;--line:#cbd5e1;--line2:#94a3b8;
+--ink:#142030;--sub:#475569;--muted:#64748b;
+--blue:#005bbb;--blue-lt:#e6f0fb;--pwr:#d96b00;--pwr-lt:#fff3e0;
+--ok:#0d7a5f;--ok-lt:#e6f6f0;--ng:#c62828;--ng-lt:#fdecec;
+--warn:#9a6000;--warn-lt:#fef7e0;--stpa:#6d3eb5;--stpa-lt:#f3ecfc;
+--cut:#8592a6;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.45}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surf);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;min-height:32px;transition:background .12s,border-color .12s}
+button:hover{background:var(--well);border-color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button.on,button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.on:hover,button.primary:hover{background:#004a99}
+button.danger{border-color:var(--ng);color:var(--ng)}
+button.danger:hover{background:var(--ng-lt)}
+button.danger.on{background:var(--ng);color:#fff}
+button.sm{padding:3px 7px;min-height:26px;font-size:12px}
+select,input[type=number],input[type=text],textarea{background:var(--surf);border:1px solid var(--line2);border-radius:5px;padding:4px 7px;min-height:30px}
+input[type=number]{width:74px}
+textarea{width:100%;min-height:54px;resize:vertical}
+label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.hide{display:none!important}
+.mono{font-family:var(--mono)}
+.small{font-size:11.5px;color:var(--sub)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.pill.ok{background:var(--ok-lt);color:var(--ok);border-color:#a7dfd0}
+.pill.ng{background:var(--ng-lt);color:var(--ng);border-color:#f3b5b5}
+.pill.warn{background:var(--warn-lt);color:var(--warn);border-color:#ebd089}
+.pill.blue{background:var(--blue-lt);color:var(--blue);border-color:#b5d4f6}
+.pill.pwr{background:var(--pwr-lt);color:var(--pwr);border-color:#f2c48d}
+.pill.stpa{background:var(--stpa-lt);color:var(--stpa);border-color:#d2bef5}
+.pill.grey{background:var(--well);color:var(--sub);border-color:var(--line)}
+/* Top Bar */
+.topbar{background:var(--surf);border-bottom:1px solid var(--line);padding:7px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:7px;margin-right:4px}
+.brand h1{font-size:15px;margin:0;letter-spacing:.01em;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--well)}
+.seg button{border:none;border-right:1px solid var(--line);border-radius:0;min-height:30px;padding:4px 9px;background:transparent;font-size:12px}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--blue);color:#fff}
+.ctrl-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#clock{font-family:var(--mono);font-size:15px;font-weight:700;background:var(--well);border:1px solid var(--line);border-radius:6px;padding:3px 9px;min-width:106px;text-align:center}
+.notice{background:#fffbea;border-bottom:1px solid #e6d48a;padding:4px 12px;font-size:11.5px;color:#5c4400;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.blind-banner{background:#1e293b;color:#f8fafc;padding:6px 12px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* Main Workbench Layout */
+.workbench{display:flex;gap:10px;padding:10px;align-items:flex-start;max-width:1920px;margin:0 auto}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.drawer{width:385px;flex-shrink:0;background:var(--surf);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;max-height:calc(100vh - 108px);position:sticky;top:56px;overflow:hidden}
+.drawer.collapsed{width:44px}
+.drawer.collapsed .drawer-body,.drawer.collapsed .drawer-tabs{display:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--well);gap:6px}
+.drawer-tabs{display:flex;gap:3px;flex:1;min-width:0}
+.drawer-tabs button{flex:1;padding:5px 4px;font-size:12px;min-height:30px;white-space:nowrap}
+.drawer-body{overflow-y:auto;padding:10px;flex:1}
+/* Visual Stage Card */
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stage-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:var(--well);border-bottom:1px solid var(--line)}
+.stage-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.stage-tabs button{font-weight:600;font-size:12.5px}
+.stage-body{padding:10px}
+.stage-grid.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.subbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;background:var(--well);border:1px solid var(--line);border-radius:6px;margin-bottom:8px;font-size:12px}
+/* Physical & Bench Panel */
+.phys-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.25fr);gap:10px;align-items:stretch}
+.phys-box{border:1px solid var(--line);border-radius:6px;background:#fbfcfe;padding:8px;display:flex;flex-direction:column;gap:6px}
+.phys-box h3{margin:0;font-size:12.5px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bench-strip{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:8px}
+.dmm-box{background:#18242e;color:#9ef5cf;font-family:var(--mono);border-radius:6px;padding:8px 10px;border:2px solid #334155}
+.dmm-title{font-size:10.5px;color:#94a3b8;display:flex;justify-content:space-between}
+.dmm-val{font-size:20px;font-weight:700;margin:2px 0;letter-spacing:.03em}
+.dmm-sub{font-size:11px;color:#cbd5e1}
+.bench-checks{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fbfcfe;display:flex;flex-direction:column;gap:5px}
+/* Orbit & Packet Panel */
+.orbit-grid{display:grid;grid-template-columns:minmax(290px,1.15fr) minmax(260px,1fr);gap:10px}
+.energy-bar-wrap{height:16px;background:var(--well);border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative}
+.energy-bar{height:100%;transition:width .2s}
+.pkt-frame{display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:var(--well);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:11.5px;margin-bottom:8px}
+.pkt-field{background:var(--surf);border:1px solid var(--line2);border-radius:4px;padding:3px 6px;display:flex;flex-direction:column}
+.pkt-field span:first-child{font-size:9.5px;color:var(--muted)}
+.pkt-field span:last-child{font-weight:700}
+/* Docked Behavioral Strip */
+.behav-grid{display:grid;grid-template-columns:minmax(320px,1.05fr) minmax(300px,1fr);gap:10px;padding:10px}
+.kpi-bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:#f8fafc;align-items:center}
+.kpi{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surf);font-size:12px}
+.kpi b{font-family:var(--mono)}
+.chart-wrap{display:flex;flex-direction:column;gap:4px}
+canvas.wave{width:100%;height:220px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+canvas.rad-mini{width:100%;height:96px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block;margin:6px 0}
+/* Drawer Sections & Tables */
+.grp{border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;background:#fcfdff}
+.grp h4{margin:0 0 6px;font-size:12px;color:var(--blue);border-left:3px solid var(--blue);padding-left:6px;display:flex;justify-content:space-between;align-items:center}
+.f-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:5px 0;font-size:12px}
+.f-row.left{justify-content:flex-start}
+table.tbl{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top}
+.tbl th{background:var(--well);color:var(--sub);font-weight:600;white-space:nowrap}
+#log{height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-family:var(--mono);font-size:11px;background:#fafbfd;white-space:pre-wrap;line-height:1.4}
+#log .sat{color:#004a99}#log .gs{color:#6d3eb5}#log .env{color:#475569}#log .memo{color:#9a3412;font-weight:700}#log .hw{color:#c62828;font-weight:700}
+/* SVG Animations & Interactivity */
+svg.viz{width:100%;height:auto;display:block;user-select:none}
+.svg-btn{cursor:pointer}
+.svg-btn:hover .btn-bg{filter:brightness(0.95);stroke:var(--blue);stroke-width:2}
+.flow-on{stroke:var(--pwr);stroke-width:3;stroke-dasharray:8 5;animation:flowDash 1.1s linear infinite}
+.flow-on-thin{stroke:var(--pwr);stroke-width:2.2;stroke-dasharray:6 4;animation:flowDash 1.1s linear infinite}
+.flow-cut{stroke:var(--cut);stroke-width:2;stroke-dasharray:4 4;opacity:.75}
+.flow-short{stroke:var(--ng);stroke-width:3.5;stroke-dasharray:5 3;animation:flowDash .4s linear infinite}
+.bus-dim{opacity:.18}
+.lens-dim{opacity:.28;transition:opacity .2s}
+.edge-flash{stroke:var(--pwr)!important;stroke-width:3.2!important;animation:pulseEdge 1.2s ease-out 2}
+.rf-wave{stroke:var(--blue);fill:none;stroke-width:2;stroke-dasharray:4 4;animation:flowDash .7s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-26}}
+@keyframes pulseEdge{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+/* Responsive */
+@media(max-width:1180px){
+.stage-grid.split{grid-template-columns:1fr}
+.drawer{width:340px}
+}
+@media(max-width:1024px){
+.workbench{flex-direction:column}
+.drawer{width:100%;max-height:none;position:static}
+.drawer.collapsed{width:100%}
+.behav-grid,.phys-grid,.orbit-grid,.bench-strip{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+button,select,input[type=number],input[type=text]{min-height:40px}
+.seg button{min-height:40px;padding:6px 10px}
+label{min-height:36px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="brand">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+<rect x="3" y="3" width="18" height="18" rx="3" fill="#e6f0fb" stroke="#005bbb" stroke-width="1.8"/>
+<rect x="6" y="6" width="5" height="5" fill="#d96b00"/><rect x="13" y="6" width="5" height="5" fill="#005bbb"/>
+<rect x="6" y="13" width="12" height="5" rx="1" fill="#0d7a5f"/>
+</svg>
+<h1>HEPTA-SAT シミュレーター</h1>
+</div>
+<div class="seg" role="group" aria-label="場面切替">
+<button id="btn_sceneB" class="on">場面B：実習室</button>
+<button id="btn_sceneA">場面A：軌道上</button>
+</div>
+<div class="seg" role="group" aria-label="ミッション切替">
+<button id="btn_misCam" class="on">情報班：予約撮影</button>
+<button id="btn_misRad">電子班：放射線観測</button>
+</div>
+<label class="small">表示レンズ
+<select id="lens">
+<option value="all">全体</option>
+<option value="elec">電子チーム</option>
+<option value="info">情報チーム</option>
+<option value="blind">運用者ブラインド</option>
+</select>
+</label>
+<label class="small">シナリオ開始
+<select id="starter">
+<option value="">（運用状態を選択…）</option>
+<option value="bench_pwr">場面B：机上電源・RDS確認</option>
+<option value="deployer">場面A：放出機構収納</option>
+<option value="orbit_ops">場面A：軌道上1周回運用</option>
+<option value="room_multi">場面B：実習室・複数班運用</option>
+</select>
+</label>
+<div class="ctrl-group" style="margin-left:auto">
+<span id="clock" title="シミュレーション経過時刻">T+00:00:00</span>
+<div class="seg" id="speeds" role="group" aria-label="再生速度"></div>
+<button id="pause">一時停止</button>
+<button id="step1" class="sm" title="1秒進める">+1s</button>
+<button id="step60" class="sm" title="60秒進める">+60s</button>
+<button id="reset">リセット</button>
+</div>
+</header>
+<div class="notice">
+<span>※ 電力・バッテリ容量・軌道周期・送信時間などの数値は演習用モデル値です（実機計測値の代替ではありません）。図はすべてオリジナルSVGで描画しています。</span>
+<span id="top_status_pill" class="pill blue">RDS-3配線: 3個直列（実機確認済）</span>
+</div>
+<div id="blind_banner" class="blind-banner hide">
+<span><strong>運用者ブラインド表示中</strong>：衛星内部の真値（実電圧・内部故障・真時刻・内部モード）は非表示です。受信済みテレメトリとACK/NACKから判断してください。</span>
+<button id="exit_blind" class="sm">全体表示に戻す</button>
+</div>
+<div class="workbench">
+<div class="main-col">
+<section class="card">
+<div class="stage-bar">
+<div class="stage-tabs" role="tablist">
+<button id="tab_phys" class="on" role="tab">① 物理・実機（1U &amp; 基板）</button>
+<button id="tab_sys" role="tab">② システム構成・電源/信号フロー</button>
+<button id="tab_orb" role="tab">③ 軌道・地上局・通信</button>
+</div>
+<div class="ctrl-group">
+<button id="btn_split" class="sm" title="構成図と物理/軌道を並べて表示">分割表示: OFF</button>
+</div>
+</div>
+<div class="stage-body">
+<div id="stage_grid" class="stage-grid">
+<div id="view_phys">
+<div class="phys-grid">
+<div class="phys-box">
+<h3>
+<span id="phys_sat_title">1U CubeSat 筐体（10cm角）</span>
+<span id="phys_env_pill" class="pill grey">実習室</span>
+</h3>
+<svg id="svg_cube" class="viz" viewBox="0 0 340 285" role="img" aria-label="1U CubeSatおよび放出機構">
+<defs>
+<pattern id="pat_solar" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect width="12" height="12" fill="#1e3a5f"/>
+<path d="M0 6 H12 M6 0 V12" stroke="#4f7bb0" stroke-width="0.7"/>
+</pattern>
+<pattern id="pat_solar_dark" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect width="12" height="12" fill="#2c3747"/>
+<path d="M0 6 H12 M6 0 V12" stroke="#475569" stroke-width="0.7"/>
+</pattern>
+<pattern id="pat_hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="340" height="285" rx="6" fill="#f8fafc"/>
+<g id="phys_desk_bg">
+<rect x="10" y="232" width="320" height="42" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="170" y="257" text-anchor="middle" font-size="11" fill="#475569">実習室 静電気対策マット（机上試験）</text>
+</g>
+<g id="phys_space_bg" class="hide">
+<rect x="6" y="6" width="328" height="273" rx="6" fill="#162235"/>
+<circle cx="42" cy="36" r="1.5" fill="#cbd5e1"/><circle cx="290" cy="48" r="1.5" fill="#cbd5e1"/>
+<circle cx="272" cy="235" r="1.5" fill="#cbd5e1"/><circle cx="62" cy="240" r="1.2" fill="#cbd5e1"/>
+<g id="phys_sun_icon">
+<circle cx="42" cy="44" r="16" fill="#f59e0b"/>
+<text x="42" y="74" text-anchor="middle" font-size="10" fill="#fde68a">日照</text>
+</g>
+<text id="phys_tumble_lbl" x="170" y="268" text-anchor="middle" font-size="11" fill="#94a3b8">姿勢制御なし（受動回転）</text>
+</g>
+<g id="deployer_group" class="hide">
+<rect x="78" y="42" width="184" height="196" rx="6" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="10 4"/>
+<rect x="74" y="44" width="10" height="192" fill="url(#pat_hatch)" stroke="#64748b"/>
+<rect x="256" y="44" width="10" height="192" fill="url(#pat_hatch)" stroke="#64748b"/>
+<line id="deployer_door" x1="78" y1="42" x2="262" y2="42" stroke="#e11d48" stroke-width="5"/>
+<path d="M135 236 L145 224 L155 236 L165 224 L175 236 L185 224 L195 236 L205 224" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+<text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f8fafc">放出機構 (Deployer) 収納中</text>
+</g>
+<g id="cubesat_body" transform="translate(0,0)">
+<line id="phys_ant_line" x1="170" y1="74" x2="170" y2="26" stroke="#475569" stroke-width="2.5"/>
+<circle id="phys_ant_tip" cx="170" cy="24" r="3.5" fill="#475569"/>
+<g id="phys_rf_arcs" class="hide">
+<path d="M154 34 Q170 16 186 34" class="rf-wave"/>
+<path d="M144 44 Q170 10 196 44" class="rf-wave"/>
+</g>
+<text id="phys_ant_warn" x="216" y="36" font-size="10.5" font-weight="700" fill="#c62828" class="hide">アンテナ未接続</text>
+<rect x="102" y="74" width="136" height="136" rx="7" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+<rect x="98" y="72" width="10" height="140" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+<rect x="232" y="72" width="10" height="140" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+<rect id="phys_solar_l" x="114" y="84" width="42" height="116" rx="2" fill="url(#pat_solar_dark)" stroke="#475569"/>
+<rect id="phys_solar_r" x="184" y="84" width="42" height="116" rx="2" fill="url(#pat_solar_dark)" stroke="#475569"/>
+<rect x="160" y="92" width="20" height="100" rx="3" fill="#f8fafc" stroke="#64748b"/>
+<g id="phys_cam_lens">
+<circle cx="170" cy="126" r="9" fill="#1e293b" stroke="#005bbb" stroke-width="2"/>
+<circle cx="170" cy="126" r="4" fill="#60a5fa"/>
+<text x="170" y="148" text-anchor="middle" font-size="8.5" fill="#334155">CAM</text>
+</g>
+<g id="phys_rad_sens" class="hide">
+<rect x="163" y="116" width="14" height="22" rx="2" fill="#fef3c7" stroke="#d96b00" stroke-width="1.8"/>
+<text x="170" y="130" text-anchor="middle" font-size="9" font-weight="700" fill="#9a6000">RAD</text>
+<text x="170" y="149" text-anchor="middle" font-size="8" fill="#334155">計数器</text>
+</g>
+<circle id="phys_pwr_led" cx="170" cy="175" r="5" fill="#94a3b8" stroke="#334155"/>
+<text x="170" y="189" text-anchor="middle" font-size="8" fill="#475569">PWR</text>
+<g id="btn_rds1" class="svg-btn" data-act="rds1">
+<rect class="btn-bg" x="48" y="94" width="48" height="26" rx="4" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect id="rds1_pin" x="92" y="102" width="10" height="10" fill="#0d7a5f"/>
+<text x="72" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="#142030">RDS-1</text>
+<text id="rds1_st" x="72" y="116" text-anchor="middle" font-size="9" fill="#0d7a5f">解放</text>
+</g>
+<g id="btn_rds2" class="svg-btn" data-act="rds2">
+<rect class="btn-bg" x="48" y="164" width="48" height="26" rx="4" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect id="rds2_pin" x="92" y="172" width="10" height="10" fill="#0d7a5f"/>
+<text x="72" y="175" text-anchor="middle" font-size="10" font-weight="700" fill="#142030">RDS-2</text>
+<text id="rds2_st" x="72" y="186" text-anchor="middle" font-size="9" fill="#0d7a5f">解放</text>
+</g>
+<g id="btn_rds3" class="svg-btn" data-act="rds3">
+<rect class="btn-bg" x="244" y="164" width="48" height="26" rx="4" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect id="rds3_pin" x="238" y="172" width="10" height="10" fill="#0d7a5f"/>
+<text x="268" y="175" text-anchor="middle" font-size="10" font-weight="700" fill="#142030">RDS-3</text>
+<text id="rds3_st" x="268" y="186" text-anchor="middle" font-size="9" fill="#0d7a5f">解放</text>
+</g>
+</g>
+</svg>
+<div class="ctrl-group" style="justify-content:space-between">
+<span class="small">RDS-1〜3は図上クリックで押下/解放</span>
+<div class="ctrl-group">
+<button id="btn_deploy" class="primary sm hide">放出 (Deploy)</button>
+<button id="btn_restow" class="sm hide">放出機構へ戻す</button>
+</div>
+</div>
+</div>
+<div class="phys-box">
+<h3>
+<span>基板スタック構成（クリックで操作・プローブ）</span>
+<span class="pill blue">物理基板3層</span>
+</h3>
+<svg id="svg_stack" class="viz" viewBox="0 0 430 285" role="img" aria-label="HEPTA-SAT 基板スタック">
+<g stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2">
+<line x1="28" y1="22" x2="28" y2="264"/><line x1="402" y1="22" x2="402" y2="264"/>
+</g>
+<g id="layer_sensor" class="lens-info-sub">
+<rect x="18" y="10" width="394" height="58" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="28" y="26" font-size="11.5" font-weight="700" fill="#0369a1">① センサ／ミッション基板（User Board）</text>
+<rect x="28" y="33" width="76" height="26" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="66" y="50" text-anchor="middle" font-size="10.5">9軸 IMU</text>
+<rect x="112" y="33" width="66" height="26" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="145" y="50" text-anchor="middle" font-size="10.5">GPS</text>
+<rect x="186" y="33" width="78" height="26" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="225" y="50" text-anchor="middle" font-size="10.5">温度センサ</text>
+<rect id="pcb_mis_box" x="272" y="33" width="130" height="26" rx="4" fill="#e6f0fb" stroke="#005bbb"/>
+<text id="pcb_mis_txt" x="337" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">カメラ / 放射線計</text>
+</g>
+<g id="layer_comm">
+<rect x="18" y="78" width="394" height="54" rx="6" fill="#f5f3ff" stroke="#6d3eb5" stroke-width="1.6"/>
+<text x="28" y="94" font-size="11.5" font-weight="700" fill="#5b21b6">② 通信基板（XBee 2.4GHz / 軌道上 435MHz想定）</text>
+<rect x="28" y="101" width="132" height="24" rx="4" fill="#fff" stroke="#6d3eb5"/>
+<text id="pcb_rf_txt" x="94" y="117" text-anchor="middle" font-size="10.5">XBee 2.4GHz (UART)</text>
+<circle id="pcb_tx_led" cx="182" cy="113" r="5" fill="#cbd5e1" stroke="#475569"/>
+<text x="192" y="117" font-size="10" fill="#475569">TX</text>
+<rect x="236" y="101" width="166" height="24" rx="4" fill="#fff" stroke="#94a3b8"/>
+<text id="pcb_ant_txt" x="319" y="117" text-anchor="middle" font-size="10.5" fill="#0d7a5f">SMAアンテナ: 接続済</text>
+</g>
+<g id="layer_eps_cdh">
+<rect x="18" y="142" width="394" height="136" rx="7" fill="#fffbeb" stroke="#d96b00" stroke-width="2.2"/>
+<rect x="18" y="142" width="394" height="24" rx="6" fill="#fef3c7" stroke="#d96b00" stroke-width="1.2"/>
+<text x="28" y="158" font-size="11.5" font-weight="700" fill="#9a3412">③ EPS ＆ C&amp;DH 共通基板（1枚の基板に両機能を搭載）</text>
+<rect x="26" y="172" width="124" height="58" rx="5" fill="#eff6ff" stroke="#005bbb" stroke-dasharray="4 2"/>
+<text x="88" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">C&amp;DH 領域</text>
+<rect id="pcb_obc" x="34" y="192" width="54" height="30" rx="3" fill="#fff" stroke="#005bbb"/>
+<text x="61" y="211" text-anchor="middle" font-size="10" font-weight="700">OBC</text>
+<rect x="94" y="192" width="48" height="30" rx="3" fill="#fff" stroke="#475569"/>
+<text x="118" y="211" text-anchor="middle" font-size="9.5">MEM</text>
+<rect x="158" y="172" width="246" height="58" rx="5" fill="#fff7ed" stroke="#d96b00" stroke-dasharray="4 2"/>
+<text x="166" y="185" font-size="10" font-weight="700" fill="#9a3412">EPS 領域（クリックで操作）</text>
+<g class="svg-btn" data-act="sw">
+<rect id="pcb_sw_bg" class="btn-bg" x="165" y="191" width="66" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="198" y="204" text-anchor="middle" font-size="9.5" fill="#475569">Power SW</text>
+<text id="pcb_sw_st" x="198" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#c62828">OFF</text>
+</g>
+<g class="svg-btn" data-act="pwrsrc">
+<rect id="pcb_src_bg" class="btn-bg" x="237" y="191" width="84" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="279" y="204" text-anchor="middle" font-size="9.5" fill="#475569">EXT | SOLAR</text>
+<text id="pcb_src_st" x="279" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#005bbb">EXT</text>
+</g>
+<g id="pcb_ext_btn" class="svg-btn" data-act="ext">
+<rect id="pcb_ext_bg" class="btn-bg" x="327" y="191" width="70" height="32" rx="4" fill="#fff" stroke="#475569"/>
+<text x="362" y="204" text-anchor="middle" font-size="9.5" fill="#475569">外部電源</text>
+<text id="pcb_ext_st" x="362" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">未接続</text>
+</g>
+<g class="svg-btn" data-act="rbf1">
+<rect id="pcb_rbf1_bg" class="btn-bg" x="26" y="236" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
+<text x="67" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-1</text>
+<text id="pcb_rbf1_st" x="67" y="263" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-2)</text>
+</g>
+<g class="svg-btn" data-act="rbf2">
+<rect id="pcb_rbf2_bg" class="btn-bg" x="114" y="236" width="82" height="34" rx="4" fill="#fdecec" stroke="#c62828"/>
+<text x="155" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">RBF Pin-2</text>
+<text id="pcb_rbf2_st" x="155" y="263" text-anchor="middle" font-size="9.5" fill="#475569">抜去(RDS-3)</text>
+</g>
+<g class="svg-btn" data-probe="rds_test">
+<rect class="btn-bg" x="202" y="236" width="66" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="235" y="250" text-anchor="middle" font-size="9" fill="#9ef5cf">裏面TEST</text>
+<text x="235" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">RDS Ω</text>
+</g>
+<g class="svg-btn" data-probe="v5">
+<rect class="btn-bg" x="273" y="236" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="293" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="293" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">5.0V</text>
+</g>
+<g class="svg-btn" data-probe="v33">
+<rect class="btn-bg" x="317" y="236" width="40" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="337" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="337" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">3.3V</text>
+</g>
+<g class="svg-btn" data-probe="vbat">
+<rect class="btn-bg" x="361" y="236" width="43" height="34" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="382" y="250" text-anchor="middle" font-size="8.5" fill="#fde68a">PROBE</text>
+<text x="382" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">BAT</text>
+</g>
+</g>
+<g id="pcb_short_badge" class="hide">
+<rect x="125" y="156" width="180" height="34" rx="6" fill="#c62828" stroke="#fff" stroke-width="2"/>
+<text id="pcb_short_txt" x="215" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">過電流・保護遮断</text>
+</g>
+</svg>
+<div class="small">※ 構成図の「EPS」と「C&amp;DH」は機能区分であり、実機では同一基板（③）上に実装されます。</div>
+</div>
+</div>
+<div class="bench-strip">
+<div class="dmm-box">
+<div class="dmm-title">
+<span>簡易テスター (DMM プローブ)</span>
+<span id="dmm_pt_lbl">選択: RDS TESTピン</span>
+</div>
+<div id="dmm_val" class="dmm-val">0.5 Ω</div>
+<div id="dmm_sub" class="dmm-sub">導通あり（RDS解放状態） — 基板上の黒ボタンを押して計測箇所を切替</div>
+</div>
+<div id="bench_insp_box" class="bench-checks">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:12px">場面B：組立・通電前検査（配線・極性・アンテナ）</strong>
+<button id="btn_fuse_rst" class="sm danger hide">保護ヒューズ復帰</button>
+</div>
+<div class="ctrl-group" style="font-size:12px">
+<label>配線絶縁
+<select id="b_insul">
+<option value="ok">適合（絶縁済）</option>
+<option value="short">未絶縁・短絡（5V-GND）</option>
+</select>
+</label>
+<label>バッテリ極性
+<select id="b_pol">
+<option value="ok">正常（+ / −）</option>
+<option value="rev">逆接続（− / +）</option>
+</select>
+</label>
+<label>アンテナ
+<select id="b_ant">
+<option value="ok">接続済</option>
+<option value="open">未接続</option>
+</select>
+</label>
+<label>バッテリ装着
+<input type="checkbox" id="b_bat_in" checked>
+</label>
+</div>
+<div id="bench_insp_note" class="small">通電前の目視・導通確認を模擬します（場面Aでは軌道上構成に固定）。</div>
+</div>
+</div>
+</div>
+<div id="view_sys" class="hide">
+<div class="subbar">
+<div class="seg" role="group" aria-label="階層切替">
+<button id="btn_lvl1">Level 1：6サブシステム (BDD)</button>
+<button id="btn_lvl2" class="on">Level 2：機器・電源/バス詳細</button>
+</div>
+<label id="lbl_pcb_bound" class="hide"><input type="checkbox" id="chk_pcb_bound" checked> 物理基板の境界を表示</label>
+<label id="lbl_rds3_model">RDS-3配線
+<select id="rds3model">
+<option value="series3" selected>3個直列（実機確認済み：押下で給電0V）</option>
+<option value="diagram">構成図表記比較（充電マイナス側のみ）</option>
+</select>
+</label>
+<label><input type="checkbox" id="chk_stpa"> STPA制御構造（[授業想定]・遅延比較）</label>
+</div>
+<div id="bus_bar" class="subbar" style="padding:4px 8px">
+<span class="small" style="font-weight:700">バス表示：</span>
+<button class="sm on bus-pill" data-bus="pwr">電力</button>
+<button class="sm on bus-pill" data-bus="spi">SPI</button>
+<button class="sm on bus-pill" data-bus="i2c">I²C</button>
+<button class="sm on bus-pill" data-bus="uart">UART</button>
+<button class="sm on bus-pill" data-bus="adc">アナログ(ADC)</button>
+<button class="sm on bus-pill" data-bus="rf">RF</button>
+<span class="small" style="margin-left:auto">スイッチをクリックで切替／機器をクリックで状態確認</span>
+</div>
+<svg id="svg_lvl1" class="viz hide" viewBox="0 0 880 410" role="img" aria-label="6サブシステム構成図">
+<defs>
+<marker id="ar_pwr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d96b00"/></marker>
+<marker id="ar_dat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#005bbb"/></marker>
+<marker id="ar_stpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d3eb5"/></marker>
+</defs>
+<rect x="0" y="0" width="880" height="410" rx="6" fill="#fbfcfe"/>
+<rect x="18" y="18" width="640" height="372" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text x="32" y="38" font-size="12" font-weight="700" fill="#475569">衛星システム（HEPTA-SAT 1U）</text>
+<g id="l1_pcb_boundary">
+<rect x="38" y="54" width="406" height="148" rx="9" fill="#fffbeb" fill-opacity="0.55" stroke="#d96b00" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="48" y="45" width="234" height="18" rx="4" fill="#d96b00"/>
+<text x="165" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">同一物理基板：EPS ＆ C&amp;DH 共通基板</text>
+</g>
+<g id="l1_pwr_lines" fill="none">
+<path id="l1_p_cdh" d="M210 125 L268 125" class="flow-on" marker-end="url(#ar_pwr)"/>
+<path id="l1_p_sens" d="M130 182 L130 248" class="flow-on" marker-end="url(#ar_pwr)"/>
+<path id="l1_p_comm" d="M210 154 L478 248" class="flow-on-thin" marker-end="url(#ar_pwr)"/>
+</g>
+<g fill="none" stroke="#005bbb" stroke-width="2">
+<path d="M350 182 L225 268" marker-start="url(#ar_dat)" marker-end="url(#ar_dat)"/>
+<path d="M402 182 L478 268" marker-start="url(#ar_dat)" marker-end="url(#ar_dat)"/>
+<path id="l1_rf_link" d="M626 285 L702 285" stroke-dasharray="6 4" marker-start="url(#ar_dat)" marker-end="url(#ar_dat)"/>
+</g>
+<g stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 3" fill="none">
+<path d="M130 330 L280 350 M350 182 L350 330 M540 318 L430 350"/>
+</g>
+<g id="l1_blk_eps">
+<rect x="52" y="76" width="158" height="106" rx="7" fill="#fff" stroke="#d96b00" stroke-width="2"/>
+<text x="131" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">EPS（電源系）</text>
+<text id="l1_eps_v" x="131" y="120" text-anchor="middle" font-size="11.5" font-family="monospace">Bus: 0.00V</text>
+<text id="l1_eps_b" x="131" y="138" text-anchor="middle" font-size="11" fill="#475569">Bat: 3.96V (80%)</text>
+<text id="l1_eps_rds" x="131" y="160" text-anchor="middle" font-size="10.5" fill="#0d7a5f">RDS: 全解放</text>
+</g>
+<g id="l1_blk_cdh">
+<rect x="270" y="76" width="160" height="106" rx="7" fill="#fff" stroke="#005bbb" stroke-width="2"/>
+<text x="350" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#005bbb">C&amp;DH（データ処理）</text>
+<text id="l1_cdh_mode" x="350" y="120" text-anchor="middle" font-size="11.5" font-weight="700">モード: OFF</text>
+<text id="l1_cdh_store" x="350" y="138" text-anchor="middle" font-size="11" fill="#475569">保存: 0件 / 予約: 0</text>
+<text id="l1_cdh_clk" x="350" y="158" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#475569">OBC: --</text>
+</g>
+<g id="l1_blk_sens">
+<rect x="52" y="250" width="170" height="80" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.8"/>
+<text x="137" y="272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">センサ／ミッション</text>
+<text id="l1_sens_txt" x="137" y="294" text-anchor="middle" font-size="11" fill="#475569">カメラ / 9軸 / GPS / 温度</text>
+<text id="l1_sens_temp" x="137" y="314" text-anchor="middle" font-size="11" font-family="monospace">24 ℃</text>
+</g>
+<g id="l1_blk_comm">
+<rect x="476" y="250" width="150" height="80" rx="7" fill="#fff" stroke="#6d3eb5" stroke-width="1.8"/>
+<text x="551" y="272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">通信系（RF）</text>
+<text id="l1_comm_freq" x="551" y="293" text-anchor="middle" font-size="11" font-family="monospace">2.4 GHz XBee</text>
+<text id="l1_comm_tx" x="551" y="313" text-anchor="middle" font-size="11" fill="#475569">待機中</text>
+</g>
+<g id="l1_blk_struct">
+<rect x="260" y="330" width="180" height="46" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="350" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">構造系（1U筐体・RDS×3）</text>
+<text x="350" y="366" text-anchor="middle" font-size="10" fill="#475569">機械的支持・放出機構I/F（姿勢制御なし）</text>
+</g>
+<g id="l1_blk_gs">
+<rect x="704" y="216" width="156" height="136" rx="8" fill="#fff" stroke="#0d7a5f" stroke-width="2"/>
+<text x="782" y="239" text-anchor="middle" font-size="13" font-weight="700" fill="#0d7a5f">地上局（GS-1）</text>
+<text id="l1_gs_link" x="782" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d7a5f">交信可能</text>
+<text id="l1_gs_tlm" x="782" y="285" text-anchor="middle" font-size="10.5" fill="#475569">最終TLM: 未受信</text>
+<text x="782" y="310" text-anchor="middle" font-size="10" fill="#64748b">運用者・地上局PC・無線機</text>
+<text id="l1_gs_other" x="782" y="334" text-anchor="middle" font-size="10" fill="#9a6000">同室: GS-2 / SAT-2</text>
+</g>
+<g id="l1_stpa_ov" class="hide">
+<path d="M270 104 Q240 82 212 104" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar_stpa)"/>
+<rect x="196" y="60" width="96" height="20" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
+<text x="244" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d3eb5">[授業想定] 遮断指令</text>
+<path d="M782 214 Q782 95 434 104" fill="none" stroke="#6d3eb5" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#ar_stpa)"/>
+<text x="640" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d3eb5">制御アクション (CMD)</text>
+<rect x="676" y="26" width="188" height="74" rx="6" fill="#f3ecfc" stroke="#6d3eb5" stroke-width="1.5"/>
+<text x="770" y="43" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d3eb5">プロセスモデル比較 (電圧)</text>
+<text id="stpa_l1_true" x="686" y="61" font-size="10.5" font-family="monospace">真値: -- V</text>
+<text id="stpa_l1_obc" x="686" y="76" font-size="10.5" font-family="monospace">OBC認識: -- V</text>
+<text id="stpa_l1_gs" x="686" y="91" font-size="10.5" font-family="monospace">GS認識: 未受信</text>
+</g>
+</svg>
+<svg id="svg_lvl2" class="viz" viewBox="0 0 920 500" role="img" aria-label="機器・電源回路・データバス詳細図">
+<defs>
+<marker id="m_pwr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d96b00"/></marker>
+<marker id="m_cut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8592a6"/></marker>
+<marker id="m_stpa2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d3eb5"/></marker>
+</defs>
+<rect x="0" y="0" width="920" height="500" rx="6" fill="#fbfcfe"/>
+<rect x="12" y="14" width="548" height="314" rx="8" fill="#fffdf7" stroke="#f59e0b" stroke-dasharray="6 3"/>
+<text x="22" y="31" font-size="11" font-weight="700" fill="#9a3412">EPS（電源回路：C&amp;DHと同一基板）</text>
+<rect x="572" y="14" width="336" height="314" rx="8" fill="#f8fbff" stroke="#60a5fa" stroke-dasharray="6 3"/>
+<text x="582" y="31" font-size="11" font-weight="700" fill="#005bbb">C&amp;DH（OBC: EPSと同一基板）・メモリ・通信</text>
+<rect x="12" y="340" width="896" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="22" y="357" font-size="11" font-weight="700" fill="#475569">データバス・センサ・RFリンク・地上局</text>
+<g id="l2_bus_pwr" fill="none">
+<path id="w_sol_cs" d="M108 72 L144 72" class="flow-cut"/>
+<path id="w_cs_sw" d="M214 72 L248 72" class="flow-cut"/>
+<path id="w_ext_sw" d="M108 130 L278 130 L278 96" class="flow-cut"/>
+<path id="w_sw_chg" d="M312 72 L344 72" class="flow-cut"/>
+<path id="w_chg_ic" d="M416 72 L446 72" class="flow-cut"/>
+<path id="w_ic_bat" d="M494 94 L494 128" class="flow-cut"/>
+<path id="w_neg_direct" d="M64 152 L64 294 L452 294" stroke="#475569" stroke-width="2"/>
+<path id="w_neg_bat" d="M494 182 L494 294 L452 294" stroke="#475569" stroke-width="2"/>
+<g id="l2_rds3_diag_group" class="hide">
+<rect x="148" y="276" width="114" height="34" rx="5" fill="#fff" stroke="#d96b00" stroke-width="2" class="svg-btn" data-act="rds3"/>
+<text x="205" y="291" text-anchor="middle" font-size="10" font-weight="700" fill="#9a3412">RDS-3 [RBF-2]</text>
+<text id="l2_rds3_diag_st" x="205" y="304" text-anchor="middle" font-size="9.5" fill="#0d7a5f">充電(-)側: 導通</text>
+</g>
+<path id="w_bat_rds2" d="M452 156 L422 156 L422 214 L394 214" class="flow-cut"/>
+<path id="w_rds2_rds1" d="M316 214 L286 214" class="flow-cut"/>
+<path id="w_rds1_mid" d="M214 214 L184 214" class="flow-cut"/>
+<path id="w_mid_psw" d="M110 214 L92 214 L92 252 L134 252" class="flow-cut"/>
+<path id="w_psw_csdis" d="M214 252 L254 252" class="flow-cut"/>
+<path id="w_csdis_conv" d="M338 252 L374 252 L374 268 L586 268" class="flow-cut"/>
+<path id="w_5v_obc" d="M642 238 L642 152" class="flow-cut"/>
+<path id="w_33v_sens" d="M744 294 L744 374" class="flow-cut"/>
+<path id="w_obc_mem" d="M712 102 L772 102" class="flow-cut"/>
+<path id="w_obc_rf" d="M712 128 L772 174" class="flow-cut"/>
+</g>
+<g id="l2_bus_spi" fill="none" stroke="#0d7a5f" stroke-width="2">
+<path d="M712 86 L772 86"/>
+<text x="742" y="81" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d7a5f" stroke="none">SPI</text>
+</g>
+<g id="l2_bus_i2c" fill="none" stroke="#4f46e5" stroke-width="2">
+<path d="M664 152 L664 388 L382 388"/>
+<text x="530" y="382" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5" stroke="none">I²C（9軸IMU / 温度 / ミッション）</text>
+</g>
+<g id="l2_bus_uart" fill="none" stroke="#0284c7" stroke-width="2">
+<path d="M712 140 L772 188"/>
+<path d="M680 152 L680 434 L382 434"/>
+<text x="720" y="172" font-size="9.5" font-weight="700" fill="#0284c7" stroke="none">UART</text>
+<text x="530" y="428" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7" stroke="none">UART（GPS / XBee）</text>
+</g>
+<g id="l2_bus_adc" fill="none" stroke="#65a30d" stroke-width="1.8" stroke-dasharray="4 3">
+<path d="M179 52 L179 38 L628 38 L628 66"/>
+<path d="M380 52 L380 38"/>
+<path d="M296 232 L296 184 L598 184 L598 118"/>
+<text x="255" y="33" font-size="9.5" font-weight="700" fill="#4d7c0f" stroke="none">アナログ(ADC): 電流/電圧モニタ</text>
+</g>
+<g id="l2_bus_rf" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 4">
+<path id="l2_rf_path" d="M834 218 L834 374"/>
+<text id="l2_rf_lbl" x="842" y="314" font-size="9.5" font-weight="700" fill="#6d3eb5" stroke="none">RF</text>
+</g>
+<g class="svg-btn" data-inspect="solar">
+<rect id="n_solar" class="btn-bg" x="24" y="48" width="84" height="46" rx="5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="66" y="67" text-anchor="middle" font-size="10.5" font-weight="700">太陽電池</text>
+<text id="n_solar_v" x="66" y="84" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#475569">0.00 W</text>
+</g>
+<g class="svg-btn" data-act="ext">
+<rect id="n_ext" class="btn-bg" x="24" y="108" width="84" height="44" rx="5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="66" y="126" text-anchor="middle" font-size="10.5" font-weight="700">外部電源</text>
+<text id="n_ext_v" x="66" y="142" text-anchor="middle" font-size="9.5" fill="#64748b">未接続</text>
+</g>
+<rect x="144" y="52" width="70" height="40" rx="4" fill="#f8fafc" stroke="#64748b"/>
+<text x="179" y="69" text-anchor="middle" font-size="8.5" fill="#475569">Current SENS</text>
+<text x="179" y="83" text-anchor="middle" font-size="9" font-weight="700">SOLAR</text>
+<g class="svg-btn" data-act="pwrsrc">
+<rect id="n_srcsw" class="btn-bg" x="248" y="48" width="64" height="48" rx="5" fill="#e6f0fb" stroke="#005bbb" stroke-width="1.8"/>
+<text x="280" y="67" text-anchor="middle" font-size="9" font-weight="700" fill="#005bbb">EXT|SOLAR</text>
+<text id="n_srcsw_st" x="280" y="83" text-anchor="middle" font-size="10" font-weight="700">EXT</text>
+</g>
+<rect x="344" y="52" width="72" height="40" rx="4" fill="#f8fafc" stroke="#64748b"/>
+<text x="380" y="68" text-anchor="middle" font-size="8.5" fill="#475569">Current SENS</text>
+<text id="n_cschg_ma" x="380" y="83" text-anchor="middle" font-size="9" font-weight="700" font-family="monospace">0 mA</text>
+<rect x="446" y="52" width="96" height="42" rx="5" fill="#fff" stroke="#d96b00" stroke-width="1.6"/>
+<text x="494" y="70" text-anchor="middle" font-size="10.5" font-weight="700">充電IC</text>
+<text id="n_chg_st" x="494" y="85" text-anchor="middle" font-size="9" fill="#475569">待機</text>
+<g class="svg-btn" data-inspect="batt">
+<rect id="n_bat" class="btn-bg" x="452" y="128" width="92" height="54" rx="6" fill="#fff" stroke="#0d7a5f" stroke-width="2"/>
+<text x="498" y="147" text-anchor="middle" font-size="11" font-weight="700">バッテリ</text>
+<text id="n_bat_v" x="498" y="164" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700">3.96V</text>
+<text id="n_bat_soc" x="498" y="177" text-anchor="middle" font-size="9" fill="#475569">80%</text>
+</g>
+<g class="svg-btn" data-act="rds2">
+<rect id="n_rds2" class="btn-bg" x="316" y="194" width="78" height="40" rx="5" fill="#fff" stroke="#0d7a5f" stroke-width="1.8"/>
+<text x="355" y="210" text-anchor="middle" font-size="9.5" font-weight="700">RDS-2[RBF1]</text>
+<text id="n_rds2_st" x="355" y="225" text-anchor="middle" font-size="9.5" fill="#0d7a5f">導通</text>
+</g>
+<g class="svg-btn" data-act="rds1">
+<rect id="n_rds1" class="btn-bg" x="214" y="194" width="72" height="40" rx="5" fill="#fff" stroke="#0d7a5f" stroke-width="1.8"/>
+<text x="250" y="210" text-anchor="middle" font-size="9.5" font-weight="700">RDS-1</text>
+<text id="n_rds1_st" x="250" y="225" text-anchor="middle" font-size="9.5" fill="#0d7a5f">導通</text>
+</g>
+<g id="l2_rds3_series_group" class="svg-btn" data-act="rds3">
+<rect id="n_rds3" class="btn-bg" x="110" y="194" width="74" height="40" rx="5" fill="#fff" stroke="#0d7a5f" stroke-width="1.8"/>
+<text x="147" y="210" text-anchor="middle" font-size="9.5" font-weight="700">RDS-3[RBF2]</text>
+<text id="n_rds3_st" x="147" y="225" text-anchor="middle" font-size="9.5" fill="#0d7a5f">導通</text>
+</g>
+<g id="l2_rds3_jumper_lbl" class="hide">
+<line x1="110" y1="214" x2="184" y2="214" stroke="#d96b00" stroke-width="2.5" stroke-dasharray="4 2"/>
+<text x="147" y="206" text-anchor="middle" font-size="8.5" fill="#64748b">直結(比較)</text>
+</g>
+<g class="svg-btn" data-act="sw">
+<rect id="n_psw" class="btn-bg" x="134" y="234" width="80" height="36" rx="5" fill="#fff" stroke="#475569" stroke-width="1.8"/>
+<text x="174" y="249" text-anchor="middle" font-size="9.5" font-weight="700">電源SW</text>
+<text id="n_psw_st" x="174" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c62828">OFF</text>
+</g>
+<rect x="254" y="234" width="84" height="36" rx="4" fill="#f8fafc" stroke="#64748b"/>
+<text x="296" y="248" text-anchor="middle" font-size="8.5" fill="#475569">CS DISCHARGE</text>
+<text id="n_csdis_ma" x="296" y="263" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace">0 mA</text>
+<text x="452" y="310" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">GND</text>
+<text id="l2_cut_badge" x="452" y="260" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8592a6">CUT</text>
+<rect id="n_conv5" x="586" y="238" width="106" height="56" rx="5" fill="#fff" stroke="#d96b00" stroke-width="1.6"/>
+<text x="639" y="258" text-anchor="middle" font-size="10.5" font-weight="700">5.0V Conv</text>
+<text id="n_conv5_v" x="639" y="278" text-anchor="middle" font-size="10.5" font-family="monospace">0.00 V</text>
+<rect id="n_conv33" x="702" y="238" width="96" height="56" rx="5" fill="#fff" stroke="#d96b00" stroke-width="1.6"/>
+<text x="750" y="258" text-anchor="middle" font-size="10.5" font-weight="700">3.3V Conv</text>
+<text id="n_conv33_v" x="750" y="278" text-anchor="middle" font-size="10.5" font-family="monospace">0.00 V</text>
+<g class="svg-btn" data-inspect="obc">
+<rect id="n_obc" class="btn-bg" x="598" y="66" width="114" height="86" rx="6" fill="#fff" stroke="#005bbb" stroke-width="2"/>
+<text x="655" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#005bbb">OBC (C&amp;DH)</text>
+<text id="n_obc_mode" x="655" y="107" text-anchor="middle" font-size="11" font-weight="700">OFF</text>
+<text id="n_obc_v" x="655" y="124" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#475569">VSYS: 0.0V</text>
+<text id="n_obc_33" x="655" y="140" text-anchor="middle" font-size="9" fill="#0d7a5f">OBC 3.3V出力</text>
+</g>
+<rect id="n_mem" x="772" y="66" width="122" height="54" rx="5" fill="#fff" stroke="#0d7a5f" stroke-width="1.6"/>
+<text x="833" y="86" text-anchor="middle" font-size="10.5" font-weight="700">メモリ (SPI)</text>
+<text id="n_mem_use" x="833" y="105" text-anchor="middle" font-size="9.5" font-family="monospace">0 / 1000</text>
+<rect id="n_rf" x="772" y="152" width="122" height="66" rx="5" fill="#fff" stroke="#6d3eb5" stroke-width="1.8"/>
+<text x="833" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">通信機 (XBee/RF)</text>
+<text id="n_rf_freq" x="833" y="190" text-anchor="middle" font-size="9.5" font-family="monospace">2.4 GHz</text>
+<text id="n_rf_st" x="833" y="207" text-anchor="middle" font-size="9.5" fill="#475569">TX待機</text>
+<rect x="28" y="370" width="110" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
+<text x="83" y="390" text-anchor="middle" font-size="10.5" font-weight="700">9軸 IMU</text>
+<text x="83" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C / 3.3V</text>
+<rect x="148" y="370" width="110" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
+<text x="203" y="390" text-anchor="middle" font-size="10.5" font-weight="700">温度センサ</text>
+<text id="n_temp_v" x="203" y="406" text-anchor="middle" font-size="9.5" font-family="monospace">24 ℃</text>
+<rect x="268" y="370" width="114" height="46" rx="5" fill="#fff" stroke="#4f46e5"/>
+<text id="n_mis_lbl" x="325" y="390" text-anchor="middle" font-size="10.5" font-weight="700">カメラ / 放射線</text>
+<text id="n_mis_st" x="325" y="406" text-anchor="middle" font-size="9" fill="#475569">I²C / 3.3V</text>
+<rect x="268" y="424" width="114" height="44" rx="5" fill="#fff" stroke="#0284c7"/>
+<text x="325" y="443" text-anchor="middle" font-size="10.5" font-weight="700">GPS受信機</text>
+<text x="325" y="459" text-anchor="middle" font-size="9" fill="#475569">UART / 位置・時刻</text>
+<rect id="n_gs" x="720" y="374" width="174" height="94" rx="7" fill="#fff" stroke="#0d7a5f" stroke-width="2"/>
+<text x="807" y="396" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d7a5f">地上局 (GS-1 / GS-2)</text>
+<text id="n_gs_link" x="807" y="417" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d7a5f">可視：交信可</text>
+<text id="n_gs_last" x="807" y="438" text-anchor="middle" font-size="9.5" fill="#475569">直近: なし</text>
+<text x="807" y="456" text-anchor="middle" font-size="9" fill="#64748b">USB-XBee / 地上局ソフト</text>
+<g id="l2_stpa_ov" class="hide">
+<path d="M598 100 Q550 112 528 190 L402 190" fill="none" stroke="#6d3eb5" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#m_stpa2)"/>
+<rect x="432" y="196" width="154" height="22" rx="4" fill="#f3ecfc" stroke="#6d3eb5"/>
+<text x="509" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d3eb5">[授業想定] C&amp;DH→EPS遮断</text>
+<rect x="412" y="374" width="286" height="94" rx="6" fill="#f3ecfc" stroke="#6d3eb5" stroke-width="1.6"/>
+<text x="555" y="392" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d3eb5">STPA プロセスモデル（電圧認識のズレ）</text>
+<text id="stpa_l2_true" x="424" y="413" font-size="10.5" font-family="monospace">実バッテリ電圧 : -- V</text>
+<text id="stpa_l2_obc" x="424" y="431" font-size="10.5" font-family="monospace">OBC ADC認識値  : -- V (Δ --)</text>
+<text id="stpa_l2_gs" x="424" y="449" font-size="10.5" font-family="monospace">地上局 TLM認識 : 未受信</text>
+</g>
+</svg>
+<div id="sys_inspect_bar" class="small" style="margin-top:6px;padding:5px 8px;background:var(--well);border-radius:5px">
+ヒント：図中の電源SW・EXT|SOLAR・RDS-1〜3・外部電源は直接クリックして操作できます。
+</div>
+</div>
+<div id="view_orb" class="hide">
+<div class="orbit-grid">
+<div class="phys-box">
+<h3>
+<span id="orb_title">軌道リング・可視パス（周期 90分）</span>
+<span id="orb_link_pill" class="pill ok">交信可能</span>
+</h3>
+<svg id="svg_orb" class="viz" viewBox="0 0 420 310" role="img" aria-label="軌道および地上局可視パス">
+<g id="orb_sceneA">
+<rect x="0" y="0" width="420" height="310" rx="6" fill="#132033"/>
+<g stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.7">
+<line x1="12" y1="60" x2="72" y2="60"/><line x1="12" y1="155" x2="62" y2="155"/><line x1="12" y1="250" x2="72" y2="250"/>
+</g>
+<text x="16" y="42" font-size="10.5" font-weight="700" fill="#fde68a">太陽光 ☀</text>
+<rect x="210" y="88" width="198" height="134" fill="#0b1220" opacity="0.72"/>
+<text x="355" y="159" text-anchor="middle" font-size="10.5" fill="#94a3b8">日陰 (Eclipse)</text>
+<circle cx="210" cy="155" r="118" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+<path id="orb_sun_arc" d="" fill="none" stroke="#f59e0b" stroke-width="3.5" opacity="0.75"/>
+<path id="orb_aos_cone" d="" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="1.4"/>
+<ellipse cx="264" cy="242" rx="34" ry="18" fill="#ef4444" fill-opacity="0.2" stroke="#f87171" stroke-dasharray="3 2"/>
+<text x="264" y="246" text-anchor="middle" font-size="9.5" fill="#fca5a5">SAA 放射線帯</text>
+<circle cx="210" cy="155" r="66" fill="#2563eb" stroke="#60a5fa" stroke-width="1.5"/>
+<path d="M210 89 A66 66 0 0 1 210 221 Z" fill="#1e293b" opacity="0.65"/>
+<text x="180" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#e0f2fe">昼</text>
+<text x="240" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">夜</text>
+<circle id="orb_gs_dot" cx="181" cy="214" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+<text id="orb_gs_lbl" x="166" y="232" text-anchor="end" font-size="10" font-weight="700" fill="#6ee7b7">GS-1 (AOS)</text>
+<g id="orb_sat_grp" transform="translate(210,37)">
+<rect x="-9" y="-9" width="18" height="18" rx="2" fill="#e2e8f0" stroke="#f59e0b" stroke-width="2"/>
+<line x1="0" y1="-9" x2="0" y2="-18" stroke="#60a5fa" stroke-width="2"/>
+</g>
+<text id="orb_info_pos" x="14" y="284" font-size="10.5" font-family="monospace" fill="#e2e8f0">位置: --</text>
+<text id="orb_info_next" x="14" y="300" font-size="10.5" fill="#93c5fd">次の可視パス: --</text>
+<rect x="274" y="14" width="134" height="22" rx="4" fill="#1e293b" stroke="#64748b"/>
+<text x="341" y="29" text-anchor="middle" font-size="10" fill="#cbd5e1">姿勢制御なし（受動回転）</text>
+</g>
+<g id="orb_sceneB" class="hide">
+<rect x="0" y="0" width="420" height="310" rx="6" fill="#f8fafc"/>
+<rect x="16" y="18" width="388" height="122" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+<text x="28" y="37" font-size="11.5" font-weight="700" fill="#005bbb">自班の机（SAT-1 ＆ GS-1）</text>
+<rect x="44" y="54" width="110" height="64" rx="6" fill="#fff" stroke="#005bbb" stroke-width="2"/>
+<text x="99" y="80" text-anchor="middle" font-size="12" font-weight="700">SAT-1</text>
+<text id="lab_sat1_st" x="99" y="100" text-anchor="middle" font-size="10" fill="#475569">2.4GHz XBee</text>
+<rect x="266" y="54" width="110" height="64" rx="6" fill="#fff" stroke="#0d7a5f" stroke-width="2"/>
+<text x="321" y="80" text-anchor="middle" font-size="12" font-weight="700">GS-1 (PC)</text>
+<text x="321" y="100" text-anchor="middle" font-size="10" fill="#475569">USB-XBee</text>
+<line id="lab_link_1" x1="158" y1="86" x2="262" y2="86" stroke="#005bbb" stroke-width="2.5" stroke-dasharray="6 4"/>
+<rect x="16" y="164" width="388" height="122" rx="8" fill="#fefce8" stroke="#fcd34d"/>
+<text x="28" y="183" font-size="11.5" font-weight="700" fill="#9a6000">他班の机（SAT-2 ＆ GS-2：同一室内 2.4GHz帯）</text>
+<rect x="44" y="200" width="110" height="64" rx="6" fill="#fff" stroke="#9a6000" stroke-width="1.8"/>
+<text x="99" y="226" text-anchor="middle" font-size="12" font-weight="700">SAT-2</text>
+<text x="99" y="246" text-anchor="middle" font-size="10" fill="#475569">他班の衛星</text>
+<rect x="266" y="200" width="110" height="64" rx="6" fill="#fff" stroke="#9a6000" stroke-width="1.8"/>
+<text x="321" y="226" text-anchor="middle" font-size="12" font-weight="700">GS-2 (PC)</text>
+<text x="321" y="246" text-anchor="middle" font-size="10" fill="#475569">他班の地上局</text>
+<line x1="158" y1="232" x2="262" y2="232" stroke="#9a6000" stroke-width="1.8" stroke-dasharray="5 4"/>
+<path id="lab_xtalk" d="M266 220 Q186 155 154 114" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+<text x="210" y="155" text-anchor="middle" font-size="10" fill="#c62828">同一帯域の電波到達</text>
+</g>
+</svg>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="phys-box">
+<h3><span>1周回 電力収支モニタ（発電 vs 消費）</span><span id="eb_pill" class="pill grey">計測中</span></h3>
+<div class="small" style="display:flex;justify-content:space-between">
+<span>現在周回の累計発電：<b id="eb_cur_gen" class="mono">0.000 Wh</b></span>
+<span>累計消費：<b id="eb_cur_use" class="mono">0.000 Wh</b></span>
+</div>
+<div class="energy-bar-wrap" title="現在周回の発電量"><div id="eb_bar_gen" class="energy-bar" style="width:0%;background:#d96b00"></div></div>
+<div class="energy-bar-wrap" title="現在周回の消費量"><div id="eb_bar_use" class="energy-bar" style="width:0%;background:#005bbb"></div></div>
+<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-size:12px">
+<div>直前1周回（90分確定）：<b id="eb_prev_txt">90分経過後に確定</b></div>
+<div class="small" id="eb_margin_txt">収支余裕：—</div>
+</div>
+</div>
+<div class="phys-box">
+<h3>
+<span>RF 周波数・電波発射モニタ</span>
+<span id="rf_freq_pill" class="pill ok">2.4 GHz (許可帯域)</span>
+</h3>
+<table class="tbl">
+<tr><th>総発射回数</th><td id="rf_tot" class="mono">0 回</td><th>OFF/WAIT中発射</th><td id="rf_early" class="mono">0 回</td></tr>
+<tr><th>起動〜初回発射</th><td id="rf_first" class="mono">—</td><th>帯域外発射</th><td id="rf_oob" class="mono">0 回</td></tr>
+</table>
+<div class="ctrl-group" style="margin-top:4px">
+<button id="btn_emis_rst" class="sm">電波モニタを0に戻す</button>
+<button id="btn_xtalk_now" class="sm">他班通信(GS-2→SAT-2)を1回発生</button>
+</div>
+</div>
+</div>
+</div>
+<div class="phys-box" style="margin-top:10px">
+<h3>
+<span>RF パケットフレーム・インスペクタ（直近フレーム）</span>
+<span id="pkt_res_pill" class="pill grey">待機中</span>
+</h3>
+<div id="pkt_frame" class="pkt-frame">
+<div class="pkt-field"><span>HDR</span><span>0xAA</span></div>
+<div class="pkt-field"><span>Dest</span><span>—</span></div>
+<div class="pkt-field"><span>Src</span><span>—</span></div>
+<div class="pkt-field"><span>Cmd/Type</span><span>—</span></div>
+<div class="pkt-field"><span>Param</span><span>—</span></div>
+<div class="pkt-field"><span>Seq</span><span>#00</span></div>
+<div class="pkt-field"><span>CRC</span><span>—</span></div>
+<div class="pkt-field"><span>Freq</span><span>—</span></div>
+</div>
+<table class="tbl">
+<thead><tr><th>時刻</th><th>方向</th><th>送信元→宛先</th><th>種別 / Cmd</th><th>周波数</th><th>CRC</th><th>結果</th></tr></thead>
+<tbody id="pkt_tbody"><tr><td colspan="7" class="small">まだパケットの送受信がありません。</td></tr></tbody>
+</table>
+</div>
+</div>
+</div><!-- /stage_grid -->
+</div>
+</section>
+<section class="card">
+<div class="kpi-bar">
+<span class="kpi">給電 <b id="k_pow">なし</b></span>
+<span class="kpi">バス <b id="k_bus">0.00V</b></span>
+<span class="kpi">バッテリ <b id="k_bat">3.96V (80%)</b></span>
+<span class="kpi">充電 <b id="k_chg">0mA</b></span>
+<span class="kpi">温度 <b id="k_temp">24℃</b></span>
+<span class="kpi">モード <b id="k_mode">電源OFF</b></span>
+<span class="kpi">起動後 <b id="k_boot">—</b></span>
+<span class="kpi">保存/予約 <b id="k_store">0 / 0</b></span>
+<span id="k_cycle_pill" class="pill grey" style="margin-left:auto" title="直近2分間の運用モード遷移回数">遷移: 0回 / 2分</span>
+</div>
+<div class="behav-grid">
+<div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+<strong style="font-size:12.5px">ライブ状態遷移図</strong>
+<span id="fsm_last_lbl" class="small mono">直前遷移: なし</span>
+</div>
+<svg id="svg_fsm" class="viz" viewBox="0 0 600 220" role="img" aria-label="運用モード状態遷移図">
+<defs>
+<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<marker id="fa_on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d96b00"/></marker>
+</defs>
+<rect x="0" y="0" width="600" height="220" rx="6" fill="#fbfcfe"/>
+<rect x="266" y="16" width="246" height="106" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="5 3"/>
+<text x="389" y="31" text-anchor="middle" font-size="10.5" fill="#475569">通常運用</text>
+<g fill="none" stroke="#475569" stroke-width="1.6">
+<line id="e_OFF_WAIT" x1="106" y1="74" x2="146" y2="74" marker-end="url(#fa)"/>
+<line id="e_WAIT_STANDBY" x1="242" y1="74" x2="278" y2="74" marker-end="url(#fa)"/>
+<line id="e_STANDBY_MISSION" x1="370" y1="66" x2="412" y2="66" marker-end="url(#fa)"/>
+<line id="e_MISSION_STANDBY" x1="412" y1="82" x2="370" y2="82" marker-end="url(#fa)"/>
+<line id="e_NOM_LOW" x1="464" y1="122" x2="464" y2="160" marker-end="url(#fa)"/>
+<line id="e_LOW_STANDBY" x1="444" y1="160" x2="444" y2="122" marker-end="url(#fa)"/>
+<line id="e_ANY_SAFE" x1="330" y1="122" x2="330" y2="160" marker-end="url(#fa)"/>
+<line id="e_SAFE_STANDBY" x1="310" y1="160" x2="310" y2="122" marker-end="url(#fa)"/>
+<path id="e_ANY_OFF" d="M266 112 Q160 144 58 98" stroke-dasharray="4 3" marker-end="url(#fa)"/>
+</g>
+<g id="fsm_nodes" stroke="#475569" stroke-width="1.6">
+<rect id="fn_OFF" x="14" y="50" width="92" height="48" rx="8" fill="#fff"/>
+<rect id="fn_WAIT" x="148" y="50" width="94" height="48" rx="8" fill="#fff"/>
+<rect id="fn_STANDBY" x="280" y="50" width="90" height="48" rx="8" fill="#fff"/>
+<rect id="fn_MISSION" x="414" y="50" width="88" height="48" rx="8" fill="#fff"/>
+<rect id="fn_LOW" x="404" y="162" width="108" height="44" rx="8" fill="#fff"/>
+<rect id="fn_SAFE" x="274" y="162" width="100" height="44" rx="8" fill="#fff"/>
+</g>
+<g text-anchor="middle" fill="#142030" font-size="11.5" font-weight="700">
+<text x="60" y="71">電源OFF</text><text id="fn_off_sub" x="60" y="87" font-size="9.5" font-weight="400" fill="#475569">組立/放出待</text>
+<text x="195" y="71">起動待ち</text><text x="195" y="87" font-size="9.5" font-weight="400" fill="#475569">WAIT (RF抑止)</text>
+<text x="325" y="71">待機</text><text x="325" y="87" font-size="9.5" font-weight="400" fill="#475569">STANDBY</text>
+<text x="458" y="71">ミッション</text><text x="458" y="87" font-size="9.5" font-weight="400" fill="#475569">MISSION</text>
+<text x="458" y="181">低電力</text><text x="458" y="196" font-size="9.5" font-weight="400" fill="#475569">LOW (RF抑止)</text>
+<text x="324" y="181">Safe</text><text x="324" y="196" font-size="9.5" font-weight="400" fill="#475569">SAFE (保護)</text>
+</g>
+<g fill="#475569" font-size="9.5">
+<text x="126" y="42" text-anchor="middle">給電開始</text>
+<text x="260" y="42" text-anchor="middle">抑止満了</text>
+<text x="391" y="58" text-anchor="middle">CMD</text>
+<text x="472" y="144">↓低電圧/CMD</text>
+<text x="472" y="156">↑復帰電圧/CMD</text>
+<text x="304" y="144" text-anchor="end">過温度&gt;60℃↓</text>
+<text x="304" y="156" text-anchor="end">RECOVER↑</text>
+<text x="120" y="154" text-anchor="middle">給電遮断 / 過放電</text>
+<text x="14" y="208" fill="#64748b">破線＝条件未設定 / 実線＝有効</text>
+</g>
+</svg>
+</div>
+<div class="chart-wrap">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:12.5px">同期テレメトリ波形（直近3時間）</strong>
+<span class="small"><span style="color:var(--blue)">━ 電圧</span> / <span style="color:var(--pwr)">━ 発電</span> / <span style="color:#0284c7">━ 消費</span> / モード・環境帯</span>
+</div>
+<canvas id="wave" class="wave" width="640" height="220"></canvas>
+</div>
+</div>
+</section>
+</div><!-- /main-col -->
+<aside id="drawer" class="drawer">
+<div class="drawer-head">
+<div class="drawer-tabs" role="tablist">
+<button id="dtab_cfg" class="on" role="tab">設計設定</button>
+<button id="dtab_flt" role="tab">故障注入</button>
+<button id="dtab_gs" role="tab">地上局</button>
+<button id="dtab_ver" role="tab">検証・証拠</button>
+</div>
+<button id="btn_drawer_toggle" class="sm" title="パネルを開閉">»</button>
+</div>
+<div class="drawer-body">
+<div id="dpane_cfg">
+<div class="grp" data-lens="info">
+<h4>C&amp;DH・起動制御</h4>
+<div class="f-row">
+<label for="d_wait_s">起動後RF抑止時間 [s]</label>
+<input type="number" id="d_wait_s" value="2700" min="0" max="7200" step="10">
+</div>
+<div class="f-row left">
+<span class="small">プリセット:</span>
+<button class="sm wait-q" data-w="0">0s</button>
+<button class="sm wait-q" data-w="30">30s</button>
+<button class="sm wait-q" data-w="2700">2700s (45分)</button>
+</div>
+<div class="f-row">
+<label for="d_recount">再起動時タイマー挙動</label>
+<select id="d_recount">
+<option value="keep">継続（前回経過を保持）</option>
+<option value="reset">リセット（0から再計時）</option>
+</select>
+</div>
+<div class="f-row">
+<label for="d_wdt">WDTタイムアウト</label>
+<select id="d_wdt">
+<option value="0">無効</option>
+<option value="60">60秒（自動再起動）</option>
+</select>
+</div>
+</div>
+<div class="grp" data-lens="elec">
+<h4>EPS・電力保護・熱管理</h4>
+<div class="f-row">
+<label for="d_lowv">下限電圧閾値 [V] (0=無効)</label>
+<input type="number" id="d_lowv" value="0" min="0" max="4.2" step="0.1">
+</div>
+<div class="f-row">
+<label for="d_lowact">下限電圧時の動作</label>
+<select id="d_lowact">
+<option value="none">何もしない</option>
+<option value="psave">低電力モード遷移</option>
+<option value="cutoff">放電停止</option>
+</select>
+</div>
+<div class="f-row">
+<label for="d_lowdur">閾値継続時間 [s]</label>
+<input type="number" id="d_lowdur" value="0" min="0" max="60" step="1">
+</div>
+<div class="f-row">
+<label for="d_recv">復帰電圧閾値 [V] (0=手動/既定)</label>
+<input type="number" id="d_recv" value="0" min="0" max="4.2" step="0.1">
+</div>
+<div class="f-row left">
+<label><input type="checkbox" id="d_safe"> 過温度保護（&gt;60℃でSAFE遷移）</label>
+</div>
+</div>
+<div class="grp" data-lens="info">
+<h4>通信・フレーム検証・地上局</h4>
+<div class="f-row left">
+<span class="small" style="font-weight:600">受信フレーム検査：</span>
+<label><input type="checkbox" id="d_dest"> 宛先ID</label>
+<label><input type="checkbox" id="d_src"> 送信元ID</label>
+<label><input type="checkbox" id="d_crc"> CRC</label>
+</div>
+<div class="f-row">
+<label for="d_beacon">自動送信（TLMビーコン）</label>
+<select id="d_beacon">
+<option value="on">ON（30秒間隔）</option>
+<option value="off">OFF（指令応答のみ）</option>
+</select>
+</div>
+<div class="f-row">
+<label for="d_order">送信キュー優先</label>
+<select id="d_order">
+<option value="data">データ優先</option>
+<option value="tlm">TLM・CMD優先</option>
+</select>
+</div>
+<div class="f-row">
+<label for="d_gsblock">地上局可視外送信</label>
+<select id="d_gsblock">
+<option value="allow">許可</option>
+<option value="block">抑止</option>
+</select>
+</div>
+<div class="f-row">
+<label for="d_freq">送信周波数設定</label>
+<select id="d_freq">
+<option value="ok">許可帯域</option>
+<option value="oob">帯域外</option>
+</select>
+</div>
+</div>
+<div class="grp" data-lens="elec">
+<h4>ミッション観測パラメータ</h4>
+<div class="f-row">
+<label for="d_int">放射線測定間隔 [s]</label>
+<input type="number" id="d_int" value="10" min="1" max="600" step="1">
+</div>
+</div>
+</div>
+<div id="dpane_flt" class="hide">
+<div class="grp" data-lens="elec">
+<h4>EPS・分離検知スイッチ (RDS)</h4>
+<div class="f-row">
+<label for="f_rds1">RDS-1</label>
+<select id="f_rds1"><option value="ok">正常</option><option value="open">押下固着 (OPEN)</option><option value="short">導通固着 (SHORT)</option></select>
+</div>
+<div class="f-row">
+<label for="f_rds2">RDS-2</label>
+<select id="f_rds2"><option value="ok">正常</option><option value="open">押下固着 (OPEN)</option><option value="short">導通固着 (SHORT)</option></select>
+</div>
+<div class="f-row">
+<label for="f_rds3">RDS-3</label>
+<select id="f_rds3"><option value="ok">正常</option><option value="open">押下固着 (OPEN)</option><option value="short">導通固着 (SHORT)</option></select>
+</div>
+<div class="f-row left">
+<button id="f_ccf_short" class="sm danger">3個共通：全SHORT</button>
+<button id="f_ccf_open" class="sm danger">3個共通：全OPEN</button>
+<button id="f_ccf_clr" class="sm">RDS解除</button>
+</div>
+<div class="f-row left">
+<button id="f_glitch" class="sm danger">電源2秒瞬断</button>
+<label><input type="checkbox" id="f_batt"> バッテリ容量50%</label>
+<label><input type="checkbox" id="f_solar"> 太陽電池出力50%</label>
+</div>
+<div class="f-row left">
+<label><input type="checkbox" id="f_hot"> 過温度異常 (72℃)</label>
+</div>
+</div>
+<div class="grp" data-lens="info">
+<h4>C&amp;DH・時刻・記憶・センサ</h4>
+<div class="f-row left">
+<button id="f_hang" class="sm danger">OBCハング発生</button>
+<button id="f_unhang" class="sm">ハング手動解除</button>
+</div>
+<div class="f-row">
+<label for="f_drift">OBC時計ずれ</label>
+<select id="f_drift"><option value="0">正常 (0秒/分)</option><option value="5">+5秒/分</option><option value="30">+30秒/分</option></select>
+</div>
+<div class="f-row">
+<label for="f_adcdelay">TLM/ADC取得遅延</label>
+<select id="f_adcdelay"><option value="0">なし</option><option value="30">30秒遅延</option><option value="120">120秒遅延</option></select>
+</div>
+<div class="f-row left">
+<label><input type="checkbox" id="f_small"> 保存領域 1/10</label>
+<label><input type="checkbox" id="f_sensor"> 放射線センサ0固定</label>
+</div>
+</div>
+<div class="grp" data-lens="info">
+<h4>通信・RF障害</h4>
+<div class="f-row">
+<label for="f_loss">RF減衰・フレーム損失</label>
+<select id="f_loss"><option value="0">なし (0%)</option><option value="0.3">30% 損失</option><option value="1">100% 途絶</option></select>
+</div>
+<div class="f-row left">
+<label><input type="checkbox" id="f_freq_drift"> 送信周波数逸脱故障</label>
+<label><input type="checkbox" id="f_badcrc"> 次回コマンドCRC破損</label>
+</div>
+<div class="f-row left">
+<button id="f_xtalk" class="sm">他班混信 (GS-2→SAT-2) 発生</button>
+<button id="f_clear_all" class="sm">全故障をクリア</button>
+</div>
+</div>
+</div>
+<div id="dpane_gs" class="hide">
+<div class="grp">
+<h4>コマンド送信コンソール</h4>
+<div class="f-row">
+<label>送信元
+<select id="c_src"><option value="GS-1">GS-1（自班）</option><option value="GS-2">GS-2（他班）</option></select>
+</label>
+<label>宛先
+<select id="c_dest"><option value="SAT-1">SAT-1（自班）</option><option value="SAT-2">SAT-2（他班）</option></select>
+</label>
+</div>
+<div class="f-row">
+<select id="c_cmd" style="width:100%">
+<option value="GET_TLM">GET_TLM（テレメトリ要求）</option>
+<option value="RESERVE_CAPTURE">RESERVE_CAPTURE（撮影予約）</option>
+<option value="SET_INTERVAL">SET_INTERVAL（測定間隔変更）</option>
+<option value="REQUEST_DATA">REQUEST_DATA（保存データ要求）</option>
+<option value="MODE_MISSION">MODE_MISSION（ミッション遷移）</option>
+<option value="MODE_STANDBY">MODE_STANDBY（待機遷移）</option>
+<option value="MODE_LOW">MODE_LOW（低電力遷移）</option>
+<option value="RECOVER">RECOVER（SAFE復帰）</option>
+</select>
+</div>
+<div class="f-row">
+<label>引数 <input type="number" id="c_param" value="3" min="0"> <span id="c_unit" class="small">なし</span></label>
+<button id="c_send" class="primary">送信</button>
+</div>
+</div>
+<div class="grp">
+<h4>最新受信テレメトリ <span id="gs_tlm_age" class="small">未受信</span></h4>
+<div id="g_tlm" class="small">まだテレメトリを受信していません。</div>
+</div>
+<div class="grp">
+<h4>受信データ（画像・放射線）</h4>
+<div class="f-row left" id="truth_row">
+<label><input type="checkbox" id="truth"> 真の時刻を表示</label>
+</div>
+<canvas id="rad_chart" class="rad-mini hide" width="340" height="96"></canvas>
+<div id="g_data" class="small">まだデータを受信していません。</div>
+</div>
+</div>
+<div id="dpane_ver" class="hide">
+<div class="grp">
+<h4>4分類検証カード（GSN証拠 Sn）</h4>
+<div class="f-row">
+<label>要求/試験ID <input type="text" id="v_id" style="width:110px" placeholder="例: RI3 / RE5 / T1"></label>
+<select id="v_method">
+<option value="試験 (Test)">試験 (Test)</option>
+<option value="解析 (Analysis)">解析 (Analysis)</option>
+<option value="検査 (Inspection)">検査 (Inspection)</option>
+<option value="実演 (Demonstration)">実演 (Demonstration)</option>
+</select>
+</div>
+<div style="margin:6px 0">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+<span class="small"><strong>事前予測</strong>（実行前に記入しロック）</span>
+<button id="v_lock" class="sm">予測をロック</button>
+</div>
+<textarea id="v_pred" placeholder="実行前に期待される挙動・数値を記入…"></textarea>
+</div>
+<div style="margin:6px 0">
+<span class="small"><strong>観測結果</strong></span>
+<textarea id="v_obs" placeholder="実行後に観測された事実と予測との差を記入…"></textarea>
+</div>
+<div class="f-row">
+<label>判定
+<select id="v_verdict">
+<option value="未判定">未判定</option>
+<option value="Pass">Pass</option>
+<option value="Fail">Fail</option>
+<option value="要確認">要確認</option>
+</select>
+</label>
+<div class="ctrl-group">
+<button id="v_record" class="sm">ログに記録</button>
+<button id="v_snap" class="primary sm">証拠スナップショット (MD)</button>
+</div>
+</div>
+<div id="v_msg" class="small" style="min-height:16px;color:var(--ok)"></div>
+</div>
+<div class="grp">
+<h4>観測ログ <span class="small">（観測事実のみ記録）</span></h4>
+<div id="log"></div>
+<div class="f-row left" style="margin-top:6px">
+<button id="copy_log" class="sm">ログをコピー</button>
+<button id="clear_log" class="sm">消去</button>
+<span id="copied" class="small" style="color:var(--ok)"></span>
+</div>
+</div>
+</div>
+</div><!-- /drawer-body -->
+</aside>
+</div><!-- /workbench -->
+<script>
+"use strict";
+(function(){
+const P = {
+ orbit: 5400, sun: 3600, passStart: 600, passLen: 480,
+ capWh: 3.0, solarW: 1.0, extW: 1.0,
+ baseW: 0.35, saveW: 0.15, measJ: 0.6, camJ: 5.0, txW: 0.4,
+ vMin: 3.0, vMax: 4.2, sagVperW: 0.15,
+ imgTx: 120, recTx: 10, recPerFrame: 50, tlmTx: 2, ackTx: 1,
+ storage: 1000, imgUnits: 50, beacon: 30
+};
+const MODE_JP = {
+ OFF: '電源OFF', WAIT: '起動待ち', STANDBY: '待機',
+ MISSION: 'ミッション', LOW: '低電力', SAFE: 'Safe'
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+function fmt(t){
+ t = Math.floor(t); const s = t < 0 ? '-' : '+'; t = Math.abs(t);
+ return 'T' + s + pad(Math.floor(t/3600)) + ':' + pad(Math.floor(t/60)%60) + ':' + pad(t%60);
+}
+function dur(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t/60) + '分' + pad(t%60) + '秒'; }
+let S = null, D = {}, F = {};
+let speed = 1, paused = false, acc = 0, lastTickMs = 0, dirty = true, logDirty = true;
+let uiState = {
+ stageTab: 'phys', // 'phys' | 'sys' | 'orb'
+ split: false,
+ sysLevel: 2,      // 1 | 2
+ drawerTab: 'cfg', // 'cfg' | 'flt' | 'gs' | 'ver'
+ lens: 'all',      // 'all' | 'elec' | 'info' | 'blind'
+ probe: 'rds_test',
+ buses: { pwr: true, spi: true, i2c: true, uart: true, adc: true, rf: true },
+ predLocked: false
+};
+function createInitialState(scene, mission){
+ const isA = scene === 'A';
+ return {
+  t: 0, scene, mission,
+  sw: isA,
+  pwrSrc: isA ? 'SOLAR' : 'EXT', // Mutually exclusive: 'SOLAR' | 'EXT'
+  ext: false,
+  rds: [isA, isA, isA],          // mechanical plunger pressed
+  rbf: [false, false],           // RBF Pin-1 (locks RDS-2), Pin-2 (locks RDS-3)
+  stowed: isA,                   // Scene A Deployer stowed
+  rds3Model: 'series3',          // Confirmed real hardware default: 3-in-series
+  bInsul: 'ok', bPol: 'ok', bAnt: 'ok', bBatIn: true,
+  fuseTripped: false, shortHeat: 0,
+  soc: 0.8, damaged: false, cutoff: false, powered: false,
+  loadW: 0, chargeW: 0, disMa: 0, chgMa: 0, busV: 0,
+  lowUnderSec: 0, glitch: 0, vBuf: [],
+  bootT: 0, booted: false, mode: 'OFF', lowAuto: false,
+  offset: 0, waitElapsed: 0, hung: false, hungSince: 0,
+  transHist: [], lastTrans: null,
+  reservations: [], store: [], used: 0, lastMeas: -1e9,
+  tx: null, q: [], dl: false, dlTlm: false, dlFail: 0,
+  emis: 0, earlyEmis: 0, oobEmis: 0, firstEmis: null, lastEmis: null,
+  pktSeq: 0, packets: [],
+  link: !isA, sun: isA,
+  gen: 0, use: 0, lastOrbit: null,
+  hist: [], // {t, v, genW, useW, mode, sun, link, tlmV}
+  tlm: null, rxImg: [], rxRec: [], rxRecCount: 0,
+  log: []
+ };
+}
+function log(who, msg){
+ S.log.push({ t: S.t, who, msg });
+ if (S.log.length > 2000) S.log.shift();
+ logDirty = true;
+}
+function recordTransition(from, to, trigger){
+ if (from === to) return;
+ const now = Date.now();
+ S.lastTrans = { t: S.t, from, to, trigger, realMs: now };
+ S.transHist.push({ t: S.t, from, to, trigger });
+ if (S.transHist.length > 500) S.transHist.shift();
+}
+function readParams(){
+ D = {
+  waitSec: Math.max(0, +$('d_wait_s').value || 0),
+  recount: $('d_recount').value === 'reset',
+  wdtSec: +$('d_wdt').value || 0,
+  lowV: +$('d_lowv').value || 0,
+  lowAct: $('d_lowact').value,
+  lowDur: Math.max(0, +$('d_lowdur').value || 0),
+  recV: +$('d_recv').value || 0,
+  safe: $('d_safe').checked,
+  dest: $('d_dest').checked,
+  src: $('d_src').checked,
+  crc: $('d_crc').checked,
+  beacon: $('d_beacon').value === 'on',
+  order: $('d_order').value,
+  gsBlock: $('d_gsblock').value === 'block',
+  freqSetting: $('d_freq').value,
+  interval: Math.max(1, +$('d_int').value || 1)
+ };
+ F = {
+  rds: [$('f_rds1').value, $('f_rds2').value, $('f_rds3').value],
+  batt: $('f_batt').checked,
+  solar: $('f_solar').checked,
+  hot: $('f_hot').checked,
+  drift: +$('f_drift').value || 0,
+  adcDelay: +$('f_adcdelay').value || 0,
+  small: $('f_small').checked,
+  sensor: $('f_sensor').checked,
+  loss: +$('f_loss').value || 0,
+  freqDrift: $('f_freq_drift').checked,
+  badCrc: $('f_badcrc').checked
+ };
+ S.rds3Model = $('rds3model').value;
+ if (S.scene === 'B'){
+  S.bInsul = $('b_insul').value;
+  S.bPol = $('b_pol').value;
+  S.bAnt = $('b_ant').value;
+  S.bBatIn = $('b_bat_in').checked;
+ } else {
+  S.bInsul = 'ok'; S.bPol = 'ok'; S.bAnt = 'ok'; S.bBatIn = true; S.ext = false;
+ }
+}
+function rdsEff(i){
+ if (F.rds[i] === 'open') return true;
+ if (F.rds[i] === 'short') return false;
+ const rbfHold = (i === 1 && S.rbf[0]) || (i === 2 && S.rbf[1]);
+ return S.rds[i] || rbfHold;
+}
+function position(t){
+ if (S.scene === 'B') return { label: '実習室', lat: 0, lon: 0 };
+ const lat = 51.6 * Math.sin(2 * Math.PI * t / P.orbit);
+ let lon = ((t / P.orbit) * 360 - (t / 86400) * 360) % 360;
+ if (lon > 180) lon -= 360;
+ return {
+  lat, lon,
+  label: (lat >= 0 ? '北緯' : '南緯') + Math.abs(lat).toFixed(1) + '° ' + (lon >= 0 ? '東経' : '西経') + Math.abs(lon).toFixed(1) + '°'
+ };
+}
+function radiation(p){
+ if (F.sensor) return 0;
+ let v = 5 + Math.random() * 2;
+ if (S.scene === 'A') v += 200 * Math.exp(-((p.lat + 30) ** 2 + (p.lon + 45) ** 2) / 800);
+ return Math.round(v * 10) / 10;
+}
+function trueVoltage(){
+ if (!S.bBatIn) return 0;
+ return Math.max(P.vMin, P.vMin + (P.vMax - P.vMin) * S.soc - P.sagVperW * S.loadW);
+}
+function obcPerceivedVoltage(){
+ if (F.adcDelay <= 0 || !S.vBuf.length) return trueVoltage();
+ const idx = Math.max(0, S.vBuf.length - 1 - F.adcDelay);
+ return S.vBuf[idx];
+}
+function capacity(){ return P.capWh * (F.batt ? 0.5 : 1) * (S.damaged ? 0.7 : 1); }
+function storageCap(){ return F.small ? Math.floor(P.storage / 10) : P.storage; }
+function obcTime(){ return S.t + S.offset; }
+function temperature(){
+ const base = F.hot ? 72 : (S.scene === 'B' ? 24 : (S.sun ? 28 : 12));
+ return Math.round(base + S.shortHeat);
+}
+function activeFreqInfo(){
+ const oob = D.freqSetting === 'oob' || F.freqDrift;
+ if (S.scene === 'A'){
+  return oob ? { label: '438.5 MHz', oob: true } : { label: '435.0 MHz', oob: false };
+ }
+ return oob ? { label: '2.495 GHz', oob: true } : { label: '2.400 GHz', oob: false };
+}
+function txAllowed(){
+ return S.powered && S.mode !== 'OFF' && S.mode !== 'WAIT' && S.mode !== 'LOW' && S.mode !== 'SAFE';
+}
+function modeLabel(){
+ if (S.mode === 'OFF' && S.scene === 'A' && S.stowed) return '放出待ち(OFF)';
+ return MODE_JP[S.mode] || S.mode;
+}
+function recentCycles(){
+ const cutoffT = S.t - 120;
+ let n = 0;
+ for (let i = S.transHist.length - 1; i >= 0; i--){
+  if (S.transHist[i].t >= cutoffT) n++; else break;
+ }
+ return n;
+}
+function stopTx(){ S.tx = null; S.q = []; S.dl = false; }
+function recordPacket(dir, src, dest, cmd, param, crcOk, freq, result){
+ S.pktSeq++;
+ S.packets.unshift({ t: S.t, dir, src, dest, cmd, param, seq: S.pktSeq, crcOk, freq, result });
+ if (S.packets.length > 20) S.packets.pop();
+}
+function boot(reason){
+ const prev = S.mode;
+ S.bootT = S.t; S.booted = true; S.mode = 'WAIT'; S.hung = false; S.lowUnderSec = 0;
+ stopTx(); S.firstEmis = null;
+ if (D.recount) S.waitElapsed = 0;
+ recordTransition(prev, 'WAIT', reason);
+ log('sat', reason + ' → モード: WAIT');
+}
+function enterLow(why, auto){
+ const prev = S.mode;
+ S.mode = 'LOW'; S.lowAuto = auto; stopTx();
+ recordTransition(prev, 'LOW', why);
+ log('sat', 'モード遷移: ' + prev + ' → LOW（' + why + '）');
+}
+function enterSafe(why){
+ const prev = S.mode;
+ S.mode = 'SAFE';
+ stopTx(); // Bug fix #2: ALWAYS stop active TX when entering SAFE
+ recordTransition(prev, 'SAFE', why);
+ log('sat', 'モード遷移: ' + prev + ' → SAFE（' + why + '、送信停止）');
+}
+function makeTlm(){
+ const v = obcPerceivedVoltage();
+ return {
+  obc: obcTime(), v, temp: temperature(), mode: MODE_JP[S.mode],
+  stored: S.store.length, used: S.used, cap: storageCap(),
+  resv: S.reservations.length, chg: S.chgMa
+ };
+}
+function enqueue(kind, front){
+ if (!txAllowed()){
+  log('sat', 'RF抑止状態（' + S.mode + '）：' + kind + ' を送信しない。');
+  return;
+ }
+ const f = kind === 'ACK' ? { kind, dur: P.ackTx }
+     : kind === 'NACK' ? { kind, dur: P.ackTx }
+     : { kind: 'TLM', dur: P.tlmTx };
+ front ? S.q.unshift(f) : S.q.push(f);
+}
+function storeItem(item, units){
+ if (S.used + units > storageCap()){
+  log('sat', '保存領域上限（' + S.used + '/' + storageCap() + '）：新規データを破棄。');
+  return false;
+ }
+ S.store.push(item); S.used += units; return true;
+}
+function step(){
+ S.t++;
+ const ph = S.t % P.orbit;
+ const sun = S.scene === 'A' && ph < P.sun;
+ const link = S.scene === 'B' || (ph >= P.passStart && ph < P.passStart + P.passLen);
+ if (S.scene === 'A' && link !== S.link){
+  log('env', link ? 'AOS：可視パス開始（交信可能）' : 'LOS：可視パス終了');
+ }
+ S.sun = sun; S.link = link;
+ const p1 = rdsEff(0), p2 = rdsEff(1), p3 = rdsEff(2);
+ let path = S.sw && !p1 && !p2 && (S.rds3Model === 'series3' ? !p3 : true);
+ if (S.glitch > 0){ S.glitch--; path = false; }
+ let chargeW = 0;
+ if (S.pwrSrc === 'SOLAR'){
+  chargeW = sun ? P.solarW * (F.solar ? 0.5 : 1) : 0;
+ } else {
+  chargeW = (S.scene === 'B' && S.ext) ? P.extW : 0;
+ }
+ if (S.rds3Model === 'diagram' && p3) chargeW = 0;
+ const hwShort = S.scene === 'B' && S.bInsul === 'short' && (path || chargeW > 0);
+ const hwRev = S.scene === 'B' && S.bPol === 'rev';
+ const hwFault = hwShort || hwRev;
+ if (hwFault && S.bBatIn && !S.fuseTripped){
+  S.shortHeat = Math.min(48, S.shortHeat + 10);
+  S.disMa = 2850;
+  S.busV = 0.2;
+  if (S.shortHeat >= 28){
+   S.fuseTripped = true;
+   log('hw', '過電流検出（2850 mA / 温度上昇）：EPS保護ヒューズ遮断。');
+  } else if (S.shortHeat === 10){
+   log('hw', S.bPol === 'rev' ? '異常電流検出（逆極性接続の疑い）：過電流 2850 mA、基板温度急上昇。'
+                 : '異常電流検出（5V-GND短絡）：過電流 2850 mA、基板温度急上昇。');
+  }
+ } else {
+  S.shortHeat = Math.max(0, S.shortHeat - 1.5);
+ }
+ if (S.fuseTripped){ path = false; chargeW = 0; }
+ S.chargeW = chargeW;
+ const vTrue = trueVoltage();
+ S.vBuf.push(vTrue);
+ if (S.vBuf.length > 180) S.vBuf.shift();
+ const vObc = obcPerceivedVoltage();
+ if (D.lowV > 0 && S.bBatIn && vObc <= D.lowV){
+  S.lowUnderSec++;
+ } else {
+  S.lowUnderSec = 0;
+ }
+ if (D.lowAct === 'cutoff' && D.lowV > 0){
+  const recTarget = D.recV > 0 ? D.recV : (D.lowV + 0.2);
+  if (!S.cutoff && vObc <= D.lowV && S.lowUnderSec >= D.lowDur){
+   S.cutoff = true;
+   log('sat', 'バッテリ電圧 ' + vObc.toFixed(2) + 'V ≤ ' + D.lowV.toFixed(1) + 'V：放電停止。');
+  } else if (S.cutoff && vTrue >= recTarget){
+   S.cutoff = false;
+   log('sat', 'バッテリ電圧 ' + vTrue.toFixed(2) + 'V ≥ ' + recTarget.toFixed(1) + 'V：放電再開。');
+  }
+ } else {
+  S.cutoff = false;
+ }
+ const powered = path && !S.cutoff && S.bBatIn && S.soc > 0 && !S.fuseTripped && !(hwFault && S.shortHeat > 0);
+ if (powered && !S.powered){
+  boot('給電開始・OBC起動');
+ }
+ if (!powered && S.powered){
+  const prev = S.mode;
+  S.mode = 'OFF'; stopTx();
+  recordTransition(prev, 'OFF', S.cutoff ? '放電停止' : (S.fuseTripped ? '保護遮断' : '給電停止'));
+  log('sat', '衛星側への給電停止 → モード: OFF');
+ }
+ S.powered = powered;
+ let useJ = 0;
+ if (powered){
+  useJ += (S.mode === 'LOW' || S.mode === 'SAFE') ? P.saveW : P.baseW;
+  if (S.hung){
+   if (D.wdtSec > 0 && S.t - S.hungSince >= D.wdtSec){
+    boot('WDTタイムアウト再起動');
+   }
+  } else {
+   S.offset += F.drift / 60;
+   if (S.mode === 'WAIT' && S.waitElapsed >= D.waitSec){
+    const prev = S.mode;
+    S.mode = 'STANDBY';
+    recordTransition(prev, 'STANDBY', 'RF抑止時間満了');
+    log('sat', 'モード遷移: WAIT → STANDBY（起動後 ' + dur(S.t - S.bootT) + '）');
+   }
+   S.waitElapsed++;
+   if (D.lowAct === 'psave' && D.lowV > 0){
+    if ((S.mode === 'STANDBY' || S.mode === 'MISSION') && vObc <= D.lowV && S.lowUnderSec >= D.lowDur){
+     enterLow('電圧 ' + vObc.toFixed(2) + 'V ≤ ' + D.lowV.toFixed(1) + 'V', true);
+    } else if (S.mode === 'LOW' && S.lowAuto && D.recV > 0 && vObc >= D.recV){
+     const prev = S.mode;
+     S.mode = 'STANDBY';
+     recordTransition(prev, 'STANDBY', '電圧回復 ' + D.recV.toFixed(1) + 'V');
+     log('sat', 'モード遷移: LOW → STANDBY（電圧 ' + vObc.toFixed(2) + 'V ≥ ' + D.recV.toFixed(1) + 'V）');
+    }
+   }
+   if (D.safe && temperature() > 60 && S.mode !== 'SAFE'){
+    enterSafe('温度 ' + temperature() + '℃ > 60℃');
+   }
+   if (S.reservations.length){
+    const now = obcTime();
+    S.reservations = S.reservations.filter(r => {
+     if (now < r.time) return true;
+     if (now - r.time > 60){
+      log('sat', '撮影予約 ' + fmt(r.time) + '：期限超過によりスキップ。');
+      return false;
+     }
+     if (S.mode !== 'STANDBY' && S.mode !== 'MISSION'){
+      log('sat', '撮影予約 ' + fmt(r.time) + '：モード ' + S.mode + ' のため未実行。');
+      return false;
+     }
+     const p = position(S.t);
+     if (storeItem({ k: 'img', resv: r.time, stamp: now, real: S.t, pos: p.label, from: r.from }, P.imgUnits)){
+      log('sat', '予約撮影実行・保存（予約 ' + fmt(r.time) + ' / OBC時刻 ' + fmt(now) + '）。');
+     }
+     useJ += P.camJ;
+     return false;
+    });
+   }
+   if (S.mission === 'radiation' && S.mode === 'MISSION' && S.t - S.lastMeas >= D.interval){
+    S.lastMeas = S.t;
+    const p = position(S.t);
+    storeItem({ k: 'rec', stamp: obcTime(), real: S.t, pos: p.label, val: radiation(p) }, 1);
+    useJ += P.measJ;
+   }
+   if (!txAllowed()){
+    stopTx();
+   } else {
+    if (!S.tx && !S.q.length){
+     if (S.dl){
+      if (!link){
+       S.dl = false;
+       log('sat', '可視外のためデータ送信停止。');
+      } else if (D.order === 'tlm' && !S.dlTlm){
+       S.dlTlm = true;
+       enqueue('TLM');
+      } else if (S.store.length){
+       const it = S.store[0];
+       if (it.k === 'img'){
+        S.q.push({ kind: 'IMG', dur: P.imgTx, items: [it] });
+       } else {
+        const items = [];
+        for (const x of S.store){
+         if (x.k !== 'rec' || items.length >= P.recPerFrame) break;
+         items.push(x);
+        }
+        S.q.push({ kind: 'REC', dur: P.recTx, items });
+       }
+      } else {
+       if (D.order === 'data') enqueue('TLM');
+       S.dl = false;
+       log('sat', '保存データ送信完了。');
+      }
+     } else if (D.beacon && (S.t - S.bootT) % P.beacon === 0){
+      S.q.push({ kind: 'TLM', dur: P.tlmTx, beacon: true });
+     }
+    }
+    if (!S.tx && S.q.length){
+     S.tx = S.q.shift();
+     S.tx.left = S.tx.dur;
+     const fq = activeFreqInfo();
+     S.tx.freq = fq;
+     S.emis++;
+     S.lastEmis = S.t;
+     if (S.mode === 'OFF' || S.mode === 'WAIT') S.earlyEmis++;
+     if (fq.oob) S.oobEmis++;
+     if (S.firstEmis === null){
+      S.firstEmis = S.t - S.bootT;
+      log('sat', '初回RF発射：' + S.tx.kind + '（' + fq.label + '、起動後 ' + dur(S.firstEmis) + '）');
+     }
+    }
+    if (S.tx){
+     useJ += P.txW;
+     if (S.scene === 'B' && S.bAnt === 'open') S.shortHeat = Math.min(20, S.shortHeat + 0.3);
+     S.tx.left--;
+     if (S.tx.left <= 0){
+      const f = S.tx; S.tx = null;
+      deliver(f, link);
+     }
+    }
+   }
+  }
+ }
+ S.loadW = 0.9 * S.loadW + 0.1 * Math.min(useJ, 1.5);
+ if (S.bBatIn){
+  S.soc += (chargeW - useJ) / 3600 / capacity();
+  if (S.soc > 1) S.soc = 1;
+  if (S.soc <= 0){
+   S.soc = 0;
+   if (!S.damaged){
+    S.damaged = true;
+    log('sat', 'バッテリ残量 0%（過放電）：実効容量が70%へ低下。');
+   }
+  }
+ }
+ const vNow = trueVoltage();
+ if (!hwFault || S.fuseTripped){
+  S.busV = powered ? vNow : 0;
+  S.disMa = powered ? Math.round((useJ / Math.max(3.0, vNow)) * 1000) : 0;
+ }
+ S.chgMa = chargeW > 0 ? Math.round((chargeW / Math.max(3.0, vNow || 3.7)) * 1000) : 0;
+ S.gen += chargeW; S.use += useJ;
+ if (ph === 0){
+  S.lastOrbit = { gen: S.gen / 3600, use: S.use / 3600 };
+  S.gen = 0; S.use = 0;
+ }
+ if (S.t % 20 === 0){
+  S.hist.push({
+   t: S.t, v: vNow, genW: chargeW, useW: useJ,
+   mode: S.mode, sun, link,
+   tlmV: (S.tlm && S.t - S.tlm.rx < 20) ? S.tlm.v : null
+  });
+  if (S.hist.length > 540) S.hist.shift();
+ }
+ dirty = true;
+}
+function deliver(f, link){
+ const antOk = !(S.scene === 'B' && S.bAnt === 'open');
+ const freqOk = !(f.freq && f.freq.oob);
+ const ok = link && antOk && freqOk && Math.random() >= F.loss;
+ const fLabel = f.freq ? f.freq.label : activeFreqInfo().label;
+ if (f.kind === 'TLM'){
+  recordPacket('DL', 'SAT-1', 'GS-1', f.beacon ? 'TLM(Beacon)' : 'TLM', '-', true, fLabel, ok ? 'RX' : (freqOk ? 'DROP' : 'OOB_DROP'));
+  if (ok){
+   S.tlm = makeTlm(); S.tlm.rx = S.t;
+   if (!f.beacon) log('gs', 'TLM受信：モード=' + S.tlm.mode + ', V=' + S.tlm.v.toFixed(2) + 'V, T=' + S.tlm.temp + '℃');
+  }
+ } else if (f.kind === 'ACK' || f.kind === 'NACK'){
+  recordPacket('DL', 'SAT-1', 'GS-1', f.kind, '-', true, fLabel, ok ? f.kind : 'DROP');
+  if (ok) log('gs', f.kind + ' を受信。');
+ } else {
+  recordPacket('DL', 'SAT-1', 'GS-1', f.kind, f.items.length + '件', true, fLabel, ok ? 'RX' : (freqOk ? 'DROP' : 'OOB_DROP'));
+  if (ok){
+   S.dlFail = 0;
+   for (const it of f.items){
+    const idx = S.store.indexOf(it);
+    if (idx >= 0){ S.store.splice(idx, 1); S.used -= it.k === 'img' ? P.imgUnits : 1; }
+   }
+   if (f.kind === 'IMG'){
+    S.rxImg.push(Object.assign({ rx: S.t }, f.items[0]));
+    log('gs', '画像データ受信（予約 ' + fmt(f.items[0].resv) + '）。');
+   } else {
+    for (const it of f.items) S.rxRec.push(it);
+    S.rxRecCount += f.items.length;
+    if (S.rxRec.length > 400) S.rxRec.splice(0, S.rxRec.length - 400);
+    log('gs', '放射線測定データ ' + f.items.length + ' 件を受信。');
+   }
+  } else if (++S.dlFail >= 3){
+   S.dl = false; S.dlFail = 0;
+   log('sat', 'データ送信連続未達により送信中断。');
+  }
+ }
+}
+function needsParam(c){ return c === 'RESERVE_CAPTURE' || c === 'SET_INTERVAL'; }
+function sendCommand(override){
+ readParams();
+ const src = override ? override.src : $('c_src').value;
+ const dest = override ? override.dest : $('c_dest').value;
+ const cmd = override ? override.cmd : $('c_cmd').value;
+ const param = override ? (override.param || 0) : (+$('c_param').value || 0);
+ const crcOk = override ? true : !F.badCrc;
+ if (!override && F.badCrc){ $('f_badcrc').checked = false; F.badCrc = false; }
+ const fq = S.scene === 'A' ? '435.0 MHz' : '2.400 GHz';
+ const pStr = needsParam(cmd) ? String(param) : '-';
+ const head = src + '→' + dest + ' ' + cmd + (needsParam(cmd) ? '(' + param + ')' : '');
+ if (S.scene === 'A' && !S.link){
+  if (D.gsBlock && src === 'GS-1'){
+   recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'BLOCKED');
+   log('gs', head + '：可視外のため送信抑止。');
+   dirty = true; return;
+  }
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'LOS_DROP');
+  log('gs', head + '：可視外送信（到達せず）。');
+  dirty = true; return;
+ }
+ log('gs', 'コマンド送信：' + head + (crcOk ? '' : ' [CRC異常]'));
+ if (!S.powered || S.hung || (S.scene === 'B' && S.bAnt === 'open') || Math.random() < F.loss){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'DROP');
+  log('env', '応答なし（未到達または衛星無応答）。');
+  dirty = true; return;
+ }
+ if (D.order === 'data' && S.dl && (S.tx || S.q.length)){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'BUSY');
+  log('sat', 'データ送信中のためコマンド処理不可（BUSY）：' + cmd);
+  dirty = true; return;
+ }
+ if (!crcOk && D.crc){
+  recordPacket('UL', src, dest, cmd, pStr, false, fq, 'NACK_CRC');
+  log('sat', 'CRC不一致によりフレーム破棄：' + cmd);
+  enqueue('NACK', true); dirty = true; return;
+ }
+ if (dest !== 'SAT-1' && D.dest){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'DROP_DEST');
+  log('sat', '宛先不一致（Dest=' + dest + '）により破棄。');
+  dirty = true; return;
+ }
+ if (src !== 'GS-1' && D.src){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'DROP_SRC');
+  log('sat', '送信元不一致（Src=' + src + '）により破棄。');
+  dirty = true; return;
+ }
+ if (S.mode === 'WAIT'){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'REJECT_WAIT');
+  log('sat', '状態 WAIT のためコマンド拒否：' + cmd + '（Dest=' + dest + ', Src=' + src + '）');
+  dirty = true; return;
+ }
+ if (S.mode === 'SAFE' && cmd !== 'RECOVER'){
+  recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, 'REJECT_SAFE');
+  log('sat', '状態 SAFE のためコマンド拒否：' + cmd + '（Dest=' + dest + ', Src=' + src + '）');
+  dirty = true; return;
+ }
+ let done = true;
+ const meta = '（Dest=' + dest + ', Src=' + src + (crcOk ? '' : ', CRC=ERR') + '）';
+ switch (cmd){
+  case 'GET_TLM':
+   log('sat', 'コマンド実行: GET_TLM ' + meta);
+   enqueue('TLM', true);
+   break;
+  case 'MODE_MISSION':
+  case 'MODE_STANDBY': {
+   const next = cmd === 'MODE_MISSION' ? 'MISSION' : 'STANDBY';
+   const prev = S.mode;
+   S.mode = next;
+   recordTransition(prev, next, cmd);
+   log('sat', 'コマンド実行: ' + cmd + ' → モード: ' + next + ' ' + meta);
+   break;
+  }
+  case 'MODE_LOW':
+   enterLow('コマンド MODE_LOW', false);
+   break;
+  case 'RECOVER':
+   if (S.mode === 'SAFE'){
+    S.mode = 'STANDBY';
+    recordTransition('SAFE', 'STANDBY', 'RECOVER');
+    log('sat', 'コマンド実行: RECOVER → モード: STANDBY ' + meta);
+   } else {
+    done = false;
+    log('sat', 'コマンド無視: RECOVER（現在モード ' + S.mode + '）');
+   }
+   break;
+  case 'RESERVE_CAPTURE':
+   if (S.mission !== 'camera'){
+    done = false;
+    log('sat', 'コマンド拒否: RESERVE_CAPTURE（撮影装置なし）');
+   } else {
+    const time = S.t + Math.round(param * 60);
+    S.reservations.push({ time, from: src });
+    log('sat', 'コマンド実行: RESERVE_CAPTURE ' + fmt(time) + ' ' + meta);
+   }
+   break;
+  case 'SET_INTERVAL': {
+   const iv = Math.max(1, Math.round(param));
+   $('d_int').value = iv; D.interval = iv;
+   log('sat', 'コマンド実行: SET_INTERVAL(' + iv + 's) ' + meta);
+   break;
+  }
+  case 'REQUEST_DATA':
+   S.dl = true; S.dlTlm = false; S.dlFail = 0;
+   log('sat', 'コマンド実行: REQUEST_DATA（保存 ' + S.store.length + ' 件）' + meta);
+   break;
+  default:
+   done = false;
+ }
+ recordPacket('UL', src, dest, cmd, pStr, crcOk, fq, done ? (txAllowed() ? 'ACK' : 'EXEC(RF抑止)') : 'NACK');
+ if (done) enqueue('ACK', true);
+ dirty = true;
+}
+function computeDmm(pt){
+ const p1 = rdsEff(0), p2 = rdsEff(1), p3 = rdsEff(2);
+ if (pt === 'rds_test'){
+  const open = S.rds3Model === 'series3' ? (p1 || p2 || p3) : (p1 || p2);
+  return open
+   ? { lbl: 'RDS TESTピン (抵抗)', val: 'OL (∞ Ω)', sub: '絶縁（RDS押下あり：' + [p1?'1':'',p2?'2':'',p3&&S.rds3Model==='series3'?'3':''].filter(Boolean).join(',') + '）' }
+   : { lbl: 'RDS TESTピン (抵抗)', val: '0.5 Ω', sub: '導通あり（直列RDSすべて解放／導通状態）' };
+ }
+ if (pt === 'v5'){
+  const v5 = S.powered ? 5.00 : (S.shortHeat > 0 && !S.fuseTripped ? 0.20 : 0.00);
+  return { lbl: '5.0V ライン (OBC VSYS)', val: v5.toFixed(2) + ' V', sub: S.powered ? '正常出力（5.0V Conv動作中）' : (S.fuseTripped ? '保護ヒューズ遮断中' : '給電なし') };
+ }
+ if (pt === 'v33'){
+  const v33 = S.powered ? 3.30 : 0.00;
+  return { lbl: '3.3V ライン (センサ/XBee)', val: v33.toFixed(2) + ' V', sub: S.powered ? '正常出力（3.3V Conv動作中）' : '給電なし' };
+ }
+ const vb = S.bBatIn ? trueVoltage() : 0;
+ return { lbl: 'バッテリ端子 (BAT +/-)', val: (S.bPol === 'rev' && S.scene === 'B' ? '-' : '') + vb.toFixed(2) + ' V', sub: S.bBatIn ? ('残量 ' + Math.round(S.soc * 100) + '%' + (S.bPol === 'rev' && S.scene === 'B' ? ' ※極性逆転' : '')) : 'バッテリ未装着' };
+}
+function render(){
+ const blind = uiState.lens === 'blind' && S.scene === 'A';
+ $('clock').textContent = fmt(S.t);
+ $('blind_banner').classList.toggle('hide', uiState.lens !== 'blind');
+ $('truth_row').classList.toggle('hide', uiState.lens === 'blind');
+ $('top_status_pill').textContent = S.rds3Model === 'series3'
+  ? 'RDS-3配線: 3個直列（実機確認済）' : 'RDS-3配線: 構成図表記比較（充電−側）';
+ $('top_status_pill').className = 'pill ' + (S.rds3Model === 'series3' ? 'blue' : 'warn');
+ const vTrue = trueVoltage(), vObc = obcPerceivedVoltage();
+ const temp = temperature();
+ const p1 = rdsEff(0), p2 = rdsEff(1), p3 = rdsEff(2);
+ const fq = activeFreqInfo();
+ if (blind){
+  $('k_pow').textContent = '非公開';
+  $('k_bus').textContent = '非公開';
+  $('k_bat').textContent = S.tlm ? (S.tlm.v.toFixed(2) + 'V (TLM)') : '未受信';
+  $('k_chg').textContent = S.tlm ? (Math.round(S.tlm.chg) + 'mA (TLM)') : '未受信';
+  $('k_temp').textContent = S.tlm ? (S.tlm.temp + '℃ (TLM)') : '未受信';
+  $('k_mode').textContent = S.tlm ? (S.tlm.mode + ' (TLM)') : '未受信';
+  $('k_boot').textContent = '非公開';
+  $('k_store').textContent = S.tlm ? (S.tlm.stored + ' / ' + S.tlm.resv + ' (TLM)') : '未受信';
+ } else {
+  $('k_pow').innerHTML = S.powered ? '<span style="color:var(--ok)">あり</span>' : '<span style="color:var(--ng)">なし</span>';
+  $('k_bus').textContent = S.busV.toFixed(2) + 'V';
+  $('k_bat').textContent = (S.bBatIn ? vTrue.toFixed(2) + 'V (' + Math.round(S.soc * 100) + '%)' : '未装着');
+  $('k_chg').textContent = S.chgMa + 'mA';
+  $('k_temp').innerHTML = temp > 60 ? '<span style="color:var(--ng)">' + temp + '℃</span>' : (temp + '℃');
+  $('k_mode').textContent = modeLabel() + (S.hung ? ' [無応答]' : '') + (S.tx ? ' [TX:' + S.tx.kind + ']' : '');
+  $('k_boot').textContent = S.powered ? dur(S.t - S.bootT) + (S.mode === 'WAIT' ? ' (残' + dur(Math.max(0, D.waitSec - S.waitElapsed)) + ')' : '') : '—';
+  $('k_store').textContent = S.store.length + ' / ' + S.reservations.length;
+ }
+ const cyc = recentCycles();
+ $('k_cycle_pill').textContent = '遷移: ' + cyc + '回 / 2分';
+ $('k_cycle_pill').className = 'pill ' + (cyc >= 6 ? 'warn' : 'grey');
+ renderPhysical(p1, p2, p3, fq, blind);
+ renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind);
+ renderOrbitAndPackets(fq);
+ renderFsm(blind);
+ renderWaveform(blind);
+ renderGroundStation(blind);
+ renderLog();
+ dirty = false;
+}
+function renderPhysical(p1, p2, p3, fq, blind){
+ const isA = S.scene === 'A';
+ $('phys_desk_bg').classList.toggle('hide', isA);
+ $('phys_space_bg').classList.toggle('hide', !isA);
+ $('phys_sun_icon').classList.toggle('hide', !S.sun);
+ $('deployer_group').classList.toggle('hide', !(isA && S.stowed));
+ $('btn_deploy').classList.toggle('hide', !(isA && S.stowed));
+ $('btn_restow').classList.toggle('hide', !(isA && !S.stowed));
+ $('phys_env_pill').textContent = isA ? (S.sun ? '軌道上・日照' : '軌道上・日陰') : '実習室 (机上)';
+ $('phys_env_pill').className = 'pill ' + (isA ? (S.sun ? 'pwr' : 'grey') : 'blue');
+ const solFill = (isA && S.sun) ? 'url(#pat_solar)' : 'url(#pat_solar_dark)';
+ $('phys_solar_l').setAttribute('fill', solFill);
+ $('phys_solar_r').setAttribute('fill', solFill);
+ $('phys_cam_lens').classList.toggle('hide', S.mission !== 'camera');
+ $('phys_rad_sens').classList.toggle('hide', S.mission !== 'radiation');
+ $('phys_pwr_led').setAttribute('fill', blind ? '#94a3b8' : (S.powered ? '#10b981' : '#94a3b8'));
+ $('phys_rf_arcs').classList.toggle('hide', !S.tx || blind);
+ $('phys_ant_warn').classList.toggle('hide', !(S.scene === 'B' && S.bAnt === 'open'));
+ $('phys_ant_line').setAttribute('stroke', S.scene === 'B' && S.bAnt === 'open' ? '#cbd5e1' : '#475569');
+ const rdsArr = [p1, p2, p3];
+ const rdsFlt = F.rds;
+ rdsArr.forEach((pressed, i) => {
+  const idx = i + 1;
+  const flt = rdsFlt[i];
+  const lbl = blind ? '?' : (flt !== 'ok' ? flt.toUpperCase() : (pressed ? '押下' : '解放'));
+  const col = blind ? '#64748b' : (flt !== 'ok' ? '#c62828' : (pressed ? '#9a6000' : '#0d7a5f'));
+  $('rds' + idx + '_st').textContent = lbl;
+  $('rds' + idx + '_st').setAttribute('fill', col);
+  $('rds' + idx + '_pin').setAttribute('fill', col);
+  if (idx <= 2) $('rds' + idx + '_pin').setAttribute('x', pressed ? '96' : '91');
+  else $('rds3_pin').setAttribute('x', pressed ? '234' : '239');
+ });
+ $('pcb_mis_txt').textContent = S.mission === 'camera' ? 'カメラ (予約撮影)' : '放射線センサ (計数)';
+ $('pcb_rf_txt').textContent = (isA ? 'UHF ' : 'XBee ') + fq.label + ' (UART)';
+ $('pcb_tx_led').setAttribute('fill', S.tx && !blind ? '#005bbb' : '#cbd5e1');
+ $('pcb_ant_txt').textContent = S.bAnt === 'open' ? 'SMAアンテナ: 未接続' : 'SMAアンテナ: 接続済';
+ $('pcb_ant_txt').setAttribute('fill', S.bAnt === 'open' ? '#c62828' : '#0d7a5f');
+ $('pcb_sw_st').textContent = S.sw ? 'ON' : 'OFF';
+ $('pcb_sw_st').setAttribute('fill', S.sw ? '#0d7a5f' : '#c62828');
+ $('pcb_src_st').textContent = S.pwrSrc;
+ $('pcb_ext_btn').classList.toggle('hide', isA);
+ $('pcb_ext_st').textContent = S.ext ? '接続中' : '未接続';
+ $('pcb_ext_st').setAttribute('fill', S.ext ? '#d96b00' : '#64748b');
+ $('pcb_rbf1_st').textContent = S.rbf[0] ? '挿入(固定)' : '抜去(RDS-2)';
+ $('pcb_rbf1_bg').setAttribute('fill', S.rbf[0] ? '#fecaca' : '#f8fafc');
+ $('pcb_rbf2_st').textContent = S.rbf[1] ? '挿入(固定)' : '抜去(RDS-3)';
+ $('pcb_rbf2_bg').setAttribute('fill', S.rbf[1] ? '#fecaca' : '#f8fafc');
+ $('pcb_short_badge').classList.toggle('hide', !(S.fuseTripped || (S.shortHeat > 0 && !isA)));
+ const isShortOrRev = S.bInsul === 'short' || S.bPol === 'rev';
+ $('pcb_short_txt').textContent = S.fuseTripped ? 'EPS保護ヒューズ遮断'
+  : (isShortOrRev ? '過電流・短絡発生中'
+  : (S.bAnt === 'open' ? 'RF発熱（アンテナ未接続）' : '突入電流検出'));
+ const dmm = computeDmm(uiState.probe);
+ $('dmm_pt_lbl').textContent = dmm.lbl;
+ $('dmm_val').textContent = blind ? '---' : dmm.val;
+ $('dmm_sub').textContent = blind ? '運用者ブラインド中（軌道上は直接計測不可）' : dmm.sub;
+ document.querySelectorAll('[data-probe] .btn-bg').forEach(el => {
+  const active = el.parentElement && el.parentElement.dataset.probe === uiState.probe;
+  el.setAttribute('stroke', active ? '#38bdf8' : '#64748b');
+  el.setAttribute('stroke-width', active ? '2.4' : '1');
+ });
+ $('btn_fuse_rst').classList.toggle('hide', !S.fuseTripped);
+ ['b_insul','b_pol','b_ant','b_bat_in'].forEach(id => $(id).disabled = isA);
+}
+function setWire(id, state){
+ const el = $(id); if (!el) return;
+ el.setAttribute('class', state === 'short' ? 'flow-short' : (state === 'on' ? 'flow-on' : 'flow-cut'));
+}
+function renderSystemDiagrams(p1, p2, p3, vTrue, vObc, temp, fq, blind){
+ const stpaOn = $('chk_stpa').checked;
+ const isSeries3 = S.rds3Model === 'series3';
+ $('l1_pcb_boundary').classList.toggle('hide', !$('chk_pcb_bound').checked);
+ $('l1_stpa_ov').classList.toggle('hide', !stpaOn);
+ $('l1_eps_v').textContent = blind ? 'Bus: 非公開' : ('Bus: ' + S.busV.toFixed(2) + 'V');
+ $('l1_eps_b').textContent = blind ? 'Bat: 非公開' : ('Bat: ' + vTrue.toFixed(2) + 'V (' + Math.round(S.soc*100) + '%)');
+ const pressedList = [p1?'1':'',p2?'2':'',p3?'3':''].filter(Boolean);
+ $('l1_eps_rds').textContent = blind ? 'RDS: 非公開' : (pressedList.length ? 'RDS押下: ' + pressedList.join(',') : 'RDS: 全解放');
+ $('l1_cdh_mode').textContent = blind ? 'モード: 非公開' : ('モード: ' + modeLabel());
+ $('l1_cdh_store').textContent = blind ? '保存: 非公開' : ('保存: ' + S.store.length + '件 / 予約: ' + S.reservations.length);
+ $('l1_cdh_clk').textContent = blind ? 'OBC: 非公開' : (S.powered ? 'OBC: ' + fmt(obcTime()) : 'OBC: --');
+ $('l1_sens_temp').textContent = blind ? '-- ℃' : (temp + ' ℃');
+ $('l1_comm_freq').textContent = fq.label + (fq.oob ? ' [帯域外]' : '');
+ $('l1_comm_tx').textContent = S.tx && !blind ? ('送信中: ' + S.tx.kind) : (txAllowed() ? '送信待機' : 'RF抑止');
+ $('l1_gs_link').textContent = S.link ? '可視：交信可' : '可視外 (LOS)';
+ $('l1_gs_link').setAttribute('fill', S.link ? '#0d7a5f' : '#9a6000');
+ $('l1_gs_tlm').textContent = S.tlm ? ('最終TLM: ' + fmt(S.tlm.rx)) : '最終TLM: 未受信';
+ const l1p = S.powered && !blind ? 'on' : 'cut';
+ setWire('l1_p_cdh', l1p); setWire('l1_p_sens', l1p); setWire('l1_p_comm', l1p);
+ const gsTlmTxt = S.tlm ? (S.tlm.v.toFixed(2) + 'V (' + (S.t - S.tlm.rx) + '秒前)') : '未受信';
+ const deltaV = (vObc - vTrue).toFixed(2);
+ $('stpa_l1_true').textContent = '真値: ' + (blind ? '非公開' : vTrue.toFixed(2) + 'V');
+ $('stpa_l1_obc').textContent = 'OBC認識: ' + (blind ? '非公開' : vObc.toFixed(2) + 'V');
+ $('stpa_l1_gs').textContent = 'GS認識: ' + gsTlmTxt;
+ $('stpa_l2_true').textContent = '実バッテリ電圧 : ' + (blind ? '非公開' : vTrue.toFixed(2) + ' V');
+ $('stpa_l2_obc').textContent = 'OBC ADC認識値  : ' + (blind ? '非公開' : vObc.toFixed(2) + ' V (Δ ' + deltaV + 'V)');
+ $('stpa_l2_gs').textContent = '地上局 TLM認識 : ' + gsTlmTxt;
+ $('l2_stpa_ov').classList.toggle('hide', !stpaOn);
+ $('l2_rds3_series_group').classList.toggle('hide', !isSeries3);
+ $('l2_rds3_jumper_lbl').classList.toggle('hide', isSeries3);
+ $('l2_rds3_diag_group').classList.toggle('hide', isSeries3);
+ const solOn = S.scene === 'A' && S.sun && S.pwrSrc === 'SOLAR' && !(S.rds3Model === 'diagram' && p3);
+ const extOn = S.scene === 'B' && S.ext && S.pwrSrc === 'EXT' && !(S.rds3Model === 'diagram' && p3);
+ const chgOn = S.chargeW > 0 && !S.fuseTripped;
+ const shorting = S.shortHeat > 0 && !S.fuseTripped && S.scene === 'B';
+ setWire('w_sol_cs', solOn ? 'on' : 'cut');
+ setWire('w_cs_sw', solOn ? 'on' : 'cut');
+ setWire('w_ext_sw', extOn ? 'on' : 'cut');
+ setWire('w_sw_chg', chgOn ? 'on' : 'cut');
+ setWire('w_chg_ic', chgOn ? 'on' : 'cut');
+ setWire('w_ic_bat', chgOn ? 'on' : 'cut');
+ const d1 = S.bBatIn && S.soc > 0 && !S.cutoff && !S.fuseTripped;
+ const d2 = d1 && !p2;
+ const d3 = d2 && !p1;
+ const d4 = isSeries3 ? (d3 && !p3) : d3;
+ const d5 = d4 && S.sw;
+ setWire('w_bat_rds2', d1 ? 'on' : 'cut');
+ setWire('w_rds2_rds1', d2 ? 'on' : 'cut');
+ setWire('w_rds1_mid', d3 ? 'on' : 'cut');
+ setWire('w_mid_psw', d4 ? 'on' : 'cut');
+ setWire('w_psw_csdis', shorting ? 'short' : (d5 ? 'on' : 'cut'));
+ setWire('w_csdis_conv', shorting ? 'short' : (S.powered ? 'on' : 'cut'));
+ setWire('w_5v_obc', S.powered ? 'on' : 'cut');
+ setWire('w_33v_sens', S.powered ? 'on' : 'cut');
+ setWire('w_obc_mem', S.powered ? 'on' : 'cut');
+ setWire('w_obc_rf', S.powered ? 'on' : 'cut');
+ const solW = (S.scene === 'A' && S.sun) ? (P.solarW * (F.solar ? 0.5 : 1)) : 0;
+ $('n_solar_v').textContent = solW.toFixed(2) + ' W';
+ $('n_ext_v').textContent = S.scene === 'B' ? (S.ext ? '1.00 W' : '未接続') : '軌道上なし';
+ $('n_srcsw_st').textContent = S.pwrSrc;
+ $('n_cschg_ma').textContent = S.chgMa + ' mA';
+ $('n_chg_st').textContent = chgOn ? '充電中' : (S.rds3Model === 'diagram' && p3 ? '(-)側遮断' : '待機');
+ $('n_bat_v').textContent = blind ? '---' : (S.bBatIn ? vTrue.toFixed(2) + 'V' : '未装着');
+ $('n_bat_soc').textContent = blind ? '非公開' : (Math.round(S.soc * 100) + '%' + (S.cutoff ? ' 停止' : ''));
+ const setRdsNode = (idRect, idTxt, pressed, flt) => {
+  const t = blind ? '?' : (flt !== 'ok' ? flt.toUpperCase() : (pressed ? 'CUT(押下)' : '導通'));
+  const c = blind ? '#64748b' : (flt !== 'ok' ? '#c62828' : (pressed ? '#8592a6' : '#0d7a5f'));
+  $(idTxt).textContent = t;
+  $(idTxt).setAttribute('fill', c);
+  if (idRect) $(idRect).setAttribute('stroke', c);
+ };
+ setRdsNode('n_rds1', 'n_rds1_st', p1, F.rds[0]);
+ setRdsNode('n_rds2', 'n_rds2_st', p2, F.rds[1]);
+ setRdsNode('n_rds3', 'n_rds3_st', p3, F.rds[2]);
+ $('l2_rds3_diag_st').textContent = p3 ? '充電(-)側: CUT' : '充電(-)側: 導通';
+ $('l2_rds3_diag_st').setAttribute('fill', p3 ? '#c62828' : '#0d7a5f');
+ $('n_psw_st').textContent = S.sw ? 'ON' : 'OFF';
+ $('n_psw_st').setAttribute('fill', S.sw ? '#0d7a5f' : '#c62828');
+ $('n_csdis_ma').textContent = blind ? '---' : (S.disMa + ' mA');
+ $('l2_cut_badge').textContent = S.powered ? '通電中' : (S.fuseTripped ? 'FUSE' : 'CUT');
+ $('l2_cut_badge').setAttribute('fill', S.powered ? '#d96b00' : (S.fuseTripped ? '#c62828' : '#8592a6'));
+ $('n_conv5_v').textContent = blind ? '---' : (S.powered ? '5.00 V' : '0.00 V');
+ $('n_conv33_v').textContent = blind ? '---' : (S.powered ? '3.30 V' : '0.00 V');
+ $('n_obc_mode').textContent = blind ? '---' : (S.hung ? 'HANG' : modeLabel());
+ $('n_obc_mode').setAttribute('fill', S.hung ? '#c62828' : '#142030');
+ $('n_obc').setAttribute('stroke', S.hung ? '#c62828' : (S.powered ? '#005bbb' : '#94a3b8'));
+ $('n_obc_v').textContent = blind ? '---' : ('VSYS: ' + (S.powered ? '5.0V' : '0.0V'));
+ $('n_mem_use').textContent = blind ? '---' : (S.used + ' / ' + storageCap());
+ $('n_rf_freq').textContent = fq.label;
+ $('n_rf_freq').setAttribute('fill', fq.oob ? '#c62828' : '#142030');
+ $('n_rf_st').textContent = S.tx && !blind ? ('TX: ' + S.tx.kind) : (txAllowed() ? '受信待機' : 'RF抑止');
+ $('n_temp_v').textContent = blind ? '---' : (temp + ' ℃');
+ $('n_mis_lbl').textContent = S.mission === 'camera' ? 'カメラ' : '放射線計';
+ $('n_gs_link').textContent = S.link ? '可視：交信可' : '可視外 (LOS)';
+ $('n_gs_link').setAttribute('fill', S.link ? '#0d7a5f' : '#9a6000');
+ $('n_gs_last').textContent = S.packets.length ? ('直近: ' + S.packets[0].cmd + ' (' + S.packets[0].result + ')') : '直近: なし';
+ Object.keys(uiState.buses).forEach(k => {
+  const el = $('l2_bus_' + k);
+  if (el) el.classList.toggle('bus-dim', !uiState.buses[k]);
+ });
+}
+function renderOrbitAndPackets(fq){
+ const isA = S.scene === 'A';
+ $('orb_sceneA').classList.toggle('hide', !isA);
+ $('orb_sceneB').classList.toggle('hide', isA);
+ $('orb_title').textContent = isA ? '軌道リング・可視パス（周期 90分）' : '実習室・複数班 RF環境（2.4 GHz XBee）';
+ $('orb_link_pill').textContent = S.link ? '交信可能 (AOS)' : '可視外 (LOS)';
+ $('orb_link_pill').className = 'pill ' + (S.link ? 'ok' : 'warn');
+ if (isA){
+  const cx = 210, cy = 155, r = 118;
+  const ph = S.t % P.orbit;
+  const toRad = frac => (frac * 2 * Math.PI) + Math.PI / 3;
+  const pt = (frac, rad) => {
+   const a = toRad(frac);
+   return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  };
+  const [sx, sy] = pt(ph / P.orbit, r);
+  const spin = (S.t * 4) % 360;
+  $('orb_sat_grp').setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(' + spin + ')');
+  const [s0x, s0y] = pt(0, r);
+  const [s1x, s1y] = pt(P.sun / P.orbit, r);
+  $('orb_sun_arc').setAttribute('d', `M ${s0x.toFixed(1)} ${s0y.toFixed(1)} A ${r} ${r} 0 1 1 ${s1x.toFixed(1)} ${s1y.toFixed(1)}`);
+  const aStart = P.passStart / P.orbit, aEnd = (P.passStart + P.passLen) / P.orbit;
+  const [gx, gy] = pt((aStart + aEnd) / 2, 66);
+  const [p0x, p0y] = pt(aStart, r), [p1x, p1y] = pt(aEnd, r);
+  $('orb_gs_dot').setAttribute('cx', gx.toFixed(1));
+  $('orb_gs_dot').setAttribute('cy', gy.toFixed(1));
+  $('orb_gs_lbl').setAttribute('x', (gx - 12).toFixed(1));
+  $('orb_gs_lbl').setAttribute('y', (gy + 18).toFixed(1));
+  $('orb_aos_cone').setAttribute('d', `M ${gx.toFixed(1)} ${gy.toFixed(1)} L ${p0x.toFixed(1)} ${p0y.toFixed(1)} A ${r} ${r} 0 0 1 ${p1x.toFixed(1)} ${p1y.toFixed(1)} Z`);
+  const pos = position(S.t);
+  $('orb_info_pos').textContent = '位置: ' + pos.label;
+  if (S.link){
+   const rem = (P.passStart + P.passLen) - ph;
+   $('orb_info_next').textContent = '可視パス中（LOSまで ' + dur(rem) + '）';
+  } else {
+   const wait = ((P.passStart - ph) + P.orbit) % P.orbit;
+   $('orb_info_next').textContent = '次の可視パス (AOS) まで ' + dur(wait);
+  }
+ } else {
+  $('lab_sat1_st').textContent = fq.label + ' / ' + modeLabel();
+  $('lab_link_1').setAttribute('class', S.tx ? 'rf-wave' : '');
+ }
+ const curGen = S.gen / 3600, curUse = S.use / 3600;
+ $('eb_cur_gen').textContent = curGen.toFixed(3) + ' Wh';
+ $('eb_cur_use').textContent = curUse.toFixed(3) + ' Wh';
+ const maxWh = Math.max(1.2, curGen, curUse);
+ $('eb_bar_gen').style.width = Math.min(100, (curGen / maxWh) * 100).toFixed(1) + '%';
+ $('eb_bar_use').style.width = Math.min(100, (curUse / maxWh) * 100).toFixed(1) + '%';
+ if (S.lastOrbit){
+  const m = S.lastOrbit.gen - S.lastOrbit.use;
+  $('eb_prev_txt').textContent = '発電 ' + S.lastOrbit.gen.toFixed(3) + ' Wh / 消費 ' + S.lastOrbit.use.toFixed(3) + ' Wh';
+  $('eb_margin_txt').textContent = '収支差：' + (m >= 0 ? '+' : '') + m.toFixed(3) + ' Wh';
+  $('eb_pill').textContent = m >= 0 ? '発電 ≧ 消費' : '発電 ＜ 消費';
+  $('eb_pill').className = 'pill ' + (m >= 0 ? 'ok' : 'ng');
+ } else {
+  $('eb_prev_txt').textContent = '90分経過後に確定';
+  $('eb_margin_txt').textContent = '現在差：' + (curGen - curUse >= 0 ? '+' : '') + (curGen - curUse).toFixed(3) + ' Wh';
+  $('eb_pill').textContent = curGen >= curUse ? '現在プラス' : '現在マイナス';
+  $('eb_pill').className = 'pill ' + (curGen >= curUse ? 'blue' : 'warn');
+ }
+ $('rf_freq_pill').textContent = fq.label + (fq.oob ? '（帯域外）' : '（許可帯域）');
+ $('rf_freq_pill').className = 'pill ' + (fq.oob ? 'ng' : 'ok');
+ $('rf_tot').textContent = S.emis + ' 回';
+ $('rf_early').textContent = S.earlyEmis + ' 回';
+ $('rf_first').textContent = S.firstEmis !== null ? dur(S.firstEmis) : '—';
+ $('rf_oob').textContent = S.oobEmis + ' 回';
+ $('rf_oob').style.color = S.oobEmis > 0 ? 'var(--ng)' : '';
+ if (S.packets.length){
+  const p = S.packets[0];
+  $('pkt_res_pill').textContent = p.dir + ': ' + p.result;
+  $('pkt_res_pill').className = 'pill ' + (p.result === 'ACK' || p.result === 'RX' ? 'ok' : (p.result === 'BUSY' || p.result === 'BLOCKED' ? 'warn' : 'ng'));
+  $('pkt_frame').innerHTML = [
+   ['HDR', '0xAA'], ['Dest', esc(p.dest)], ['Src', esc(p.src)],
+   ['Cmd/Type', esc(p.cmd)], ['Param', esc(p.param)], ['Seq', '#' + pad(p.seq)],
+   ['CRC', p.crcOk ? 'OK' : 'ERR'], ['Freq', esc(p.freq)]
+  ].map(([k,v]) => '<div class="pkt-field"><span>' + k + '</span><span' + (k==='CRC'&&!p.crcOk?' style="color:var(--ng)"':'') + '>' + v + '</span></div>').join('');
+  $('pkt_tbody').innerHTML = S.packets.slice(0, 8).map(x =>
+   '<tr><td class="mono">' + fmt(x.t) + '</td><td>' + x.dir + '</td><td class="mono">' + esc(x.src) + '→' + esc(x.dest) +
+   '</td><td class="mono">' + esc(x.cmd) + '</td><td class="mono">' + esc(x.freq) +
+   '</td><td>' + (x.crcOk ? 'OK' : '<span style="color:var(--ng)">ERR</span>') +
+   '</td><td><b>' + esc(x.result) + '</b></td></tr>'
+  ).join('');
+ } else {
+  $('pkt_res_pill').textContent = '待機中';
+  $('pkt_res_pill').className = 'pill grey';
+  $('pkt_tbody').innerHTML = '<tr><td colspan="7" class="small">まだパケットの送受信がありません。</td></tr>';
+ }
+}
+function renderFsm(blind){
+ const cur = blind ? null : S.mode;
+ const fillMap = { OFF:'#e2e8f0', WAIT:'#fef3c7', STANDBY:'#dbeafe', MISSION:'#d1fae5', LOW:'#ede9fe', SAFE:'#fee2e2' };
+ const strokeMap = { OFF:'#475569', WAIT:'#d96b00', STANDBY:'#005bbb', MISSION:'#0d7a5f', LOW:'#6d3eb5', SAFE:'#c62828' };
+ ['OFF','WAIT','STANDBY','MISSION','LOW','SAFE'].forEach(m => {
+  const r = $('fn_' + m);
+  const active = cur === m;
+  r.setAttribute('fill', active ? fillMap[m] : '#fff');
+  r.setAttribute('stroke', active ? strokeMap[m] : '#64748b');
+  r.setAttribute('stroke-width', active ? '2.8' : '1.4');
+ });
+ $('fn_off_sub').textContent = S.scene === 'A' ? '放出待ち' : '組立/電源OFF';
+ $('e_WAIT_STANDBY').setAttribute('stroke-dasharray', D.waitSec > 0 ? '' : '4 3');
+ $('e_NOM_LOW').setAttribute('stroke-dasharray', (D.lowAct === 'psave' && D.lowV > 0) ? '' : '4 3');
+ $('e_LOW_STANDBY').setAttribute('stroke-dasharray', (D.lowAct === 'psave' && D.recV > 0) ? '' : '4 3');
+ $('e_ANY_SAFE').setAttribute('stroke-dasharray', D.safe ? '' : '4 3');
+ const edgeIds = ['e_OFF_WAIT','e_WAIT_STANDBY','e_STANDBY_MISSION','e_MISSION_STANDBY','e_NOM_LOW','e_LOW_STANDBY','e_ANY_SAFE','e_SAFE_STANDBY','e_ANY_OFF'];
+ edgeIds.forEach(id => $(id).classList.remove('edge-flash'));
+ if (!blind && S.lastTrans){
+  const lt = S.lastTrans;
+  $('fsm_last_lbl').textContent = '直前遷移: ' + lt.from + '→' + lt.to + ' (' + lt.trigger + ')';
+  if (Date.now() - lt.realMs < 2400){
+   let eid = null;
+   if (lt.to === 'OFF') eid = 'e_ANY_OFF';
+   else if (lt.to === 'SAFE') eid = 'e_ANY_SAFE';
+   else if (lt.to === 'LOW') eid = 'e_NOM_LOW';
+   else if (lt.from === 'OFF' && lt.to === 'WAIT') eid = 'e_OFF_WAIT';
+   else if (lt.from === 'WAIT' && lt.to === 'STANDBY') eid = 'e_WAIT_STANDBY';
+   else if (lt.from === 'STANDBY' && lt.to === 'MISSION') eid = 'e_STANDBY_MISSION';
+   else if (lt.from === 'MISSION' && lt.to === 'STANDBY') eid = 'e_MISSION_STANDBY';
+   else if (lt.from === 'LOW' && lt.to === 'STANDBY') eid = 'e_LOW_STANDBY';
+   else if (lt.from === 'SAFE' && lt.to === 'STANDBY') eid = 'e_SAFE_STANDBY';
+   if (eid) $(eid).classList.add('edge-flash');
+  }
+ } else {
+  $('fsm_last_lbl').textContent = blind ? '直前遷移: 非公開' : '直前遷移: なし';
+ }
+}
+function renderWaveform(blind){
+ const c = $('wave'), g = c.getContext('2d'), W = c.width, H = c.height;
+ g.clearRect(0, 0, W, H);
+ const padL = 44, plotW = W - padL - 8;
+ const vTop = 8, vH = 98, pTop = 114, pH = 48, mTop = 168, mH = 20, eTop = 192, eH = 20;
+ g.font = '11px monospace'; g.fillStyle = '#475569'; g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+ for (const yv of [3.0, 3.6, 4.2]){
+  const py = vTop + vH - ((yv - 3.0) / 1.2) * vH;
+  g.beginPath(); g.moveTo(padL, py); g.lineTo(W - 8, py); g.stroke();
+  g.fillText(yv.toFixed(1) + 'V', 4, py + 4);
+ }
+ if (D.lowV >= 3.0){
+  const py = vTop + vH - ((D.lowV - 3.0) / 1.2) * vH;
+  g.strokeStyle = '#c62828'; g.setLineDash([5, 3]);
+  g.beginPath(); g.moveTo(padL, py); g.lineTo(W - 8, py); g.stroke(); g.setLineDash([]);
+ }
+ if (D.recV >= 3.0){
+  const py = vTop + vH - ((D.recV - 3.0) / 1.2) * vH;
+  g.strokeStyle = '#0d7a5f'; g.setLineDash([3, 3]);
+  g.beginPath(); g.moveTo(padL, py); g.lineTo(W - 8, py); g.stroke(); g.setLineDash([]);
+ }
+ g.strokeStyle = '#e2e8f0'; g.strokeRect(padL, pTop, plotW, pH);
+ g.fillStyle = '#475569'; g.fillText('1.5W', 4, pTop + 10); g.fillText('0W', 14, pTop + pH);
+ g.fillText('MODE', 4, mTop + 14); g.fillText('ENV', 8, eTop + 14);
+ const hist = S.hist;
+ if (!hist.length) return;
+ const maxN = 540;
+ const xOf = i => padL + (i / (maxN - 1)) * plotW;
+ const modeCol = { OFF:'#94a3b8', WAIT:'#f59e0b', STANDBY:'#3b82f6', MISSION:'#10b981', LOW:'#8b5cf6', SAFE:'#ef4444' };
+ const barW = Math.max(1.5, plotW / maxN + 0.5);
+ hist.forEach((h, i) => {
+  const x = xOf(i);
+  if (!blind){
+   g.fillStyle = modeCol[h.mode] || '#cbd5e1';
+   g.fillRect(x, mTop, barW, mH);
+  }
+  g.fillStyle = h.sun ? '#fde68a' : '#cbd5e1';
+  g.fillRect(x, eTop, barW, eH);
+  if (h.link){
+   g.fillStyle = '#0d7a5f';
+   g.fillRect(x, eTop + eH - 6, barW, 6);
+  }
+ });
+ if (blind){
+  g.fillStyle = '#005bbb';
+  hist.forEach((h, i) => {
+   if (h.tlmV !== null){
+    const x = xOf(i), y = vTop + vH - ((Math.max(3.0, Math.min(4.2, h.tlmV)) - 3.0) / 1.2) * vH;
+    g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
+   }
+  });
+  g.fillStyle = '#64748b'; g.font = '12px sans-serif';
+  g.fillText('運用者ブラインド中：受信TLM点のみ表示', padL + 12, vTop + 22);
+  return;
+ }
+ g.strokeStyle = '#005bbb'; g.lineWidth = 2; g.beginPath();
+ hist.forEach((h, i) => {
+  const x = xOf(i), v = Math.max(3.0, Math.min(4.2, h.v));
+  const y = vTop + vH - ((v - 3.0) / 1.2) * vH;
+  i ? g.lineTo(x, y) : g.moveTo(x, y);
+ });
+ g.stroke();
+ g.fillStyle = 'rgba(217,107,0,0.22)'; g.beginPath();
+ g.moveTo(xOf(0), pTop + pH);
+ hist.forEach((h, i) => g.lineTo(xOf(i), pTop + pH - (Math.min(1.5, h.genW) / 1.5) * pH));
+ g.lineTo(xOf(hist.length - 1), pTop + pH); g.closePath(); g.fill();
+ g.strokeStyle = '#0284c7'; g.lineWidth = 1.6; g.beginPath();
+ hist.forEach((h, i) => {
+  const x = xOf(i), y = pTop + pH - (Math.min(1.5, h.useW) / 1.5) * pH;
+  i ? g.lineTo(x, y) : g.moveTo(x, y);
+ });
+ g.stroke();
+}
+function renderGroundStation(blind){
+ if (S.tlm){
+  const m = S.tlm;
+  $('gs_tlm_age').textContent = '最終受信: ' + fmt(m.rx) + ' (' + (S.t - m.rx) + '秒前)';
+  $('g_tlm').innerHTML = '<table class="tbl">' +
+   '<tr><th>OBC時刻</th><td class="mono">' + fmt(m.obc) + '</td><th>モード</th><td><b>' + esc(m.mode) + '</b></td></tr>' +
+   '<tr><th>電圧</th><td class="mono">' + m.v.toFixed(2) + ' V</td><th>充電電流</th><td class="mono">' + Math.round(m.chg) + ' mA</td></tr>' +
+   '<tr><th>温度</th><td class="mono">' + m.temp + ' ℃</td><th>保存/予約</th><td class="mono">' + m.stored + ' (' + m.used + '/' + m.cap + ') / ' + m.resv + '</td></tr>' +
+   '</table>';
+ } else {
+  $('gs_tlm_age').textContent = '未受信';
+  $('g_tlm').textContent = 'まだテレメトリを受信していません。';
+ }
+ const truth = !blind && $('truth').checked;
+ let h = '';
+ if (S.rxImg.length){
+  h += '<div class="small" style="font-weight:700;margin-top:4px">受信画像（' + S.rxImg.length + ' 枚）</div><table class="tbl"><tr><th>予約</th><th>付与時刻</th><th>位置</th>' +
+   (truth ? '<th>真の時刻</th><th>差</th>' : '') + '</tr>';
+  for (const i of S.rxImg.slice(-8)){
+   const diff = i.real - i.resv;
+   h += '<tr><td class="mono">' + fmt(i.resv) + '</td><td class="mono">' + fmt(i.stamp) + '</td><td>' + esc(i.pos) + '</td>' +
+    (truth ? '<td class="mono">' + fmt(i.real) + '</td><td class="mono" style="color:' + (Math.abs(diff) <= 60 ? 'var(--ok)' : 'var(--ng)') + '">' + diff + 's</td>' : '') + '</tr>';
+  }
+  h += '</table>';
+ }
+ const radCanvas = $('rad_chart');
+ if (S.rxRecCount){
+  radCanvas.classList.remove('hide');
+  drawRadChart();
+  h += '<div class="small" style="font-weight:700;margin-top:4px">受信放射線データ（計 ' + S.rxRecCount + ' 件・最新8件）</div><table class="tbl"><tr><th>付与時刻</th><th>位置</th><th>計数/s</th>' +
+   (truth ? '<th>真時刻</th>' : '') + '</tr>';
+  for (const r of S.rxRec.slice(-8)){
+   h += '<tr><td class="mono">' + fmt(r.stamp) + '</td><td>' + esc(r.pos) + '</td><td class="mono">' + r.val + '</td>' +
+    (truth ? '<td class="mono">' + fmt(r.real) + '</td>' : '') + '</tr>';
+  }
+  h += '</table>';
+ } else {
+  radCanvas.classList.add('hide');
+ }
+ $('g_data').innerHTML = h || 'まだデータを受信していません。';
+}
+function drawRadChart(){
+ const c = $('rad_chart'), g = c.getContext('2d'), W = c.width, H = c.height;
+ g.clearRect(0, 0, W, H);
+ const recs = S.rxRec.slice(-80);
+ if (!recs.length) return;
+ const maxV = Math.max(30, ...recs.map(r => r.val));
+ g.strokeStyle = '#e2e8f0'; g.strokeRect(32, 6, W - 38, H - 16);
+ g.fillStyle = '#475569'; g.font = '10px monospace';
+ g.fillText(Math.round(maxV), 2, 14); g.fillText('0', 18, H - 10);
+ g.strokeStyle = '#d96b00'; g.lineWidth = 1.8; g.beginPath();
+ recs.forEach((r, i) => {
+  const x = 32 + (i / Math.max(1, recs.length - 1)) * (W - 38);
+  const y = (H - 10) - (r.val / maxV) * (H - 16);
+  i ? g.lineTo(x, y) : g.moveTo(x, y);
+ });
+ g.stroke();
+}
+const WHO = { sat: '[衛星] ', gs: '[地上局] ', env: '[環境] ', memo: '[検証] ', hw: '[HW] ' };
+function renderLog(){
+ if (!logDirty) return;
+ const el = $('log'), atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
+ el.innerHTML = S.log.slice(-300).map(l =>
+  '<div class="' + l.who + '">' + fmt(l.t) + ' ' + (WHO[l.who] || '') + esc(l.msg) + '</div>'
+ ).join('');
+ if (atEnd) el.scrollTop = el.scrollHeight;
+ logDirty = false;
+}
+function applyStageView(){
+ const split = uiState.split;
+ $('stage_grid').classList.toggle('split', split);
+ $('btn_split').textContent = '分割表示: ' + (split ? 'ON' : 'OFF');
+ $('btn_split').classList.toggle('on', split);
+ ['phys','sys','orb'].forEach(t => {
+  $('tab_' + t).classList.toggle('on', uiState.stageTab === t);
+  const show = split ? (t === 'sys' || (uiState.stageTab === 'sys' ? t === 'phys' : t === uiState.stageTab))
+            : (t === uiState.stageTab);
+  $('view_' + t).classList.toggle('hide', !show);
+ });
+}
+function applySysLevel(){
+ const l1 = uiState.sysLevel === 1;
+ $('btn_lvl1').classList.toggle('on', l1);
+ $('btn_lvl2').classList.toggle('on', !l1);
+ $('svg_lvl1').classList.toggle('hide', !l1);
+ $('svg_lvl2').classList.toggle('hide', l1);
+ $('lbl_pcb_bound').classList.toggle('hide', !l1);
+ $('bus_bar').classList.toggle('hide', l1);
+}
+function applyDrawerTab(t){
+ uiState.drawerTab = t;
+ ['cfg','flt','gs','ver'].forEach(k => {
+  $('dtab_' + k).classList.toggle('on', k === t);
+  $('dpane_' + k).classList.toggle('hide', k !== t);
+ });
+}
+function applyLens(lens){
+ uiState.lens = lens;
+ $('lens').value = lens;
+ document.querySelectorAll('.grp[data-lens]').forEach(el => {
+  const target = el.dataset.lens;
+  const dim = (lens === 'elec' && target === 'info') || (lens === 'info' && target === 'elec');
+  el.classList.toggle('lens-dim', dim);
+ });
+ $('l1_blk_eps').classList.toggle('lens-dim', lens === 'info');
+ $('l1_blk_cdh').classList.toggle('lens-dim', lens === 'elec');
+ $('l1_blk_comm').classList.toggle('lens-dim', lens === 'elec');
+ $('l1_blk_gs').classList.toggle('lens-dim', lens === 'elec');
+ dirty = true;
+}
+function resetSim(scene, mission, note){
+ S = createInitialState(scene, mission);
+ $('btn_sceneB').classList.toggle('on', scene === 'B');
+ $('btn_sceneA').classList.toggle('on', scene === 'A');
+ $('btn_misCam').classList.toggle('on', mission === 'camera');
+ $('btn_misRad').classList.toggle('on', mission === 'radiation');
+ $('b_insul').value = 'ok'; $('b_pol').value = 'ok'; $('b_ant').value = 'ok'; $('b_bat_in').checked = true;
+ readParams();
+ log('env', note || (scene === 'A' ? '場面A（軌道上）：放出機構収納状態で初期化。' : '場面B（実習室）：机上電源OFF状態で初期化。'));
+ dirty = true;
+}
+function applyStarter(key){
+ if (!key) return;
+ const mis = S.mission;
+ if (key === 'bench_pwr'){
+  resetSim('B', mis, 'シナリオ開始：場面B 机上電源・RDS確認（Power SW=OFF、RDS全解放）');
+  S.sw = false; S.rds = [false, false, false]; S.rbf = [false, false]; S.pwrSrc = 'EXT'; S.ext = false;
+  uiState.stageTab = 'phys'; applyStageView();
+ } else if (key === 'deployer'){
+  resetSim('A', mis, 'シナリオ開始：場面A 放出機構収納（Power SW=ON、RDS-1〜3押下中）');
+  S.sw = true; S.rds = [true, true, true]; S.rbf = [false, false]; S.stowed = true; S.pwrSrc = 'SOLAR';
+  uiState.stageTab = 'phys'; applyStageView();
+ } else if (key === 'orbit_ops'){
+  resetSim('A', mis, 'シナリオ開始：場面A 軌道上1周回運用（放出済・待機状態から開始）');
+  S.sw = true; S.rds = [false, false, false]; S.stowed = false; S.pwrSrc = 'SOLAR';
+  S.powered = true; S.booted = true; S.mode = 'STANDBY'; S.waitElapsed = Math.max(D.waitSec, 2700);
+  S.t = 580; // 20s before first AOS pass
+  uiState.stageTab = 'orb'; applyStageView();
+ } else if (key === 'room_multi'){
+  resetSim('B', mis, 'シナリオ開始：場面B 実習室・複数班運用（Power SW=ON、待機状態）');
+  S.sw = true; S.rds = [false, false, false]; S.pwrSrc = 'EXT'; S.ext = true;
+  S.powered = true; S.booted = true; S.mode = 'STANDBY'; S.waitElapsed = Math.max(D.waitSec, 2700);
+  uiState.stageTab = 'orb'; applyStageView();
+  applyDrawerTab('gs');
+ }
+ $('starter').value = '';
+ dirty = true;
+}
+function buildEvidenceMarkdown(){
+ const id = $('v_id').value.trim() || '（未入力）';
+ const method = $('v_method').value;
+ const pred = $('v_pred').value.trim() || '（未記入）';
+ const obs = $('v_obs').value.trim() || '（未記入）';
+ const verdict = $('v_verdict').value;
+ const rdsModelStr = S.rds3Model === 'series3' ? '3個直列（実機確認済み）' : '構成図表記比較（充電マイナス側のみ）';
+ const minV = S.hist.length ? Math.min(...S.hist.map(h => h.v)).toFixed(2) + ' V' : trueVoltage().toFixed(2) + ' V';
+ const orbitStr = S.lastOrbit
+  ? ('発電 ' + S.lastOrbit.gen.toFixed(3) + ' Wh / 消費 ' + S.lastOrbit.use.toFixed(3) + ' Wh')
+  : ('現在周回 発電 ' + (S.gen/3600).toFixed(3) + ' Wh / 消費 ' + (S.use/3600).toFixed(3) + ' Wh');
+ const cfgList = [
+  '起動後RF抑止=' + D.waitSec + 's',
+  '再起動タイマー=' + (D.recount ? 'リセット' : '継続'),
+  '下限電圧=' + D.lowV + 'V(' + D.lowAct + ', 継続' + D.lowDur + 's, 復帰' + D.recV + 'V)',
+  '過温度SAFE=' + (D.safe ? 'ON' : 'OFF'),
+  '検査=[Dest:' + (D.dest?'ON':'OFF') + ', Src:' + (D.src?'ON':'OFF') + ', CRC:' + (D.crc?'ON':'OFF') + ']',
+  '自動ビーコン=' + (D.beacon ? 'ON' : 'OFF'),
+  '送信優先=' + D.order,
+  '可視外送信=' + (D.gsBlock ? '抑止' : '許可'),
+  '周波数設定=' + D.freqSetting,
+  'WDT=' + D.wdtSec + 's',
+  '測定間隔=' + D.interval + 's'
+ ];
+ const fltList = [];
+ F.rds.forEach((v,i) => { if (v !== 'ok') fltList.push('RDS-' + (i+1) + ':' + v); });
+ if (F.batt) fltList.push('バッテリ容量50%');
+ if (F.solar) fltList.push('太陽電池50%');
+ if (F.hot) fltList.push('過温度72℃');
+ if (F.drift) fltList.push('時計ずれ+' + F.drift + 's/分');
+ if (F.adcDelay) fltList.push('ADC遅延' + F.adcDelay + 's');
+ if (F.small) fltList.push('保存領域1/10');
+ if (F.sensor) fltList.push('放射線センサ0固定');
+ if (F.loss) fltList.push('RF損失' + Math.round(F.loss*100) + '%');
+ if (F.freqDrift) fltList.push('周波数逸脱');
+ if (S.scene === 'B' && S.bInsul !== 'ok') fltList.push('配線短絡');
+ if (S.scene === 'B' && S.bPol !== 'ok') fltList.push('バッテリ逆接続');
+ if (S.scene === 'B' && S.bAnt !== 'ok') fltList.push('アンテナ未接続');
+ const logExcerpt = S.log.slice(-15).map(l => fmt(l.t) + ' ' + (WHO[l.who] || '') + l.msg).join('\n');
+ return [
+  '## 検証証拠スナップショット (' + id + ')',
+  '- **検証方法**: ' + method,
+  '- **判定**: ' + verdict,
+  '- **条件**: 場面' + S.scene + ' / ミッション=' + (S.mission === 'camera' ? '予約撮影' : '放射線観測') + ' / RDS-3配線=' + rdsModelStr + ' / 時刻=' + fmt(S.t),
+  '- **事前予測**: ' + pred,
+  '- **観測結果**: ' + obs,
+  '- **設計設定**: ' + cfgList.join(', '),
+  '- **注入故障**: ' + (fltList.length ? fltList.join(', ') : 'なし'),
+  '- **主要KPI**:',
+  '  - 総RF発射: ' + S.emis + '回（OFF/WAIT中: ' + S.earlyEmis + '回、帯域外: ' + S.oobEmis + '回、初回発射: ' + (S.firstEmis !== null ? dur(S.firstEmis) : 'なし') + '）',
+  '  - 最低バッテリ電圧: ' + minV + ' / モード遷移(直近2分): ' + recentCycles() + '回',
+  '  - 1周回電力収支: ' + orbitStr,
+  '- **観測ログ抜粋（直近15件）**:',
+  '```',
+  logExcerpt || '(ログなし)',
+  '```',
+  '',
+  '> ※シミュレーション結果（実機試験記録 G8/G9 の代替ではない）'
+ ].join('\n');
+}
+async function copyText(text, msgEl, msg){
+ try {
+  await navigator.clipboard.writeText(text);
+ } catch (e){
+  const a = document.createElement('textarea');
+  a.value = text; document.body.appendChild(a); a.select();
+  document.execCommand('copy'); a.remove();
+ }
+ msgEl.textContent = msg;
+ setTimeout(() => { if (msgEl.textContent === msg) msgEl.textContent = ''; }, 2600);
+}
+function handleSvgAction(act){
+ if (act === 'sw'){
+  S.sw = !S.sw;
+  log('env', '操作：Power SW → ' + (S.sw ? 'ON' : 'OFF'));
+ } else if (act === 'pwrsrc'){
+  S.pwrSrc = S.pwrSrc === 'SOLAR' ? 'EXT' : 'SOLAR';
+  log('env', '操作：EXT|SOLAR 切替 → ' + S.pwrSrc);
+ } else if (act === 'ext'){
+  if (S.scene !== 'B') return;
+  S.ext = !S.ext;
+  log('env', '操作：外部電源ケーブル → ' + (S.ext ? '接続' : '抜去'));
+ } else if (act === 'rbf1'){
+  S.rbf[0] = !S.rbf[0];
+  log('env', '操作：RBF Pin-1 (RDS-2固定) → ' + (S.rbf[0] ? '挿入' : '抜去'));
+ } else if (act === 'rbf2'){
+  S.rbf[1] = !S.rbf[1];
+  log('env', '操作：RBF Pin-2 (RDS-3固定) → ' + (S.rbf[1] ? '挿入' : '抜去'));
+ } else if (act === 'rds1' || act === 'rds2' || act === 'rds3'){
+  const idx = +act.slice(3) - 1;
+  S.rds[idx] = !S.rds[idx];
+  if (!S.rds[0] && !S.rds[1] && !S.rds[2]) S.stowed = false;
+  log('env', '操作：RDS-' + (idx + 1) + ' → ' + (S.rds[idx] ? '押下' : '解放'));
+ }
+ dirty = true;
+}
+function bindEvents(){
+ $('btn_sceneB').onclick = () => resetSim('B', S.mission);
+ $('btn_sceneA').onclick = () => resetSim('A', S.mission);
+ $('btn_misCam').onclick = () => { S.mission = 'camera'; $('btn_misCam').classList.add('on'); $('btn_misRad').classList.remove('on'); log('env', 'ミッション切替：情報班（予約撮影）'); dirty = true; };
+ $('btn_misRad').onclick = () => { S.mission = 'radiation'; $('btn_misRad').classList.add('on'); $('btn_misCam').classList.remove('on'); log('env', 'ミッション切替：電子班（放射線観測）'); dirty = true; };
+ $('lens').onchange = e => applyLens(e.target.value);
+ $('exit_blind').onclick = () => applyLens('all');
+ $('starter').onchange = e => applyStarter(e.target.value);
+ [1, 10, 60, 600, 3600].forEach(x => {
+  const b = document.createElement('button');
+  b.textContent = '×' + x; b.dataset.x = x;
+  if (x === 1) b.classList.add('on');
+  b.onclick = () => {
+   speed = x;
+   document.querySelectorAll('#speeds button').forEach(e => e.classList.toggle('on', +e.dataset.x === speed));
+  };
+  $('speeds').appendChild(b);
+ });
+ $('pause').onclick = () => {
+  paused = !paused;
+  $('pause').textContent = paused ? '再開' : '一時停止';
+  $('pause').classList.toggle('on', paused);
+ };
+ $('step1').onclick = () => { readParams(); step(); render(); };
+ $('step60').onclick = () => { readParams(); for (let i = 0; i < 60; i++) step(); render(); };
+ $('reset').onclick = () => resetSim(S.scene, S.mission);
+ $('tab_phys').onclick = () => { uiState.stageTab = 'phys'; applyStageView(); };
+ $('tab_sys').onclick = () => { uiState.stageTab = 'sys'; applyStageView(); };
+ $('tab_orb').onclick = () => { uiState.stageTab = 'orb'; applyStageView(); };
+ $('btn_split').onclick = () => { uiState.split = !uiState.split; applyStageView(); };
+ $('btn_lvl1').onclick = () => { uiState.sysLevel = 1; applySysLevel(); };
+ $('btn_lvl2').onclick = () => { uiState.sysLevel = 2; applySysLevel(); };
+ $('chk_pcb_bound').onchange = () => { dirty = true; };
+ $('chk_stpa').onchange = () => { dirty = true; };
+ $('rds3model').onchange = () => {
+  readParams();
+  log('env', 'RDS-3配線モデル変更：' + $('rds3model').selectedOptions[0].textContent);
+  dirty = true;
+ };
+ document.querySelectorAll('.bus-pill').forEach(btn => {
+  btn.onclick = () => {
+   const k = btn.dataset.bus;
+   uiState.buses[k] = !uiState.buses[k];
+   btn.classList.toggle('on', uiState.buses[k]);
+   dirty = true;
+  };
+ });
+ $('btn_deploy').onclick = () => {
+  S.stowed = false; S.rds = [false, false, false];
+  log('env', '放出機構から放出（RDS-1〜3 解放）。');
+  dirty = true;
+ };
+ $('btn_restow').onclick = () => {
+  S.stowed = true; S.rds = [true, true, true];
+  log('env', '放出機構へ収納（RDS-1〜3 押下）。');
+  dirty = true;
+ };
+ $('b_bat_in').onchange = e => {
+  readParams();
+  if (e.target.checked && S.sw){
+   log('hw', 'Power SW ON 状態でバッテリを装着：突入電流を検出。');
+   S.shortHeat = Math.min(20, S.shortHeat + 8);
+  } else {
+   log('env', 'バッテリ：' + (e.target.checked ? '装着' : '取外し'));
+  }
+  dirty = true;
+ };
+ ['b_insul','b_pol','b_ant'].forEach(id => {
+  $(id).onchange = () => {
+   readParams();
+   log('env', '場面B検査状態変更：' + id + ' → ' + $(id).selectedOptions[0].textContent);
+   dirty = true;
+  };
+ });
+ $('btn_fuse_rst').onclick = () => {
+  S.fuseTripped = false; S.shortHeat = 0;
+  log('env', 'EPS保護ヒューズを復帰。');
+  dirty = true;
+ };
+ document.addEventListener('click', e => {
+  const actEl = e.target.closest('[data-act]');
+  if (actEl){ handleSvgAction(actEl.dataset.act); return; }
+  const prbEl = e.target.closest('[data-probe]');
+  if (prbEl){ uiState.probe = prbEl.dataset.probe; dirty = true; return; }
+  const insEl = e.target.closest('[data-inspect]');
+  if (insEl){
+   const k = insEl.dataset.inspect;
+   const info = {
+    solar: '太陽電池：場面Aの日照時に最大 ' + P.solarW + 'W（劣化時50%）。EXT|SOLARスイッチがSOLAR側のとき充電経路へ接続。',
+    batt: 'バッテリ：公称3.0〜4.2V、モデル容量 ' + capacity().toFixed(2) + 'Wh。現在の実残量 ' + Math.round(S.soc*100) + '%。',
+    obc: 'OBC (C&DH)：5.0V ConvからVSYS給電。I²C/SPI/UART/ADC経由で各機器を制御。'
+   };
+   $('sys_inspect_bar').textContent = info[k] || '';
+  }
+ });
+ ['cfg','flt','gs','ver'].forEach(k => $('dtab_' + k).onclick = () => applyDrawerTab(k));
+ $('btn_drawer_toggle').onclick = () => {
+  const col = $('drawer').classList.toggle('collapsed');
+  $('btn_drawer_toggle').textContent = col ? '«' : '»';
+ };
+ document.querySelectorAll('.wait-q').forEach(b => {
+  b.onclick = () => {
+   $('d_wait_s').value = b.dataset.w;
+   readParams();
+   log('env', '設定変更：起動後RF抑止時間 = ' + b.dataset.w + '秒');
+   dirty = true;
+  };
+ });
+ $('f_ccf_short').onclick = () => {
+  ['f_rds1','f_rds2','f_rds3'].forEach(id => $(id).value = 'short');
+  readParams(); log('env', '故障注入：RDS-1〜3 共通原因 SHORT（全導通固着）'); dirty = true;
+ };
+ $('f_ccf_open').onclick = () => {
+  ['f_rds1','f_rds2','f_rds3'].forEach(id => $(id).value = 'open');
+  readParams(); log('env', '故障注入：RDS-1〜3 共通原因 OPEN（全押下固着）'); dirty = true;
+ };
+ $('f_ccf_clr').onclick = () => {
+  ['f_rds1','f_rds2','f_rds3'].forEach(id => $(id).value = 'ok');
+  readParams(); log('env', '故障解除：RDS-1〜3 正常'); dirty = true;
+ };
+ $('f_glitch').onclick = () => { S.glitch = 2; log('env', '故障注入：電源2秒瞬断'); dirty = true; };
+ $('f_hang').onclick = () => {
+  if (S.powered && !S.hung){
+   S.hung = true; S.hungSince = S.t; stopTx();
+   log('env', '故障注入：OBC無応答（ハング）'); dirty = true;
+  }
+ };
+ $('f_unhang').onclick = () => { if (S.hung){ S.hung = false; log('env', '故障解除：OBCハング手動解除'); dirty = true; } };
+ const fireXtalk = () => sendCommand({ src: 'GS-2', dest: 'SAT-2', cmd: 'MODE_MISSION', param: 0 });
+ $('f_xtalk').onclick = fireXtalk;
+ $('btn_xtalk_now').onclick = fireXtalk;
+ $('f_clear_all').onclick = () => {
+  ['f_rds1','f_rds2','f_rds3'].forEach(id => $(id).value = 'ok');
+  $('f_drift').value = '0'; $('f_adcdelay').value = '0'; $('f_loss').value = '0';
+  ['f_batt','f_solar','f_hot','f_small','f_sensor','f_freq_drift','f_badcrc'].forEach(id => $(id).checked = false);
+  S.hung = false;
+  readParams(); log('env', '全故障注入を解除。'); dirty = true;
+ };
+ document.querySelectorAll('[id^=d_],[id^=f_]').forEach(el => {
+  if (el.tagName === 'BUTTON') return;
+  el.addEventListener('change', () => {
+   readParams();
+   const val = el.type === 'checkbox' ? (el.checked ? 'ON' : 'OFF') : (el.tagName === 'SELECT' ? el.selectedOptions[0].textContent : el.value);
+   log('env', (el.id.startsWith('f_') ? '故障変更' : '設計設定') + '：' + el.id + ' = ' + val);
+   dirty = true;
+  });
+ });
+ $('c_cmd').onchange = () => {
+  const c = $('c_cmd').value;
+  $('c_unit').textContent = c === 'RESERVE_CAPTURE' ? '分後に撮影' : (c === 'SET_INTERVAL' ? '秒' : 'なし');
+  $('c_param').disabled = !needsParam(c);
+ };
+ $('c_cmd').onchange();
+ $('c_send').onclick = () => sendCommand(null);
+ $('truth').onchange = () => { dirty = true; };
+ $('btn_emis_rst').onclick = () => {
+  S.emis = 0; S.earlyEmis = 0; S.oobEmis = 0; S.lastEmis = null;
+  log('env', '電波モニタを0にリセット。'); dirty = true;
+ };
+ $('v_lock').onclick = () => {
+  if (!uiState.predLocked){
+   const txt = $('v_pred').value.trim();
+   if (!txt){ $('v_msg').textContent = '事前予測を入力してからロックしてください。'; return; }
+   uiState.predLocked = true;
+   $('v_pred').readOnly = true;
+   $('v_lock').textContent = 'ロック解除';
+   $('v_lock').classList.add('on');
+   const id = $('v_id').value.trim();
+   log('memo', '【事前予測' + (id ? ' ' + id : '') + '】' + txt);
+   $('v_msg').textContent = '事前予測をロックしログに記録しました。';
+  } else {
+   uiState.predLocked = false;
+   $('v_pred').readOnly = false;
+   $('v_lock').textContent = '予測をロック';
+   $('v_lock').classList.remove('on');
+   $('v_msg').textContent = '';
+  }
+ };
+ $('v_record').onclick = () => {
+  const id = $('v_id').value.trim() || '未指定';
+  const obs = $('v_obs').value.trim();
+  const verd = $('v_verdict').value;
+  log('memo', '【検証結果 ' + id + ' / ' + $('v_method').value + ' / 判定:' + verd + '】' + (obs || '（記述なし）'));
+  $('v_msg').textContent = '検証結果をログに記録しました。';
+ };
+ $('v_snap').onclick = () => copyText(buildEvidenceMarkdown(), $('v_msg'), '証拠スナップショット (Markdown) をコピーしました。');
+ $('copy_log').onclick = () => copyText(S.log.map(l => fmt(l.t) + ' ' + (WHO[l.who]||'') + l.msg).join('\n'), $('copied'), 'コピーしました');
+ $('clear_log').onclick = () => { S.log = []; logDirty = true; dirty = true; };
+}
+function loop(now){
+ if (!lastTickMs) lastTickMs = now;
+ const dtSec = Math.min(0.25, (now - lastTickMs) / 1000);
+ lastTickMs = now;
+ if (!paused){
+  readParams();
+  acc += dtSec * speed;
+  const steps = Math.min(600, Math.floor(acc));
+  acc -= steps;
+  for (let i = 0; i < steps; i++) step();
+ }
+ if (dirty) render();
+ requestAnimationFrame(loop);
+}
+S = createInitialState('B', 'camera');
+bindEvents();
+readParams();
+applyStageView();
+applySysLevel();
+log('env', 'シミュレーター起動：場面B（実習室）／ RDS-3配線=3個直列（実機確認済み）。');
+render();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

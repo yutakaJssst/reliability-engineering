@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>信頼性工学 2026｜授業資料</title>
-<meta name="description" content="日本大学 情報科学専攻「信頼性工学」2026年度の授業資料。教科書『ディペンダビリティ保証入門』の紹介と、各回のスライドを掲載します。">
+<meta name="description" content="日本大学 情報科学専攻「信頼性工学」2026年度の授業資料。教科書『ディペンダビリティ保証入門』の紹介、各回のスライド、HEPTA-SAT シミュレーターを掲載します。">
 <style>
   :root { --ink: #2b3033; --muted: #646b6f; --accent: #00798a; --paper: #fbfbf9; --soft: #eef4f5; --line: #d5dcde; }
   * { box-sizing: border-box; }
@@ -38,6 +38,13 @@
   #lectures td:nth-child(1), #lectures td:nth-child(2), #lectures td:nth-child(4), #lectures td:nth-child(5), #lectures td:nth-child(6) { white-space: nowrap; }
   #lectures a { font-weight: 700; }
   .small { color: var(--muted); font-size: 0.88rem; }
+  .sim-card { padding: 18px 20px; background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--accent); margin-bottom: 14px; }
+  .sim-card p:last-child { margin-bottom: 0; }
+  .sim-btn {
+    display: inline-block; margin-top: 4px; padding: 8px 16px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; border-radius: 3px;
+  }
+  .sim-btn:hover { background: var(--ink); color: #fff; }
   footer { margin-top: 64px; padding-top: 18px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
   @media (max-width: 600px) {
     header { padding-top: 36px; }
@@ -51,10 +58,11 @@
 <header>
   <p class="label">日本大学 情報科学専攻　2026年度後期</p>
   <h1>信頼性工学 2026</h1>
-  <p class="lead">システムの信頼性や安全性を分析し、モデルで表し、保証する手法を学ぶ授業です。教科書の紹介と、各回のスライドを掲載します。</p>
+  <p class="lead">システムの信頼性や安全性を分析し、モデルで表し、保証する手法を学ぶ授業です。教科書の紹介、各回のスライド、演習用のシミュレーターを掲載します。</p>
   <nav aria-label="ページ内">
     <a href="#about">授業について</a>
     <a href="#book">教科書</a>
+    <a href="#simulator">HEPTA-SAT シミュレーター</a>
     <a href="#lectures">各回のスライド</a>
   </nav>
 </header>
@@ -96,6 +104,15 @@
       </tbody>
     </table>
     </div>
+  </section>
+
+  <section id="simulator">
+    <h2>HEPTA-SAT シミュレーター</h2>
+    <div class="sim-card">
+      <p>第11・12回の総合演習で扱う教育用超小型衛星キット <b>HEPTA-SAT</b> の構成と動作を、ブラウザ上で試せるインタラクティブなシミュレーターです。1U 衛星の物理構造、電源・信号アーキテクチャ、運用モードの状態遷移、および安全分析シナリオ（電源遮断、異常発生時の挙動など）を視覚的に確認できます。</p>
+      <p><a class="sim-btn" href="simulator.html">HEPTA-SAT シミュレーターを開く</a></p>
+    </div>
+    <p class="small">インストール不要で動作します。図表はすべてオリジナルの SVG/Canvas で描画しており、授業内限定資料の画像は含みません。</p>
   </section>
 
   <section id="lectures">
