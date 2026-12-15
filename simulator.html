@@ -208,14 +208,12 @@ body:has(#guide[open]){overflow:hidden}
 #guide .guide-aside{padding-top:22px}
 #guide .guide-aside h3{font-size:21px;margin:4px 0 19px}
 #guide .lab-list{border-top:2px solid #192e46}
-#guide .lab-list button{display:flex;align-items:center;text-align:left;width:100%;gap:14px;padding:22px 7px;border-radius:0;border:none;border-bottom:1px solid #becdda;background:transparent}
+#guide .lab-list button{display:flex;align-items:center;text-align:left;width:100%;gap:14px;padding:15px 7px;border-radius:0;border:none;border-bottom:1px solid #becdda;background:transparent}
 #guide .lab-list button:hover{background:#e4eef9}
 #guide .lab-list button:after{content:"›";color:#466a90;font-size:23px;margin-left:auto}
 #guide .lab-list b{font-size:17px;display:block;margin-bottom:4px}
 #guide .lab-list small{display:block;font-size:13px;color:#394e65;line-height:1.65}
 #guide .lab-list svg{width:38px;height:38px;flex-shrink:0;stroke:#125992;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#guide .lab-list [data-lab=release]{background:#e1effe;color:#083f78}
-#guide .lab-list [data-lab=release]:hover{background:#cbe3ff}
 #guide .lab-list .tutorial-tag{display:inline-block;margin-left:8px;border-radius:4px;padding:3px 6px;background:#005bbb;color:white;font-size:12px;vertical-align:2px}
 #guide .guide-note{font-size:13px;line-height:1.75;color:#455970;margin:18px 2px 0}
 #guide .guide-note b{display:block;color:#163453;margin-bottom:3px}
@@ -278,6 +276,119 @@ button.lab-target{font-weight:700}
  #labHelp b{padding-right:7px}
  button.sm.lab-target{min-height:32px}
 }
+/* 15分チュートリアル */
+#guide [hidden]{display:none!important}
+#lessonStart{width:100%;display:block;text-align:left;background:#064f99;color:white;border:0;border-radius:9px;margin:0 0 14px;padding:14px 17px;line-height:1.65}
+#lessonStart:hover{background:#053f7b}
+#lessonStart span{font-size:13px;font-weight:700;color:#b5f7eb}
+#lessonStart strong{display:block;font-size:clamp(16px,1.25vw,18px);margin:2px 0 4px}
+#lesson{width:min(1130px,94%);margin:auto;padding:16px 0 38px;font-size:15px;line-height:1.65;color:#19344d}
+#lesson button{font-weight:600;font-size:14px;min-height:39px;padding:7px 13px;line-height:1.5}
+#lesson button:disabled{opacity:.52;cursor:default}
+#lesson button:focus-visible,#lessonStart:focus-visible{outline:3px solid #dc7000;outline-offset:2px}
+#lesson h2{margin:14px 0 5px;line-height:1.45}
+#lesson h3{margin:0 0 8px;font-size:18px;line-height:1.55}
+#lesson p{margin:0 0 10px}
+#lesson .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #b9ccdc}
+#lesson .lesson-nav button{background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;color:#48637b;padding:8px 2px}
+#lesson .lesson-nav button[aria-current=step]{color:#0053a4;border-color:#005bbb;background:#e4eefb}
+#lesson .lesson-nav button:hover{background:#e6eff8}
+#lesson .lesson-nav small{display:inline-block;font-size:12px;font-weight:500;margin-left:8px}
+#lesson .lesson-lead{margin-bottom:17px;font-size:15px;color:#324d65}
+#lesson .l-grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(310px,1fr);align-items:start;gap:22px}
+#lesson .l-panel{background:white;padding:19px 21px;border:1px solid #c9d7e4;border-radius:10px;min-width:0}
+#lesson .l-panel>:last-child{margin-bottom:0}
+#lesson .l-actions,#lesson .l-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#lesson .l-foot{justify-content:space-between;border-top:1px solid var(--line);padding:14px 0 0;margin-top:17px}
+#lesson .l-foot .primary{margin-left:auto}
+#lesson .l-foot small,#lesson .l-note{font-size:13px;color:#405a72}
+#lesson .l-tag{font-size:13px;display:block;color:#075ba1;font-weight:700;margin-bottom:6px}
+#lesson .l-route{display:flex;gap:6px;margin-bottom:12px}
+#lesson .l-route button{flex:1}
+#lesson .l-path{display:block;width:100%;margin:0 auto 14px;background:#102941;border-radius:8px}
+#lesson .l-question{border-top:2px solid #2273b2;padding:15px 0 0;margin-top:14px}
+#lesson .l-question button{display:block;text-align:left;width:100%;margin-top:8px}
+#lesson .l-alert{font-size:14px;margin-top:12px;padding:10px 13px;background:#fff0d6;border-left:4px solid #d67000;color:#813a08}
+#lesson .l-alert.good{background:#e2f6f2;border-color:#008572;color:#07554e}
+#lesson .l-read{background:#102941;color:white;padding:17px 18px;border-radius:8px;margin-bottom:14px;font-size:14px;line-height:1.6}
+#lesson .l-read strong{display:block;color:#93ede1;font-size:18px;margin-bottom:5px}
+#lesson .l-read .l-note{color:#c9e1f9}
+#lesson .l-circuit{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 8px;position:relative}
+#lesson .l-circuit:before{content:'';position:absolute;left:3%;right:3%;top:55%;border-top:3px dashed #8fa3b4}
+#lesson .l-circuit.live:before{border-top:4px solid #ffb94c}
+#lesson .l-circuit button{position:relative;flex:1;background:#203c57;border:1px solid #7896b3;color:white;padding:10px 3px}
+#lesson .l-circuit button:hover{background:#315272}
+#lesson .l-circuit button.pass{border-color:#ffcc66;color:#ffdc97}
+#lesson .l-circuit svg{display:block;margin:2px auto 3px;width:49px;height:25px}
+#lesson .l-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;text-align:left;margin:10px 0 13px}
+#lesson .l-table th,#lesson .l-table td{padding:8px 9px;border-bottom:1px solid #d5e0ea;overflow-wrap:anywhere}
+#lesson .l-table th{background:#ebf2f9;font-weight:600}
+#lesson .l-table thead th{background:#244566;color:white}
+#lesson .l-table .delta{background:#fff2d8;color:#863f08;font-weight:700}
+#lesson .l-log{margin:4px 0 13px;padding-left:0;list-style:none}
+#lesson .l-log li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #deE7f1;font-size:14px}
+#lesson .l-log time{font:600 13px/1.8 var(--mono);color:#0057a0;white-space:nowrap}
+#lesson .l-teams{display:flex;gap:9px;margin-bottom:14px}
+#lesson .l-teams button{flex:1}
+#lesson .l-teams b{font-size:16px;margin-right:9px}
+#lesson .l-writing{margin:16px 0}
+#lesson .l-writing label{display:block;font-weight:600;color:#174772;font-size:14px}
+#lesson .l-writing textarea{display:block;width:100%;resize:vertical;font-weight:400;color:var(--ink);margin-top:5px;min-height:62px}
+#lesson .l-tasks{margin:0 0 12px;padding-left:18px;font-size:14px}
+#lesson .l-tasks li{margin:6px 0}
+#lesson .l-next{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#lesson .l-count{color:#007266;font-weight:600}
+#lesson .l-memo-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 15px}
+#lesson .l-sample{display:flex;align-items:center;gap:12px;color:#135d68;background:#eaf6f7;padding:8px;margin:0 0 10px;font-size:13px}
+#lesson .l-sample canvas{border-radius:4px;width:100px}
+#lesson .l-grid.l-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lesson .lesson-nav+.l-teams{margin-top:12px}
+@media(min-width:931px) and (max-height:850px){
+ #guide:has(#lesson:not([hidden])) .guide-head .guide-row{padding:6px 0}
+ #lesson{padding:8px 0 12px;font-size:14px;line-height:1.55}
+ #lesson .l-panel{padding:13px 16px}
+ #lesson .l-read{padding:12px 14px;margin-bottom:8px}
+ #lesson h2{font-size:22px;margin:8px 0 4px}
+ #lesson h3{font-size:16px}
+ #lesson .lesson-lead{font-size:14px;margin-bottom:10px}
+ #lesson .l-path{max-height:260px;margin-bottom:9px}
+ #lesson .l-question{padding-top:9px;margin-top:9px}
+ #lesson .l-log li{padding:5px 0}
+ #lesson .l-teams{margin-bottom:7px}
+ #lesson .l-foot{margin-top:8px;padding-top:9px}
+ #lesson button{min-height:34px;padding:5px 10px}
+ #lesson .l-table th,#lesson .l-table td{padding:6px}
+}
+@media(max-width:930px){
+ #guide .guide-main{display:flex;flex-direction:column}
+ #guide .guide-aside{display:contents}
+ #guide .guide-aside h3{margin:18px 0 10px}
+ #lessonStart{order:-1;padding:9px 15px;margin:0 0 15px}
+ #lessonStart span{margin-right:10px}
+ #lessonStart strong{display:inline}
+ #lessonStart strong:after{content:'';display:block}
+ #lesson .l-grid,#lesson .l-grid.l-choices{grid-template-columns:minmax(0,1fr);gap:13px}
+ #lesson .lesson-nav small{display:block;margin:2px 0 0}
+}
+@media(max-width:650px){
+ #lesson{padding-top:9px;font-size:14px}
+ #lesson .l-panel{padding:13px 12px}
+ #lesson .lesson-nav button{font-size:12px;padding:7px 0}
+ #lesson .lesson-nav button span{display:block}
+ #lesson .l-route button{padding:6px 3px;font-size:13px}
+ #lesson .l-foot small{width:100%;order:2}
+ #lesson .l-table{font-size:12px}
+ #lesson .l-table th,#lesson .l-table td{padding:7px 4px}
+ #lesson .l-memo-grid{grid-template-columns:1fr}
+ #lesson .l-teams b{display:block;margin:0}
+ #lesson .l-read{padding:12px 10px}
+ #lesson .l-circuit{gap:7px}
+ #lesson .l-circuit button{font-size:12px;padding:9px 0}
+ #lesson .l-circuit svg{width:38px}
+ #lesson .l-log li{gap:8px}
+ #lessonStart strong{display:block}
+}
+
 </style>
 </head>
 <body>
@@ -286,7 +397,8 @@ button.lab-target{font-weight:700}
   <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 1 29 8.5 16 16 3 8.5Z" fill="#0d7a80"/><path d="m3 11 12 7v13L3 24Z" fill="#005bbb"/><path d="m17 18 12-7v13l-12 7Z" fill="#123663"/><circle cx="22" cy="21" r="2" fill="#ffba44"/></svg><b>HEPTA-SAT シミュレーター</b><span>信頼性工学　総合演習</span></div>
   <button id="guideSkip">詳細画面へ →</button>
  </div></div>
- <div class="guide-main guide-wrap">
+ <section id="lesson" hidden aria-label="15分チュートリアル"></section>
+ <div id="guideHome" class="guide-main guide-wrap">
   <div>
    <div class="guide-row guide-labels">
     <h2 id="guideTitle"><small>はじめに　映像 36秒</small>衛星の放出と運用</h2>
@@ -316,8 +428,9 @@ button.lab-target{font-weight:700}
   </div>
   <div class="guide-aside">
    <h3>第12回の演習</h3>
+   <button id="lessonStart"><span>初めての方へ　15分チュートリアル</span><strong>衛星の仕組みから安全分析へ →</strong>構成と電源を調べ、班ごとに正常時と異常時を比べて分析メモを作ります。</button>
    <div class="lab-list">
-    <button data-lab="release"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 19 11-6 11 6v12l-11 6-11-6zM4 19l11 6 11-6M15 25v12M20 9l6-3 9 5v11l-5 3m-4-10 9-4"/><path d="M5 12 15 3M6 5l-1 7 7-1" stroke="#bc5704" stroke-width="2"/></svg><span><b>放出実験<span class="tutorial-tag">操作チュートリアル</span></b><small>初めての方はここから。3つの操作で衛星の放出から初回送信までを追います。<br>両班共通　RE5・RI3</small></span></button>
+    <button data-lab="release"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 19 11-6 11 6v12l-11 6-11-6zM4 19l11 6 11-6M15 25v12M20 9l6-3 9 5v11l-5 3m-4-10 9-4"/><path d="M5 12 15 3M6 5l-1 7 7-1" stroke="#bc5704" stroke-width="2"/></svg><span><b>放出実験<span class="tutorial-tag">操作練習</span></b><small>両班共通　RE5・RI3<br>3つの操作で放出から初回送信まで</small></span></button>
     <button data-lab="camera"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 13h8l3-5h12l3 5h8v20H3z"/><circle cx="20" cy="23" r="7"/><path d="M29 17h4M16 23a4 4 0 0 1 4-4"/></svg><span><b>情報科学班</b><small>プリント 1　RI6<br>予約撮影とテレメトリの送信</small></span></button>
     <button data-lab="radiation"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10h30v20H4zM34 16h3v8h-3"/><path d="M8 21h6l3-7 5 12 3-5h5" stroke="#09705c" stroke-width="2"/></svg><span><b>電子班</b><small>プリント 2　RE1・RE6<br>放射線の測定と過放電防止</small></span></button>
    </div>
@@ -1726,6 +1839,9 @@ function rdsEff(i){
  const rbfHold = (i === 1 && S.rbf[0]) || (i === 2 && S.rbf[1]);
  return S.rds[i] || rbfHold;
 }
+function powerPath(sw,p1,p2,p3,series3=true){
+ return sw && !p1 && !p2 && (!series3 || !p3);
+}
 function position(t){
  if (S.scene === 'B') return { label: '実習室', lat: 0, lon: 0 };
  const lat = 51.6 * Math.sin(2 * Math.PI * t / P.orbit);
@@ -1840,8 +1956,11 @@ function storeItem(item, units){
 }
 function syncElectricalNow(){
  readParams();
+ updatePower();
+}
+function updatePower(){
  const p1 = rdsEff(0), p2 = rdsEff(1), p3 = rdsEff(2);
- let path = S.sw && !p1 && !p2 && (S.rds3Model === 'series3' ? !p3 : true);
+ let path = powerPath(S.sw,p1,p2,p3,S.rds3Model==='series3');
  if (S.glitch > 0) path = false;
  let chargeW = 0;
  if (S.pwrSrc === 'SOLAR'){
@@ -1915,7 +2034,7 @@ function step(){
  }
  S.sun = sun; S.link = link;
  const p1 = rdsEff(0), p2 = rdsEff(1), p3 = rdsEff(2);
- let path = S.sw && !p1 && !p2 && (S.rds3Model === 'series3' ? !p3 : true);
+ let path = powerPath(S.sw,p1,p2,p3,S.rds3Model==='series3');
  if (S.glitch > 0){ S.glitch--; path = false; }
  let chargeW = 0;
  if (S.pwrSrc === 'SOLAR'){
@@ -2202,6 +2321,9 @@ function deliver(f, link){
 function needsParam(c){ return c === 'RESERVE_CAPTURE' || c === 'SET_INTERVAL'; }
 function sendCommand(override){
  readParams();
+ executeCommand(override);
+}
+function executeCommand(override){
  const src = override ? override.src : $('c_src').value;
  const dest = override ? override.dest : $('c_dest').value;
  const cmd = override ? override.cmd : $('c_cmd').value;
@@ -3912,7 +4034,7 @@ const scenes=[
 ];
 let filmT=0,poster=true,playing=false,filmLast=0,filmFrame=0,filmMode='normal',entered=false;
 function drawGuide(){
- if(!guide.open)return;
+ if(!guide.open || !$('lesson').hidden)return;
  const t=poster?22.85:filmT;
  let index=poster?-1:0;
  while(!poster&&index+1<scenes.length&&t>=scenes[index+1][0])index++;
@@ -3982,6 +4104,352 @@ for(const b of $('filmModes').children)b.onclick=()=>{
 };
 window.addEventListener('resize',()=>{if(guide.open)drawGuide()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stopFilm();drawGuide()}});
+
+// 導入の比較用に、初期設定で本体のシミュレーションを一度ずつ実行する。
+// 受講者の実験を始める前に時系列を作るので、教材を開き直してもログや設定を変えない。
+function prepareLessonTrials(){
+ function setup(mission){
+  S=createInitialState('A',mission);
+  D={waitSec:2700,beacon:true,order:'data',interval:10,lowV:0,lowAct:'none',freqSetting:'ok'};
+  F={rds:['ok','ok','ok'],loss:0,drift:0,adcDelay:0};
+ }
+ function advance(seconds){
+  for(let i=0;i<seconds;i++)step();
+ }
+ function command(cmd,param=0){
+  executeCommand({src:'GS-1',dest:'SAT-1',cmd,param});
+ }
+ function release(fault){
+  setup('camera');
+  if(fault){
+   F.rds.fill('short');
+   step();
+  }else{
+   S.deployedAt=S.t; S.stowed=false; S.rds.fill(false);
+   updatePower();
+  }
+  const boot=S.firstBootAt;
+  advance(D.waitSec);
+  const tx=S.firstTxAt;
+  advance(1);
+  return [eventTime(S.deployedAt,'未放出'),eventTime(boot),eventTime(tx),eventTime(S.firstRxAt,'未受信'),S.stowedEmis+' 回'];
+ }
+ function orbit(mission,charge){
+  setup(mission);
+  Object.assign(S,{t:630,link:true,sun:true,stowed:false,powered:true,booted:true,
+   mode:'STANDBY',waitElapsed:D.waitSec,soc:charge});
+  S.rds.fill(false);
+  D.beacon=false;D.order='data';
+ }
+ function photo(interrupt){
+  orbit('camera',.80);
+  command('GET_TLM');advance(10);
+  const firstTlm=S.tlm.rx;
+  command('RESERVE_CAPTURE',3);advance(1);
+  const reserved=S.packets.find(p=>p.dir==='DL' && p.cmd==='ACK').t;
+  advance(179);
+  const image=S.store[0];
+  command('REQUEST_DATA');advance(1);
+  const ack=S.packets.find(p=>p.dir==='DL' && p.cmd==='ACK').t;
+  if(interrupt)F.loss=1;
+  advance(P.imgTx+P.tlmTx);
+  return {firstTlm,reserved,photoAt:image.real,ack,image:S.rxImg[0],end:S.t,
+   rows:[fmt(ack),S.rxImg.length+' 枚',S.store.length+' 枚',fmt(S.tlm.rx),(S.t-S.tlm.rx)+' 秒']};
+ }
+ function observe(low){
+  orbit('radiation',low ? .53 : .8);
+  D.interval=10;D.lowV=3.6;D.recV=3.8;D.lowAct='cutoff';D.lowDur=0;
+  advance(10);
+  const voltage=trueVoltage();
+  command('MODE_MISSION');advance(1);
+  const first=S.store[0].real;
+  advance(59);
+  const measured=S.store.length,mode=MODE_JP[S.mode],cut=S.transHist.find(e=>e.to==='OFF');
+  command('REQUEST_DATA');advance(1+P.recTx);
+  return {first,measured,end:S.t,received:S.rxRec,
+   rows:[voltage.toFixed(3)+' V',measured+' 件',mode,cut?fmt(cut.t):'なし',S.rxRecCount+' 件']};
+ }
+ const trials={release:[release(false),release(true)],camera:[photo(false),photo(true)],radiation:[observe(false),observe(true)]};
+ uiState.gsUnread=0;
+ return trials;
+}
+const lesson=$('lesson');
+const lessonParts=['構成','電源','放出','班別実験','安全分析'];
+const lessonMinutes=[3,2,3,4,3];
+const routes=[
+ ['電力','太陽電池・バッテリ → 電源系（EPS）→ 各機器','EPSは発電・充電と各機器への給電を管理します。日陰では太陽電池が発電しないため、バッテリの残量が重要です。'],
+ ['指令','運用者 → 地上局 → 通信機 → 搭載計算機（OBC）→ 観測機器','地上局が送った指令を通信機が受信し、OBCが処理します。撮影の時刻や観測の開始を決めるのはOBC上のプログラムです。'],
+ ['データ','観測機器 → OBC・記録媒体 → 通信機 → 地上局','OBCは画像や測定値をmicroSDに保存します。地上局には指令への応答（ACK）、衛星の状態を伝えるテレメトリ（TLM）、観測データが別々に届きます。']
+];
+const teams={
+ camera:{
+  name:'情報科学班',mission:'予約撮影',id:'RI6',flow:'地上局 → 通信機 → OBC → カメラ → OBC・記録媒体 → 通信機 → 地上局',
+  target:'予約した時刻に撮影し、地上局で画像を確認する。',
+  condition:'保存データ要求への応答（ACK）が届いた直後に通信が途絶えます。電源とカメラは正常です。',
+  abnormal:'通信途絶',metrics:['要求へのACK','地上局の画像','衛星内の画像','最後のTLM受信','受信からの経過時間'],
+  predict:'画像の受信が完了する前に通信が切れると、どこに画像が残るでしょうか。',
+  question:'通信が戻ったとき、前回の電圧だけを頼りに画像の再送を指示してよいでしょうか。',
+  prompts:['撮影・保存・送受信を担う機器は？','画像の送信を誰がどこに要求する？','ACK、画像、電圧のうち、何をいつ確認する？','古い電圧を信じて指令すると、何を失い得る？'],
+  analysis:['画像送信の指令が危険になる衛星の状態と、運用者が把握していた状態を比べる。','必要な時刻に最新の電圧が分からないとき、要求の受付と応答の経路を分けて原因を探す。','通信機かOBCを選び、応答が途絶える場合と、情報が遅れる場合の影響を調べる。']
+ },
+ radiation:{
+  name:'電子班',mission:'放射線観測',id:'RE1・RE6',flow:'放射線センサ → OBC・記録媒体 → 通信機 → 地上局',
+  target:'放射線を10秒ごとに測定し、地上局で測定データを確認する。',
+  condition:'観測前のバッテリ残量だけを80%から53%に下げます。どちらも下限3.6 Vで放電停止、復帰電圧3.8 Vです。',
+  abnormal:'低残量',metrics:['観測開始前の電圧','1分間の測定','1分後のモード','放電停止時刻','地上局の受信'],
+  predict:'観測中に下限電圧に達したら、どの機器が止まり、地上局で何が分からなくなるでしょうか。',
+  question:'放電停止で負荷が減り電圧が戻ったとき、すぐに放電を再開してよいでしょうか。',
+  prompts:['発電・給電・電圧監視・測定を担う機器は？','放電の停止・再開を何が判断し、どこに指示する？','再開の判断にどの測定値と履歴が必要？','再開が早すぎると、何が起きて何を失い得る？'],
+  analysis:['放電を止める条件と再開する条件を分け、どのタイミングで危険になるかを考える。','測定を継続できない事象を、給電と測定機能の両側から掘り下げる。','電圧センサかEPSを選び、異なる故障がバッテリと測定に与える影響を比べる。']
+ }
+};
+function teamProgress(){return {stage:0,prediction:'',compared:false,notes:['','','','']}}
+const learn={page:0,route:0,seen:new Set([0]),sw:true,pressed:[true,true,true],energized:false,interrupted:false,
+ launch:0,answers:{},team:'',camera:teamProgress(),radiation:teamProgress()};
+const lessonBtn=(action,text,style='',extra='')=>`<button type="button" data-do="${action}" class="${style}" ${extra}>${text}</button>`;
+function checkUnderstanding(key,question,options,correct,why){
+ const answer=learn.answers[key],ok=answer===correct;
+ return `<div class="l-question"><strong>${question}</strong>
+  ${options.map((title,i)=>lessonBtn('answer:'+key+':'+i,title,i===answer?'on':'','aria-pressed="'+(i===answer)+'"')).join('')}
+  <div role="status">${answer===undefined?'':`<div class="l-alert ${ok?'good':''}">${ok?'その通りです。':'もう一度考えてみましょう。'}${why[answer]}</div>`}</div></div>`;
+}
+function comparison(labels,headings,values){
+ return `<table class="l-table"><thead><tr><th scope="col">観測項目</th>${headings.map(s=>`<th scope="col">${s}</th>`).join('')}</tr></thead>
+ <tbody>${labels.map((label,i)=>`<tr><th scope="row">${label}</th>${values.map((a,j)=>`<td class="${j && a[i]!==values[0][i] && a[i]!=='—'?'delta':''}">${a[i]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function lessonPage(title,lead,main,side){
+ return `<h2 id="lessonTitle" tabindex="-1">${title}</h2><p class="lesson-lead">${lead}</p>
+ <div class="l-grid"><div class="l-panel">${main}</div><div class="l-panel">${side}</div></div>`;
+}
+function routeMap(route){
+ const colors=['#ffcb70','#79c5ff','#60efd5'];
+ const paths=['M363 207V182H222V154 M398 207V154 M432 207V182H573V154 M302 242H328','M131 100H163 M282 100H338 M457 100H513','M513 100H457 M338 100H282 M163 100H131 M398 207V154'];
+ const node=(x,name,role,icon,active)=>`<g transform="translate(${x},0)" fill="${active?'#214761':'#173450'}">
+  <rect x="-57" y="52" width="114" height="100" rx="9" stroke="${active?colors[route]:'#557189'}" stroke-width="1.5"/>
+  <path transform="translate(-17,64)" d="${icon}" stroke="${active?colors[route]:'#87a6be'}" stroke-width="2" fill="none" stroke-linejoin="round"/>
+  <text y="120" fill="#ffffff" font-size="16" font-weight="bold">${name}</text><text y="140" fill="#c6dfef" font-size="13">${role}</text></g>`;
+ return `<svg viewBox="0 0 660 306" class="l-path" role="img" aria-label="${routes[route][1]}" text-anchor="middle">
+  <defs><marker id="pathTip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="${colors[route]}" d="M0 0L6 3 0 6z"/></marker></defs>
+  <rect x="148" y="13" width="499" height="280" rx="14" fill="#132f4a" stroke="#7895b3" stroke-dasharray="5 4"/>
+  <g fill="#d0e3f2" font-size="14"><text x="71" y="38">運用者</text><text x="396" y="38">衛星　HEPTA-SAT</text></g>
+  ${node(71,'地上局','指令・受信','M3 4Q1 31 28 29Z M14 18L28 4 M25 4h4v4 M12 26l-3 8h16',route!==0)}
+  ${node(222,'通信機','無線で送受信','M17 34V14 M12 22a10 10 0 0 1 0-16 M22 22a10 10 0 0 0 0-16 M7 27a16 16 0 0 1 0-26 M27 27a16 16 0 0 0 0-26',true)}
+  ${node(398,'OBC','判断・記録','M4 5h26v25H4Z M11 12h12v11H11Z M10 0v5m7-5v5m7-5v5M10 30v5m7-5v5m7-5v5M0 11h4m-4 7h4m-4 7h4M30 11h4m-4 7h4m-4 7h4',true)}
+  ${node(573,'観測機器','撮影・測定','M1 10h8l3-6h10l3 6h8v20H1Z M24 19a7 7 0 1 1-14 0 7 7 0 1 1 14 0',true)}
+  <rect x="165" y="212" width="136" height="59" rx="7" fill="#203e58" stroke="${route===0?colors[0]:'#557189'}"/>
+  <rect x="330" y="208" width="136" height="67" rx="7" fill="#203e58" stroke="${route===1?'#557189':colors[route]}"/>
+  <g fill="white" font-size="15"><text x="233" y="237">太陽電池</text><text x="233" y="257">バッテリ</text><text x="398" y="235">電源系（EPS）</text><text x="398" y="257">給電・電圧計測</text></g>
+  ${paths[route].split(' M').map((d,i)=>`<path d="${i?'M':''}${d}" fill="none" stroke="${colors[route]}" stroke-width="3" stroke-linejoin="round" marker-end="url(#pathTip)"/>`).join('')}
+  <text x="558" y="248" fill="${colors[route]}" font-size="17" font-weight="700">${routes[route][0]}の流れ</text>
+ </svg>`;
+}
+function partMap(){
+ const r=learn.route;
+ return lessonPage('衛星の中を何が流れる？','HEPTA-SATは一辺約10 cmの超小型衛星を学ぶ教材です。第11回のブロック定義図を手元に置き、3つの流れを切り替えてみましょう。',
+  `<div class="l-route">${routes.map(([name],i)=>lessonBtn('route:'+i,name+(learn.seen.has(i)?' ✓':''),r===i?'on':'','aria-pressed="'+(r===i)+'"')).join('')}</div>
+   ${routeMap(r)}<div aria-live="polite"><h3>${routes[r][1]}</h3><p>${routes[r][2]}</p></div>`,
+  `<span class="l-tag">機器と役割を対応させる</span><h3>3層の基板の役割</h3>
+   <p><b>上段</b>　電源系（EPS）と情報処理系（C&amp;DH）が同じ基板にあり、搭載計算機（OBC）が指令を処理します。</p>
+   <p><b>中段</b>　通信機とカメラなどのセンサを載せます。</p>
+   <p><b>下段</b>　機器を追加する拡張基板です。電子班は放射線センサを追加したと仮定します。</p>
+   ${checkUnderstanding('map','画像を衛星内に保存しただけで、地上局でも見られる？',['見られる','まだ見られない'],1,
+    ['「データ」に切り替え、地上局までに何を通るか確認しましょう。','保存の後、通信機が画像を送り、地上局が受信する必要があります。'])}`);
+}
+function partSwitches(){
+ const on=powerPath(learn.sw,...learn.pressed);
+ const passed=learn.energized && learn.interrupted;
+ const controls=[learn.sw,...learn.pressed.map(held=>!held)].map((conducts,i)=>{
+  const label=i?'RDS-'+i:'電源SW';
+  const state=i?(conducts?'解放':'押下'):(conducts?'ON':'OFF');
+  return lessonBtn('switch:'+i,`${label}<svg aria-hidden="true" viewBox="0 0 52 26" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="19" r="3"/><circle cx="44" cy="19" r="3"/><path d="M0 19H5 M47 19H52 M11 19L41 ${conducts?19:4}"/></svg>${state}`,conducts?'pass':'',
+    `aria-label="${label} ${state}。${i?(conducts?'押す':'解放する'):(conducts?'OFFにする':'ONにする')}"`);
+ }).join('');
+ return lessonPage('電源スイッチがONでも起動しないのはなぜ？','放出機構に収納すると、機体にある3個の分離検知スイッチ（RDS）が押されます。下のスイッチで電気の通り道を確かめます。',
+  `<div class="l-read"><strong>衛星への給電　${on?'あり':'なし'}</strong>電源から搭載計算機までの直列回路（模式図）
+  <div class="l-circuit ${on?'live':''}">${controls}</div><div role="status">${!learn.sw?'電源スイッチがOFFです。':on?'回路がつながり、OBCが起動できます。':learn.pressed.filter(Boolean).length+'個のRDSが押され、回路が切れています。'}</div></div>
+  <p>${learn.energized?'✓':'①'} 電源をONにし、3個とも「解放」にします。</p>
+  <p>${passed?'✓':'②'} そのままRDSを1個だけ押し、給電の変化を見ます。</p>
+  ${lessonBtn('stow','収納状態に戻す')}`,
+  `<span class="l-tag">実機で確認した動作</span><h3>押すと切れるスイッチ</h3>
+  <p>RDSは押されると電流を遮り、解放されると電流を通します。ここでは電源が十分にあり、他の部品は正常とします。</p>
+  <p>第11回の状態遷移図で「電源OFF」から「起動待ち」に移る条件を指してください。</p>
+  ${passed?'<div class="l-alert good">1個でも押すと給電が止まりました。3個のうち1個だけが導通したまま故障したら、収納中に気づけるでしょうか。</div>':'<div class="l-alert">スイッチの表示は現在の状態です。押すたびに状態が切り替わります。</div>'}`);
+}
+function partRelease(){
+ const n=learn.launch;
+ const headings=['通常の放出','収納中の故障'];
+ const rows=trials.release.map((values,i)=>values.map((v,j)=>n>=(i?4:[1,1,2,3,3][j])?v:'—'));
+ const actions=['放出する','抑止満了まで早送り','+1s 進める','収納したまま3個の導通固着を試す'];
+ const messages=['収納中です。放出すると3個のRDSが同時に解放されます。','OBCは起動しました。プログラムが送信を待っている間も電源は入っています。','衛星が送信を始めました。地上局に届くか、あと1秒進めましょう。','次は3個のRDSが押されても電流を通す故障です。放出せずに起動から45分1秒後まで進めたら、何が起こるでしょうか。','故障時は1秒後に給電を判定しました。未放出でも起動すれば、送信を待つ時間の計測が始まります。'];
+ return lessonPage('放出、起動、送信、受信はいつ起こる？','両班共通の要求を比べます。RE5は「放出までは給電しない」、RI3は「起動後45分間は送信しない」です。',
+  `<span class="l-tag">時計は各条件で0秒から開始　／　T+ 時：分：秒</span>
+  ${comparison(['放出','初回起動','初回送信','地上局の初回受信','収納中の送信'],headings,rows)}
+  <p role="status">${messages[n]}</p><div class="l-actions">${n<4?lessonBtn('launch',actions[n],'primary'):''}${n?lessonBtn('again','もう一度'):''}</div>`,
+  `<span class="l-tag">授業用のモデル</span><h3>送信と受信を分けて考える</h3>
+   <p>ここでは衛星が起動してから45分間は送信を待つ設定です。地上局と交信できるのは、90分のうち10分から18分までです。</p>
+   <p>表の「—」はまだ観測していない欄です。時刻は実機の測定値ではありません。</p>
+   ${n===4?checkUnderstanding('radio','起動後45分間の送信を禁じるRI3は、どの記録で確かめる？',['初回起動と初回送信','放出と地上局の初回受信'],0,
+    ['地上局が未受信でも衛星は送信できます。RI3を守っても、RE5が崩れると放出前に送信し得ます。','放出と起動は同時ですか。地上局が未受信なら、衛星が送信していないと言えるでしょうか。']):'<p class="l-note">「放出まで起動しない」という前提は、誰が確かめるべきでしょうか。</p>'}`);
+}
+function teamTabs(){
+ return `<div class="l-teams" role="group" aria-label="班を選択">${Object.entries(teams).map(([key,t])=>lessonBtn('team:'+key,`<b>${t.name}</b> ${t.mission}`,key===learn.team?'on':'','aria-pressed="'+(key===learn.team)+'"')).join('')}</div>`;
+}
+function partMission(){
+ const key=learn.team;
+ if(!key)return `<h2 id="lessonTitle" tabindex="-1">自分の班のミッションを選ぶ</h2><p class="lesson-lead">第11回の状態遷移図を見ながら、指令を出してから結果が届くまでを追います。</p>${teamTabs()}
+ <div class="l-grid l-choices">${Object.values(teams).map(t=>`<div class="l-panel"><span class="l-tag">${t.name}</span><h3>${t.target}</h3>${t.flow}</div>`).join('')}</div>`;
+ const t=teams[key],progress=learn[key],n=progress.stage,run=trials[key][0],cam=key==='camera';
+ const actions=cam?['3分後の撮影を予約','撮影時刻まで進める','保存データを要求','画像の受信まで進める']:
+  ['観測の開始を指示','観測開始から1分後まで進める','保存データを要求','測定データの受信まで進める'];
+ const logRows=cam?[
+  [640,'待機中。運用者が地上局で撮影時刻を決めます。'],
+  [run.reserved,'予約へのACKを受信。撮影はまだです。'],
+  [run.photoAt,'OBCがカメラに撮影を指示。衛星内に画像を保存。'],
+  [run.ack,'保存データ要求へのACKを受信。画像はこれから届きます。'],
+  [run.image.rx,'地上局で画像を受信。続いて最新のTLMを受信します。']
+ ]:[
+  [640,'待機中。地上局からミッション開始を指示できます。'],
+  [run.first,'観測モードに移り、最初の測定値を衛星内に保存。'],
+  [700,'観測を続け、衛星内に'+run.measured+'件を保存。'],
+  [701,'保存データ要求へのACKを受信。同時に7件目を測定。'],
+  [run.end,'地上局が最初の'+run.rows[4]+'を受信。観測は続きます。']
+ ];
+ return teamTabs()+lessonPage(t.name+'の正常運用',t.target+'　起動後の待ち時間を終えた別の周回で、地上局と交信できる場面から始めます。',
+  `<div class="l-read"><strong>${t.mission}の流れ</strong>${t.flow}</div>
+  <ol class="l-log" aria-live="polite">${logRows.slice(0,n+1).map(([time,what])=>`<li><time>${fmt(time)}</time>${what}</li>`).join('')}</ol>
+  ${n===4?`<div class="l-sample">${cam?'<canvas id="lessonPhoto" width="120" height="72" aria-label="受信した模擬画像"></canvas>':'<b>受信した測定値</b>'}<span>${cam?'受信画像（模擬）　撮影時刻 '+fmt(run.image.stamp):run.received.map(item=>item.val.toFixed(1)).join('　')+' cps（模擬値）'}</span></div>`:''}
+  <div class="l-actions">${n<4?lessonBtn('mission',actions[n],'primary'):''}${n?lessonBtn('replay','正常時をもう一度'):''}</div>`,
+  `<span class="l-tag">第11回の図と照合する</span><h3>${cam?'撮影の成功は何で確かめる？':'衛星の保存件数と地上局の受信件数は同じ？'}</h3>
+  <p>${cam?'ACKは指令に対する応答です。予約、撮影、画像の受信を別々の出来事として追います。画像1枚の送信に120秒かかる設定です。':'電源系がOBCとセンサに給電し、OBCが測定値を記録します。測定と地上局への送信は別の処理です。'}</p>
+  <p>${cam?'テレメトリ（TLM）は電圧などの状態データです。撮影予約前の受信時刻は '+fmt(run.firstTlm)+' です。':'日照中で初期残量80%の例です。日陰で太陽電池からの充電が止まったら、何を監視すべきでしょうか。'}</p>
+  ${n===4?checkUnderstanding(key,cam?'画像を取得できたと判断する根拠は？':'地上局が未受信なら、衛星の測定は止まっている？',
+    cam?['予約へのACK','地上局が受け取った画像']:['止まっている','判断できない'],1,cam?
+    ['予約の受付後に撮影できない可能性もあります。','予約時刻と画像の撮影時刻も照合しましょう。']:
+    ['測定値をどこに保存していたか思い出してください。','まず衛星内で測定・保存し、受信はその後です。']):''}`);
+}
+function analysisText(){
+ const t=teams[learn.team],a=learn[learn.team],runs=trials[learn.team];
+ return ['HEPTA-SAT　第12回　'+t.name+'（'+t.mission+'）','第11回の図と照合するための分析メモ','',
+  '比較終了時刻　'+fmt(runs[0].end),'授業モデルで変えた条件　'+t.condition,'事前予想　'+(a.prediction||'未記入'),
+  ...t.metrics.map((label,i)=>label+'　通常 '+runs[0].rows[i]+' ／ '+t.abnormal+' '+runs[1].rows[i]),'',
+  t.question,...t.prompts.map((q,i)=>(i+1)+'．'+q+'\n'+(a.notes[i]||'未記入')),
+  '','次の分析',...t.analysis.map((task,i)=>['STPA','FTA','FMEA'][i]+'　'+task),
+  'UCAの書き出し例　「［状態］のとき、［制御者］が［対象］に［指令］を出す／出さないと、［危険な状態］になる」。',
+  'モデルで確認できた事実と、実機で確認すべき仮定を分ける。'].join('\n');
+}
+function partAnalysis(){
+ const key=learn.team,t=teams[key],a=learn[key],runs=trials[key],cam=key==='camera';
+ const heading=`${teamTabs()}<h2 id="lessonTitle" tabindex="-1">${t.name}　条件を一つ変えて比べる</h2><p class="lesson-lead">${t.condition}　時刻や電圧は授業用の設定です。</p>`;
+ if(!a.compared)return heading+`<div class="l-panel"><h3>${t.predict}</h3>
+   <label for="lessonPrediction">実験前の予想</label><textarea id="lessonPrediction" rows="2" maxlength="800" placeholder="通常時と変わる点、変わらない点を一つずつ挙げてみよう。">${esc(a.prediction)}</textarea>
+   <div class="l-next">${lessonBtn('compare',t.abnormal+'を試す','primary',a.prediction.trim()?'':'disabled')}<small>予想を書いてから比べます。</small></div></div>`;
+ return heading+`<div class="l-grid"><div class="l-panel">
+  <span class="l-tag">${fmt(runs[0].end)} までの記録　／　授業モデル</span>
+  ${comparison(t.metrics,['通常',t.abnormal],runs.map(r=>r.rows))}
+  <p class="l-note">${cam?'「衛星内の画像」は授業用に表示した内部の状態です。運用者が電圧を知る手掛かりは地上局で受信したTLMです。最後の受信以降に電圧が下がったら、どう気づけますか。':'通常は要求直前までに6件、応答時にさらに1件を測定します。放電を止めるとOBCとセンサへの給電も止まります。OBCが動かない間、どの回路が電圧を監視できるでしょうか。'}</p>
+  <details><summary>事前予想を読み返す</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.prediction)}</p></details>
+  </div><div class="l-panel"><span class="l-tag">第11回の図に指令とフィードバックの矢印を加える</span>
+   <h3>${t.question}</h3><ul class="l-tasks">${t.analysis.map((task,i)=>`<li><b>${['STPA','FTA','FMEA'][i]}</b>　${task}</li>`).join('')}</ul>
+   <p class="l-note">実機で確かめたい前提には「？」を付けます。危険な状態と、その結果生じる損失を分けましょう。</p>
+  </div></div>
+  <div class="l-panel l-writing"><h3>班の分析メモ　<span id="lessonCount" class="l-count"></span></h3>
+   <div class="l-memo-grid">${t.prompts.map((q,i)=>`<label>${i+1}. ${q}<textarea rows="2" maxlength="1200" data-note="${i}">${esc(a.notes[i])}</textarea></label>`).join('')}</div>
+   <div class="l-next">${lessonBtn('save','観測結果とメモを保存（TXT）','primary')}<span class="l-note">メモは班ごとに保持します。ページを再読み込みする前に保存してください。</span></div>
+   <p id="lessonReady" role="status" class="l-alert good"></p>
+  </div>
+  <p class="l-note">UCAの書き出し例　「［状態］のとき、［制御者］が［対象］に［指令］を出す／出さないと、［危険な状態］になる」。</p>
+  <p><b>次の演習</b>　第11回の図を使い、非安全なコントロールアクション（UCA）を2つ書きます。授業後半の検証実験（${t.id}）には、ここから進めます。</p>`;
+}
+function updateMemoProgress(){
+ const n=learn[learn.team].notes.filter(v=>v.trim()).length;
+ $('lessonCount').textContent=n+' / 4';
+ $('lessonReady').textContent=n===4?'第11回の図に戻り、選んだ指令とフィードバックを班内で説明しましょう。相手の班に確認したい前提を一つ挙げてください。':'機器、指令、フィードバック、危険な状態を自分の言葉で書きます。途中でも保存できます。';
+}
+function drawLesson(n=learn.page,move=false){
+ if(n===4 && (!learn.team || learn[learn.team].stage<4 || learn.answers[learn.team]!==1))n=3;
+ learn.page=n;
+ const current=learn[learn.team];
+ const pages=[partMap,partSwitches,partRelease,partMission,partAnalysis];
+ const ready=[learn.seen.size===3 && learn.answers.map===1,learn.interrupted,
+  learn.launch===4 && learn.answers.radio===0,current?.stage===4 && learn.answers[learn.team]===1,current?.compared][n];
+ const hint=['3つの経路を見て、問いに答えます。','給電を確認してからRDSを1個押します。','両条件を比べて、問いに答えます。','自分の班で4つの操作を試し、問いに答えます。',ready?'メモを保存し、班で話し合います。':'結果を見る前に、班の予想を一文で書きます。'][n];
+ lesson.innerHTML=`<nav class="lesson-nav" aria-label="チュートリアルの手順">${lessonParts.map((title,i)=>
+  lessonBtn('page:'+i,`<span>${i+1} </span>${title}<small>${lessonMinutes[i]}分</small>`,'',i===n?'aria-current="step"':i===4 && (!current || current.stage<4 || learn.answers[learn.team]!==1)?'disabled':'')).join('')}</nav>
+  ${pages[n]()}
+  <div class="l-foot">${lessonBtn(n?'page:'+(n-1):'home',n?'← 前へ':'← はじめに')}
+   <small>${ready && n<4?'確認できました。次へ進みましょう。':hint}</small>
+   ${n<4?lessonBtn('page:'+(n+1),'次へ　'+lessonParts[n+1]+' →','primary',ready?'':'disabled'):
+    (ready?lessonBtn('lab','後半の検証実験へ →'):'')}</div>`;
+ if($('lessonPhoto'))drawCamThumb($('lessonPhoto'),trials.camera[0].image);
+ if($('lessonCount'))updateMemoProgress();
+ if(move){guide.scrollTop=0;$('lessonTitle').focus({preventScroll:true})}
+}
+function showLesson(){
+ stopFilm();
+ if(!guide.open)openGuide();
+ $('guideHome').classList.add('hide');
+ lesson.hidden=false;
+ guide.setAttribute('aria-labelledby','lessonTitle');
+ $('guideSkip').textContent='はじめに戻る';
+ drawLesson(learn.page,true);
+}
+function lessonHome(){
+ lesson.hidden=true;
+ guide.setAttribute('aria-labelledby','guideTitle');
+ $('guideHome').classList.remove('hide');
+ $('guideSkip').textContent=entered?'実験に戻る →':'詳細画面へ →';
+ $('lessonStart').querySelector('span').textContent='15分チュートリアル　手順'+(learn.page+1)+'から再開';
+ guide.scrollTop=0;drawGuide();
+ $('lessonStart').focus({preventScroll:true});
+}
+lesson.addEventListener('input',e=>{
+ const a=learn[learn.team];
+ if(e.target.id==='lessonPrediction'){
+  a.prediction=e.target.value;
+  lesson.querySelector('[data-do="compare"]').disabled=!a.prediction.trim();
+ }else if(e.target.hasAttribute('data-note')){
+  a.notes[+e.target.dataset.note]=e.target.value;updateMemoProgress();
+ }
+});
+lesson.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-do]');
+ if(!button || button.disabled)return;
+ const [action,key,index]=button.dataset.do.split(':');
+ const a=learn[learn.team];
+ switch(action){
+  case 'home':return lessonHome();
+  case 'page':return drawLesson(+key,true);
+  case 'route':learn.route=+key;learn.seen.add(+key);break;
+  case 'answer':learn.answers[key]=+index;break;
+  case 'switch':
+   if(+key===0)learn.sw=!learn.sw;
+   else learn.pressed[key-1]=!learn.pressed[key-1];
+   if(powerPath(learn.sw,...learn.pressed))learn.energized=true;
+   if(learn.energized && learn.sw && learn.pressed.filter(Boolean).length===1)learn.interrupted=true;
+   break;
+  case 'stow':learn.sw=true;learn.pressed.fill(true);learn.energized=learn.interrupted=false;break;
+  case 'launch':learn.launch++;break;
+  case 'again':learn.launch=0;delete learn.answers.radio;break;
+  case 'team':learn.team=key;return drawLesson(learn.page,true);
+  case 'mission':a.stage++;break;
+  case 'replay':a.stage=0;delete learn.answers[learn.team];break;
+  case 'compare':a.compared=true;return drawLesson(4,true);
+  case 'save':{
+   const url=URL.createObjectURL(new Blob(['\uFEFF',analysisText()],{type:'text/plain;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download='HEPTA-SAT_'+teams[learn.team].name+'_分析メモ.txt';
+   link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   return;
+  }
+  case 'lab':return startLab(learn.team,0);
+ }
+ drawLesson();
+ const focus=lesson.querySelector('[data-do="'+button.dataset.do+'"]')||lesson.querySelector('.l-question button, .l-foot .primary');
+ if(focus)focus.focus({preventScroll:true});
+ if(action==='answer' || (action==='launch' && learn.launch===4) || (action==='mission' && a.stage===4))lesson.querySelector('.l-question')?.scrollIntoView({block:'nearest'});
+});
+$('lessonStart').onclick=showLesson;
+function exitIntro(){if(!lesson.hidden)lessonHome();else closeGuide()}
+
 
 // どの入口でも各条件を同じ時刻から再現できるようにする。
 let lab='',labChoice=0;
@@ -4121,13 +4589,21 @@ function openGuide(){
  guide.showModal();guide.scrollTop=0;drawGuide();
 }
 function closeGuide(){
+ if(!lesson.hidden)lessonHome();
  stopFilm();
  if(guide.open)guide.close();
  entered=true;lastTickMs=0;dirty=true;render();
 }
 $('guideBack').onclick=openGuide;
-$('guideSkip').onclick=closeGuide;
-guide.oncancel=e=>{e.preventDefault();closeGuide()};
+$('guideSkip').onclick=exitIntro;
+// ダイアログの cancel が取り消せない場合も、Esc で一段ずつ戻る。
+guide.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && !e.isComposing && !lesson.hidden){
+  e.preventDefault();
+  lessonHome();
+ }
+});
+guide.oncancel=e=>{e.preventDefault();exitIntro()};
 $('labDismiss').onclick=leaveLab;
 $('labFind').onclick=()=>{
  if(!labTarget)return;
@@ -4154,6 +4630,7 @@ function loop(now){
  if (dirty) render();
  requestAnimationFrame(loop);
 }
+const trials=prepareLessonTrials();
 S = createInitialState('B', 'camera');
 bindEvents();
 readParams();
@@ -4162,6 +4639,8 @@ applySysLevel();
 log('env', 'シミュレーター起動：場面B（実習室）／ RDS-3配線=3個直列（実機確認済み）。');
 render();
 openGuide();
+if(location.hash==='#tutorial')showLesson();
+window.addEventListener('hashchange',()=>{if(location.hash==='#tutorial')showLesson()});
 requestAnimationFrame(loop);
 })();
 </script>
