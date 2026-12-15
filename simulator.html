@@ -214,15 +214,30 @@ body:has(#guide[open]){overflow:hidden}
 #guide .lab-list b{font-size:17px;display:block;margin-bottom:4px}
 #guide .lab-list small{display:block;font-size:13px;color:#394e65;line-height:1.65}
 #guide .lab-list svg{width:38px;height:38px;flex-shrink:0;stroke:#125992;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#guide .lab-list [data-lab=release]{background:#e1effe;color:#083f78}
+#guide .lab-list [data-lab=release]:hover{background:#cbe3ff}
+#guide .lab-list .tutorial-tag{display:inline-block;margin-left:8px;border-radius:4px;padding:3px 6px;background:#005bbb;color:white;font-size:12px;vertical-align:2px}
 #guide .guide-note{font-size:13px;line-height:1.75;color:#455970;margin:18px 2px 0}
 #guide .guide-note b{display:block;color:#163453;margin-bottom:3px}
 #guide label{cursor:pointer}
 #guideFeedback{margin-top:10px;display:block;color:#9a3e08;line-height:1.6}
 #labHelp{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;padding:7px 12px;background:#e3f2ff;color:#113d68;border-bottom:1px solid #bbd6f0}
 #labHelp b{border-right:1px solid #9abddb;padding-right:12px}
-#labStep{flex:1;min-width:min(330px,100%)}
+#labStep{flex:1;min-width:min(330px,100%);display:flex;align-items:center;gap:10px;font-size:14px}
+#labPhase{background:#123e69;color:white;white-space:nowrap;font-weight:700;padding:4px 8px;border-radius:5px;font-size:13px}
+#labFind{color:#124d86;border-color:#84a8c9;font-weight:600}
+#labActions{display:flex;gap:6px;margin-left:auto}
 #labHelp button{font-size:12px;min-height:28px;padding:3px 8px}
+.lab-target{outline:3px solid #d96000!important;outline-offset:1px;box-shadow:0 0 0 1px white,0 0 0 6px #ffdf9c;position:relative;z-index:1}
+button.lab-target{font-weight:700}
+.lab-target:focus-visible{outline-color:#062d56!important}
+.flight-events span:has(.lab-reading),td.lab-reading{background:#fff0bd;box-shadow:0 0 0 2px #fff0bd;color:#152d47}
 #guideBack{border-color:#a8bfdb;color:#004e95;font-weight:600}
+@media(max-width:1024px) and (min-height:520px){
+ body:has(#labHelp:not(.hide)) .topbar{position:static}
+ #labHelp{position:sticky;top:0;z-index:31}
+ .main-col{width:100%}
+}
 @media(max-width:930px){
  #guide .guide-main{display:block}
  #guide .guide-aside{padding-top:14px}
@@ -257,6 +272,11 @@ body:has(#guide[open]){overflow:hidden}
  #guide .guide-caption strong{font-size:14px}
  #guide .guide-caption p{font-size:13px}
  .topbar{position:static}
+ #labStep{flex-basis:100%;font-size:13px}
+ #labHelp{padding:7px 9px;gap:7px}
+ #labHelp button{min-height:32px}
+ #labHelp b{padding-right:7px}
+ button.sm.lab-target{min-height:32px}
 }
 </style>
 </head>
@@ -269,7 +289,7 @@ body:has(#guide[open]){overflow:hidden}
  <div class="guide-main guide-wrap">
   <div>
    <div class="guide-row guide-labels">
-    <h2 id="guideTitle"><small>はじめに</small>衛星の放出と運用</h2>
+    <h2 id="guideTitle"><small>はじめに　映像 36秒</small>衛星の放出と運用</h2>
     <div class="seg" id="filmModes" role="group" aria-label="動作の比較">
      <button data-mode="normal" class="on" aria-pressed="true">正常時</button>
      <button data-mode="fault" aria-pressed="false">故障時</button>
@@ -297,11 +317,11 @@ body:has(#guide[open]){overflow:hidden}
   <div class="guide-aside">
    <h3>第12回の演習</h3>
    <div class="lab-list">
-    <button data-lab="release"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 19 11-6 11 6v12l-11 6-11-6zM4 19l11 6 11-6M15 25v12M20 9l6-3 9 5v11l-5 3m-4-10 9-4"/><path d="M5 12 15 3M6 5l-1 7 7-1" stroke="#bc5704" stroke-width="2"/></svg><span><b>放出実験</b><small>両班共通　RE5・RI3<br>電源投入と送信開始</small></span></button>
+    <button data-lab="release"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 19 11-6 11 6v12l-11 6-11-6zM4 19l11 6 11-6M15 25v12M20 9l6-3 9 5v11l-5 3m-4-10 9-4"/><path d="M5 12 15 3M6 5l-1 7 7-1" stroke="#bc5704" stroke-width="2"/></svg><span><b>放出実験<span class="tutorial-tag">操作チュートリアル</span></b><small>初めての方はここから。3つの操作で衛星の放出から初回送信までを追います。<br>両班共通　RE5・RI3</small></span></button>
     <button data-lab="camera"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 13h8l3-5h12l3 5h8v20H3z"/><circle cx="20" cy="23" r="7"/><path d="M29 17h4M16 23a4 4 0 0 1 4-4"/></svg><span><b>情報科学班</b><small>プリント 1　RI6<br>予約撮影とテレメトリの送信</small></span></button>
     <button data-lab="radiation"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10h30v20H4zM34 16h3v8h-3"/><path d="M8 21h6l3-7 5 12 3-5h5" stroke="#09705c" stroke-width="2"/></svg><span><b>電子班</b><small>プリント 2　RE1・RE6<br>放射線の測定と過放電防止</small></span></button>
    </div>
-   <p class="guide-note"><b>演習の進め方</b>実験を選ぶと一時停止した状態で始まります。「検証・証拠」に予想を記入してから、時計を進めてください。</p>
+   <p class="guide-note"><b>実験の進め方</b>映像を見ても実験の時計は進みません。実験は一時停止のまま、オレンジの枠に沿って進めます。</p>
    <span id="guideFeedback" role="status"></span>
   </div>
  </div>
@@ -363,7 +383,8 @@ body:has(#guide[open]){overflow:hidden}
 </div>
 </header>
 <div id="labHelp" class="hide"><b id="labLabel"></b><div id="labConditions" class="ctrl-group" role="group" aria-label="実験条件を選んで最初から開始"></div>
-<span id="labStep"></span><button id="labDismiss">案内を閉じる</button></div>
+<div id="labStep" role="status" aria-atomic="true"><span id="labPhase"></span><span id="labText"></span></div>
+<div id="labActions"><button id="labFind" title="案内中の操作箇所に移動します">操作箇所へ</button><button id="labDismiss">案内を閉じる</button></div></div>
 <div id="mission_bar" class="mission-bar">
 <span id="mb_badge" class="pill blue">情報班：予約撮影</span>
 <div id="mb_cam_btns" class="ctrl-group">
@@ -1558,7 +1579,7 @@ body:has(#guide[open]){overflow:hidden}
 </div>
 <div class="grp">
 <h4>観測ログ <span class="small">（観測事実のみ記録）</span></h4>
-<div id="log"></div>
+<div id="log" tabindex="0" aria-label="観測ログ"></div>
 <div class="f-row left" style="margin-top:6px">
 <button id="copy_log" class="sm">ログをコピー</button>
 <button id="clear_log" class="sm">消去</button>
@@ -3077,6 +3098,7 @@ function applyStageView(){
             : (t === uiState.stageTab);
   $('view_' + t).classList.toggle('hide', !show);
  });
+ labHint();
 }
 function applySysLevel(){
  const l1 = uiState.sysLevel === 1;
@@ -3097,6 +3119,7 @@ function applyDrawerTab(t){
   $('dtab_' + k).classList.toggle('on', k === t);
   $('dpane_' + k).classList.toggle('hide', k !== t);
  });
+ labHint();
 }
 function openGsDrawer(){
  $('drawer').classList.remove('collapsed');
@@ -3463,6 +3486,7 @@ function bindEvents(){
   paused = !paused;
   $('pause').textContent = paused ? '再開' : '一時停止';
   $('pause').classList.toggle('on', paused);
+  labHint();
  };
  $('step1').onclick = () => { readParams(); step(); render(); };
  $('step60').onclick = () => { readParams(); for (let i = 0; i < 60; i++) step(); render(); };
@@ -3565,6 +3589,7 @@ function bindEvents(){
   const col = $('drawer').classList.toggle('collapsed');
   $('btn_drawer_toggle').textContent = col ? '«' : '»';
   if (!col && uiState.drawerTab === 'gs'){ uiState.gsUnread = 0; $('dtab_gs').textContent = '地上局'; }
+  labHint();
  };
  document.querySelectorAll('.wait-q').forEach(b => {
   b.onclick = () => {
@@ -3632,6 +3657,7 @@ function bindEvents(){
   S.stowedEmis = S.before45Emis = S.beforeWaitEmis = S.unknownBootEmis = 0;
   log('env', '電波モニタを0にリセット。'); dirty = true;
  };
+ $('v_pred').oninput = labHint;
  $('v_lock').onclick = () => {
   if (!uiState.predLocked){
    const txt = $('v_pred').value.trim();
@@ -3642,6 +3668,7 @@ function bindEvents(){
    $('v_lock').classList.add('on');
    const id = $('v_id').value.trim();
    log('memo', '【事前予測' + (id ? ' ' + id : '') + '】' + txt);
+   renderLog();
    $('v_msg').textContent = '事前予測をロックしログに記録しました。';
   } else {
    uiState.predLocked = false;
@@ -3650,12 +3677,14 @@ function bindEvents(){
    $('v_lock').classList.remove('on');
    $('v_msg').textContent = '';
   }
+  labHint();
  };
  $('v_record').onclick = () => {
   const id = $('v_id').value.trim() || '未指定';
   const obs = $('v_obs').value.trim();
   const verd = $('v_verdict').value;
   log('memo', '【検証結果 ' + id + ' / ' + $('v_method').value + ' / 判定:' + verd + '】' + (obs || '（記述なし）'));
+  renderLog();
   $('v_msg').textContent = '検証結果をログに記録しました。';
  };
  $('v_snap').onclick = () => copyText(buildEvidenceMarkdown(), $('v_msg'), '証拠スナップショット (Markdown) をコピーしました。');
@@ -3962,37 +3991,85 @@ const labCases={
  radiation:['3.6 V・低電力モード','3.8 V・低電力モード','3.8 V・放電停止']
 };
 const defaults=snapshotSettings();
-function advanceHint(target){
+function advanceHint(target,after){
  const seconds=target-S.t;
- const step=seconds%60===0?'「+60s」をあと'+seconds/60+'回':'あと'+seconds+'秒';
- return step+'、'+fmt(target)+' まで進めます。';
+ const step=seconds>=60?60:1;
+ const button=$('step'+step);
+ const text='「'+button.textContent+'」をあと'+Math.floor(seconds/step)+'回押します。目標は '+fmt(target)+' です。';
+ return showHint('時計',text+after,button);
+}
+// 操作はすべて従来のボタンで行い、案内は実験の状態から決める。
+let labTarget=null,labReadings=[];
+function markLab(target,readings=[]){
+ if(labTarget!==target){
+  labTarget?.classList.remove('lab-target');
+  labTarget=target;
+  labTarget?.classList.add('lab-target');
+  $('labFind').hidden=!target;
+ }
+ for(const id of labReadings)if(!readings.includes(id))$(id).classList.remove('lab-reading');
+ for(const id of readings)$(id).classList.add('lab-reading');
+ labReadings=readings;
+}
+function showHint(phase,text,target,readings){
+ if($('labPhase').textContent!==phase)$('labPhase').textContent=phase;
+ if($('labText').textContent!==text)$('labText').textContent=text;
+ markLab(target,readings);
+}
+function releaseHint(){
+ const times=['evt_deploy','evt_boot'],radio=['evt_tx','evt_rx'];
+ if((labChoice && S.deployedAt!==null) || (!labChoice && S.stowed && S.t>0) ||
+    (!S.stowed && !S.powered && S.firstTxAt===null)){
+  return showHint('やり直し','記録を残してから「'+labCases.release[labChoice]+'」を選び直し、時計を0秒に戻します。',$('labConditions').children[labChoice]);
+ }
+ if(S.firstTxAt!==null){
+  if(S.firstTxAt===S.t)return showHint('3 / 3','「初回送信」の時刻を読み、上の「+1s」で1秒進めます。地上局で受信できるでしょうか。',$('step1'),radio);
+  if(uiState.stageTab!=='orb')return showHint('結果','「初回送信」と「地上局の初回受信」を記録し、「③ 軌道・地上局・通信」を開きます。',$('tab_orb'),radio);
+  return showHint('比較',labChoice?'「収納中発射」と「起動後45分未満」の回数を比べましょう。記録したら「はじめに」から班別の実験へ。':
+   '「総発射回数」と「地上局の初回受信」を比べましょう。記録したら、故障時を試すか「はじめに」から班別の実験へ。',
+   $('guideBack'),radio.concat(labChoice?['rf_stowed','rf_before45']:['rf_tot']));
+ }
+ if(S.mode==='WAIT')return showHint('2 / 3','「放出」と「初回起動」を見比べます。「抑止満了まで早送り」で、起動から'+dur(D.waitSec)+'後まで進めます。',$('mb_wait_ff'),times);
+ if(S.powered)return showHint('送信待ち','「+1s」で時計を進め、「初回送信」の欄を確認します。',$('step1'),radio);
+ if(labChoice)return showHint('1 / 3','故障時は放出せず、上の「+1s」で1秒進めます。収納中に電源が入るでしょうか。',$('step1'));
+ if($('view_phys').classList.contains('hide'))return showHint('1 / 3','「① 物理・実機」を開いて衛星の図を表示します。',$('tab_phys'));
+ return showHint('1 / 3','時計は0秒のままです。「再開」は押さず、衛星の図の下にある「放出 (Deploy)」を押します。',$('btn_deploy'));
 }
 function labHint(){
  if(!lab)return;
  $('labHelp').classList.toggle('hide',uiState.lens==='blind');
- let text;
- if(lab==='camera'){
-  const commands=[[640,'RESERVE_CAPTURE','撮影予約（+3分）'],[820,'REQUEST_DATA','保存データ要求'],[880,'GET_TLM','TLM取得']];
-  const next=commands.find(([time,cmd])=>!S.packets.some(p=>p.t===time && p.cmd===cmd && p.dir==='UL'));
-  if(next && S.t>next[0])text=dur(next[0])+'の「'+next[2]+'」を確認できません。やり直すには同じ条件を選びます。';
-  else if(next && S.t===next[0])text='「'+next[2]+'」を押します。';
-  else if(next)text=advanceHint(next[0])+' 次の操作は「'+next[2]+'」です。';
-  else if(S.t<1000)text=advanceHint(1000)+' 画像とTLMの受信時刻を調べます。';
-  else text='「検証・証拠」のログで受付と受信の時刻を比較し、条件を変える前に結果を記録してください。';
- }else if(lab==='radiation'){
-  text=S.t<3705?'出題4。'+advanceHint(3705)+' 遷移回数・最終状態・保存件数を確認します。':
-   '最初の遷移時刻と放電停止の記録をログで調べます。条件を変える前に結果を記録してください。';
- }else{
-  text=S.firstTxAt===S.t?'「+1s」を押して、地上局で受信できたか調べます。':
-   S.firstTxAt!==null?'「③ 軌道・地上局・通信」で送信回数と地上局の受信を比べます。ログも確認してください。':
-   S.powered?'「抑止満了まで早送り」で送信開始まで進め、「+1s」で地上局での受信の有無を確認します。':
-   labChoice?'収納したまま「+1s」を押し、放出時刻と起動時刻を確認します。':
-   '「① 物理・実機」で放出ボタンを押し、放出時刻と起動時刻を確認します。';
+ if(uiState.lens==='blind')return markLab(null);
+ if(!paused)return showHint('時計','「一時停止」を押すと、時計を止めて1操作ずつ進められます。',$('pause'));
+ if(lab==='release')return releaseHint();
+ const start=lab==='camera'?P.passStart-20:3585;
+ if(S.t===start && !uiState.predLocked){
+  if($('drawer').classList.contains('collapsed'))return showHint('準備','パネルを開き、「検証・証拠」を選びます。',$('btn_drawer_toggle'));
+  if(uiState.drawerTab!=='ver')return showHint('準備','「検証・証拠」で事前予測を記入します。',$('dtab_ver'));
+  const ready=$('v_pred').value.trim();
+  return showHint('準備',ready?'「予測をロック」を押して、予測をログに残します。':
+   lab==='camera'?'「事前予測」に、画像の送信中に問い合わせるといつ応答が届くか、予想を書きます。':
+   '「事前予測」に、電圧が下がると測定がどうなるか、予想を書きます。',$(ready?'v_lock':'v_pred'));
  }
- $('labStep').textContent=text;
+ if(lab==='camera'){
+  const commands=[[640,'RESERVE_CAPTURE','mb_resv3'],[820,'REQUEST_DATA','mb_reqdata_c'],[880,'GET_TLM','mb_tlm_c']];
+  const next=commands.find(([time,cmd])=>!S.packets.some(p=>p.t===time && p.cmd===cmd && p.dir==='UL'));
+  if(next){
+   const time=next[0],button=$(next[2]),name='「'+button.textContent+'」';
+   if(S.t>time)return showHint('やり直し',dur(time)+'の'+name+'を確認できません。記録を残してから同じ条件を選び直します。',$('labConditions').children[labChoice]);
+   if(S.t===time)return showHint('操作',name+'を押します。',button);
+   return advanceHint(time,'次の操作は'+name+'です。');
+  }
+  if(S.t<1000)return advanceHint(1000,'画像とTLMの受信時刻を調べます。');
+ }else if(S.t<start+120){
+  return advanceHint(start+120,'遷移回数・最終状態・保存件数を確認します。');
+ }
+ const logTarget=$('drawer').classList.contains('collapsed')?'btn_drawer_toggle':uiState.drawerTab==='ver'?'log':'dtab_ver';
+ showHint('記録',lab==='camera'?'「検証・証拠」の観測ログで受付と受信の時刻を比べ、条件を変える前にプリントに記録します。':
+  '「検証・証拠」の観測ログで最初の遷移時刻と放電停止の有無を調べ、条件を変える前にプリントに記録します。',
+  $(logTarget));
 }
 function leaveLab(){
- lab='';$('labHelp').classList.add('hide');
+ lab='';markLab(null);$('labHelp').classList.add('hide');
 }
 function startLab(key,choice){
  if(entered && (S.t>0||S.booted||$('v_obs').value.trim()||$('v_pred').value.trim()||uiState.predLocked)){
@@ -4052,6 +4129,15 @@ $('guideBack').onclick=openGuide;
 $('guideSkip').onclick=closeGuide;
 guide.oncancel=e=>{e.preventDefault();closeGuide()};
 $('labDismiss').onclick=leaveLab;
+$('labFind').onclick=()=>{
+ if(!labTarget)return;
+ labTarget.focus({preventScroll:true});
+ const rect=labTarget.getBoundingClientRect();
+ if(rect.top<0 || rect.bottom>innerHeight || rect.left<0 || rect.right>innerWidth ||
+    document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)!==labTarget){
+  labTarget.scrollIntoView({block:'center',inline:'nearest'});
+ }
+};
 guide.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>startLab(b.dataset.lab,0));
 
 function loop(now){
