@@ -4245,7 +4245,7 @@ function routeMap(route){
 }
 function partMap(){
  const r=learn.route;
- return lessonPage('衛星の中を何が流れる？','HEPTA-SATは一辺約10 cmの超小型衛星を学ぶ教材です。第11回のブロック定義図を手元に置き、3つの流れを切り替えてみましょう。',
+ return lessonPage('衛星の中を何が流れる？','HEPTA-SATは一辺約10 cmの超小型衛星を学ぶ教材です。基本モデルのブロック定義図を手元に置き、3つの流れを切り替えてみましょう。',
   `<div class="l-route">${routes.map(([name],i)=>lessonBtn('route:'+i,name+(learn.seen.has(i)?' ✓':''),r===i?'on':'','aria-pressed="'+(r===i)+'"')).join('')}</div>
    ${routeMap(r)}<div aria-live="polite"><h3>${routes[r][1]}</h3><p>${routes[r][2]}</p></div>`,
   `<span class="l-tag">機器と役割を対応させる</span><h3>3層の基板の役割</h3>
@@ -4272,7 +4272,7 @@ function partSwitches(){
   ${lessonBtn('stow','収納状態に戻す')}`,
   `<span class="l-tag">実機で確認した動作</span><h3>押すと切れるスイッチ</h3>
   <p>RDSは押されると電流を遮り、解放されると電流を通します。ここでは電源が十分にあり、他の部品は正常とします。</p>
-  <p>第11回の状態遷移図で「電源OFF」から「起動待ち」に移る条件を指してください。</p>
+  <p>基本モデルの状態遷移図で「放出待ち（電源OFF）」から「起動待ち」に移る条件を指してください。</p>
   ${passed?'<div class="l-alert good">1個でも押すと給電が止まりました。3個のうち1個だけが導通したまま故障したら、収納中に気づけるでしょうか。</div>':'<div class="l-alert">スイッチの表示は現在の状態です。押すたびに状態が切り替わります。</div>'}`);
 }
 function partRelease(){
@@ -4296,7 +4296,7 @@ function teamTabs(){
 }
 function partMission(){
  const key=learn.team;
- if(!key)return `<h2 id="lessonTitle" tabindex="-1">自分の班のミッションを選ぶ</h2><p class="lesson-lead">第11回の状態遷移図を見ながら、指令を出してから結果が届くまでを追います。</p>${teamTabs()}
+ if(!key)return `<h2 id="lessonTitle" tabindex="-1">自分の班のミッションを選ぶ</h2><p class="lesson-lead">基本モデルの状態遷移図を見ながら、指令を出してから結果が届くまでを追います。</p>${teamTabs()}
  <div class="l-grid l-choices">${Object.values(teams).map(t=>`<div class="l-panel"><span class="l-tag">${t.name}</span><h3>${t.target}</h3>${t.flow}</div>`).join('')}</div>`;
  const t=teams[key],progress=learn[key],n=progress.stage,run=trials[key][0],cam=key==='camera';
  const actions=cam?['3分後の撮影を予約','撮影時刻まで進める','保存データを要求','画像の受信まで進める']:
@@ -4319,7 +4319,7 @@ function partMission(){
   <ol class="l-log" aria-live="polite">${logRows.slice(0,n+1).map(([time,what])=>`<li><time>${fmt(time)}</time>${what}</li>`).join('')}</ol>
   ${n===4?`<div class="l-sample">${cam?'<canvas id="lessonPhoto" width="120" height="72" aria-label="受信した模擬画像"></canvas>':'<b>受信した測定値</b>'}<span>${cam?'受信画像（模擬）　撮影時刻 '+fmt(run.image.stamp):run.received.map(item=>item.val.toFixed(1)).join('　')+' cps（模擬値）'}</span></div>`:''}
   <div class="l-actions">${n<4?lessonBtn('mission',actions[n],'primary'):''}${n?lessonBtn('replay','正常時をもう一度'):''}</div>`,
-  `<span class="l-tag">第11回の図と照合する</span><h3>${cam?'撮影の成功は何で確かめる？':'衛星の保存件数と地上局の受信件数は同じ？'}</h3>
+  `<span class="l-tag">基本モデルの図と照合する</span><h3>${cam?'撮影の成功は何で確かめる？':'衛星の保存件数と地上局の受信件数は同じ？'}</h3>
   <p>${cam?'ACKは指令に対する応答です。予約、撮影、画像の受信を別々の出来事として追います。画像1枚の送信に120秒かかる設定です。':'電源系がOBCとセンサに給電し、OBCが測定値を記録します。測定と地上局への送信は別の処理です。'}</p>
   <p>${cam?'テレメトリ（TLM）は電圧などの状態データです。撮影予約前の受信時刻は '+fmt(run.firstTlm)+' です。':'日照中で初期残量80%の例です。日陰で太陽電池からの充電が止まったら、何を監視すべきでしょうか。'}</p>
   ${n===4?checkUnderstanding(key,cam?'画像を取得できたと判断する根拠は？':'地上局が未受信なら、衛星の測定は止まっている？',
@@ -4329,7 +4329,7 @@ function partMission(){
 }
 function analysisText(){
  const t=teams[learn.team],a=learn[learn.team],runs=trials[learn.team];
- return ['HEPTA-SAT　第12回　'+t.name+'（'+t.mission+'）','第11回の図と照合するための分析メモ','',
+ return ['HEPTA-SAT　第12回　'+t.name+'（'+t.mission+'）','基本モデルの図と照合するための分析メモ','',
   '比較終了時刻　'+fmt(runs[0].end),'授業モデルで変えた条件　'+t.condition,'事前予想　'+(a.prediction||'未記入'),
   ...t.metrics.map((label,i)=>label+'　通常 '+runs[0].rows[i]+' ／ '+t.abnormal+' '+runs[1].rows[i]),'',
   t.question,...t.prompts.map((q,i)=>(i+1)+'．'+q+'\n'+(a.notes[i]||'未記入')),
@@ -4348,7 +4348,7 @@ function partAnalysis(){
   ${comparison(t.metrics,['通常',t.abnormal],runs.map(r=>r.rows))}
   <p class="l-note">${cam?'「衛星内の画像」は授業用に表示した内部の状態です。運用者が電圧を知る手掛かりは地上局で受信したTLMです。最後の受信以降に電圧が下がったら、どう気づけますか。':'通常は要求直前までに6件、応答時にさらに1件を測定します。放電を止めるとOBCとセンサへの給電も止まります。OBCが動かない間、どの回路が電圧を監視できるでしょうか。'}</p>
   <details><summary>事前予想を読み返す</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.prediction)}</p></details>
-  </div><div class="l-panel"><span class="l-tag">第11回の図に指令とフィードバックの矢印を加える</span>
+  </div><div class="l-panel"><span class="l-tag">基本モデルの図に指令とフィードバックの矢印を加える</span>
    <h3>${t.question}</h3><ul class="l-tasks">${t.analysis.map((task,i)=>`<li><b>${['STPA','FTA','FMEA'][i]}</b>　${task}</li>`).join('')}</ul>
    <p class="l-note">実機で確かめたい前提には「？」を付けます。危険な状態と、その結果生じる損失を分けましょう。</p>
   </div></div>
@@ -4358,12 +4358,12 @@ function partAnalysis(){
    <p id="lessonReady" role="status" class="l-alert good"></p>
   </div>
   <p class="l-note">UCAの書き出し例　「［状態］のとき、［制御者］が［対象］に［指令］を出す／出さないと、［危険な状態］になる」。</p>
-  <p><b>次の演習</b>　第11回の図を使い、非安全なコントロールアクション（UCA）を2つ書きます。授業後半の検証実験（${t.id}）には、ここから進めます。</p>`;
+  <p><b>次の演習</b>　基本モデルの図を使い、非安全なコントロールアクション（UCA）を2つ書きます。授業後半の検証実験（${t.id}）には、ここから進めます。</p>`;
 }
 function updateMemoProgress(){
  const n=learn[learn.team].notes.filter(v=>v.trim()).length;
  $('lessonCount').textContent=n+' / 4';
- $('lessonReady').textContent=n===4?'第11回の図に戻り、選んだ指令とフィードバックを班内で説明しましょう。相手の班に確認したい前提を一つ挙げてください。':'機器、指令、フィードバック、危険な状態を自分の言葉で書きます。途中でも保存できます。';
+ $('lessonReady').textContent=n===4?'基本モデルの図に戻り、選んだ指令とフィードバックを班内で説明しましょう。相手の班に確認したい前提を一つ挙げてください。':'機器、指令、フィードバック、危険な状態を自分の言葉で書きます。途中でも保存できます。';
 }
 function drawLesson(n=learn.page,move=false){
  if(n===4 && (!learn.team || learn[learn.team].stage<4 || learn.answers[learn.team]!==1))n=3;
