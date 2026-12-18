@@ -7,7 +7,7 @@
 - `index.html`：授業と教科書の紹介、シミュレーターおよび各回のスライドへのリンク
 - [15分チュートリアル](https://yutakajssst.github.io/reliability-engineering/simulator.html#tutorial)　衛星の構成と給電、放出を確認した後、各班で正常時と異常時を比較します。観測結果と分析メモは再読み込みの前にテキストファイルで保存してください。
 - `simulator.html`：第11・12回の総合演習向け HEPTA-SAT ブラウザ版シミュレーター（36秒の導入、正常時と故障時の比較、放出実験、情報科学班と電子班の演習を収録した単一 HTML。授業内限定図は使用せず、オリジナルの SVG/Canvas 描画のみで構成）
-- `slides/sim_tutorial.html`：HEPTA-SAT シミュレーターの使い方と安全分析検証の手引きスライド（学生配布用24枚。2〜7枚目は導入、8〜24枚目は操作説明書。講師用の解答例とノートは含まない）
+- `slides/sim_tutorial.html`：HEPTA-SAT シミュレーターの使い方と安全分析検証の手引きスライド（学生配布用25枚。2〜8枚目は導入、9〜25枚目は操作説明書。講師用の解答例とノートは含まない）
 - `slides/lecNN.html`：各回のスライド（学生配布用。演習の解答例と講師ノートは含まない）
 - `slides/deck.css`、`slides/deck.js`：スライドの表示と発表モード
 - `slides/img/`：スライドで使う図
