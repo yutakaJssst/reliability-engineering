@@ -5459,7 +5459,8 @@ const REQ_CATALOG={
     if(uiState.stageTab!=='phys')return showHint('準備','「① 物理・実機」を開きます。',$('tab_phys'));
     const hitLow=S.transHist.some(e=>e.to==='LOW');
     if(!hitLow)return showHint('1 / 2','下部の「可変安定化電源 (試験T3)」スライダを 3.60 V 以下まで下げ、低電力（LOW）へ遷移するか確認します。',$('b_psu_v'),['k_bat','k_mode']);
-    return showHint('2 / 2','3.65 V 付近では復帰せず、3.80 V 以上まで上げると待機（STANDBY）へ復帰することを確認します。',$('b_psu_v'),['k_bat','k_mode']);
+    if(!S.transHist.some(e=>e.from==='LOW' && e.to==='STANDBY'))return showHint('2 / 2','3.65 V 付近では復帰せず、3.80 V 以上まで上げると待機（STANDBY）へ復帰することを確認します。',$('b_psu_v'),['k_bat','k_mode']);
+    return finishHint(['k_bat','k_mode','k_cycle_pill']);
    }
    if(S.t<3585+120)return advanceHint(3585+120,'遷移回数・最終状態・保存件数を確認します。');
    return finishHint(['k_mode','k_cycle_pill','k_store']);
@@ -5492,6 +5493,7 @@ const REQ_CATALOG={
      if(uiState.drawerTab!=='flt')return showHint('2 / 3','「故障注入」タブを開きます。',$('dtab_flt'));
      return showHint('2 / 3','送信中のまま「過温度異常 (72℃)」にチェックを入れます。',$('f_hot'));
     }
+    if(S.mode==='SAFE' && !S.tx)return finishHint(['k_temp','k_mode','rf_oob']);
     return showHint('3 / 3','「+1s」で1秒進め、即座に Safe モードへ遷移してアクティブな送信が停止することを確認します。',$('step1'),['k_temp','k_mode','rf_oob']);
    }
    if(S.t<670)return advanceHint(670,'30秒進め、72℃のまま帯域外（438.5 MHz）で電波が発射され地上局で OOB_DROP になることを確認します。');
