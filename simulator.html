@@ -5501,15 +5501,15 @@ const REQ_CATALOG={
   }
  },
  RE8:{
-  group:'elec',pill:'RE8 通電前検査・T4',name:'電子班 RE8（通電前検査・短絡保護・アンテナ未接続 T4）',vid:'RE8 / T4',method:'検査 (Inspection)',needPred:true,startT:0,
+  group:'elec',pill:'RE8 通電前検査',name:'電子班 RE8（通電前検査・短絡保護・アンテナ未接続）',vid:'RE8',method:'検査 (Inspection)',needPred:true,startT:0,
   req:'RE8：組立および通電前に配線絶縁・バッテリ極性・アンテナ接続を検査し、短絡・逆接続・アンテナ未接続による機器損傷および異常発熱を防止すること。',
-  ask:'実習室（場面B）で①正常構成、②5V-GND短絡、③アンテナ未接続の各状態で通電・送信したとき何が起き、なぜ通電前検査が不可欠か（RE8・試験T4）',
+  ask:'実習室（場面B）で①正常構成、②5V-GND短絡、③アンテナ未接続の各状態で通電・送信したとき何が起き、なぜ通電前検査が不可欠か（RE8）',
   look:'「① 物理・実機」下部の通電前検査欄、DMM 5.0V電圧、上部バー「温度」「バス電圧」、基板上の赤色警告バッジ。',
   obs:'「観測結果」に、通電・送信後のバス電圧、基板温度の変化、ヒューズ遮断またはRF発熱警告、通信成否を書きます。',
-  assume:'例：実機キットには自動復旧ヒューズがない箇所もあるため、通電前の目視・テスター導通検査チェックリスト（T4）で未然に防ぐ',
+  assume:'例：実機キットには自動復旧ヒューズがない箇所もあるため、通電前の目視・テスター導通検査チェックリストで未然に防ぐ',
   cases:['正常構成（絶縁・極性・アンテナ適合）','配線短絡（5V-GND 未絶縁）','アンテナ未接続でRF送信'],
   setup(choice){
-   resetSim('B','radiation','RE8・試験T4：場面B（実習室）での組立・通電前検査。');
+   resetSim('B','radiation','RE8：場面B（実習室）での組立・通電前検査。');
    $('d_wait_s').value='0';$('d_beacon').value=choice===2?'on':'off';
    S.rds=[false,false,false];uiState.probe='v5';uiState.stageTab='phys';
    if(choice===0){
