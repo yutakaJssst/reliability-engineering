@@ -234,6 +234,7 @@ button.lab-target{font-weight:700}
 .lab-target:focus-visible{outline-color:#062d56!important}
 .flight-events span:has(.lab-reading),td.lab-reading{background:#fff0bd;box-shadow:0 0 0 2px #fff0bd;color:#333333}
 #guideBack{border-color:#8CCFD8;color:#00808E;font-weight:600}
+#labReopen{border-color:#8CCFD8;color:#00808E;font-weight:600}
 @media(max-width:1024px) and (min-height:520px){
  body:has(#labHelp:not(.hide)) .topbar{position:static}
  #labHelp{position:sticky;top:0;z-index:31}
@@ -599,6 +600,7 @@ body.in-lab #drill_bar{display:none!important}
 <h1>HEPTA-SAT シミュレーター</h1>
 </div>
 <button id="guideBack" class="sm">はじめに</button>
+<button id="labReopen" class="sm" hidden title="閉じた手順案内を、時計と記入内容をそのままにして表示し直します">案内を再表示</button>
 <button id="glossBtn" class="sm" title="画面に出てくる略語や専門用語の説明">用語集</button>
 <div class="seg" role="group" aria-label="場面切替">
 <button id="btn_sceneB" class="on">場面B：実習室</button>
@@ -661,7 +663,7 @@ body.in-lab #drill_bar{display:none!important}
  <b id="labLabel"></b>
  <div id="labConditions" class="ctrl-group" role="group" aria-label="実験条件を選んで最初から開始"></div>
  <div id="labStep" role="status" aria-atomic="true"><span id="labPhase"></span><span id="labText"></span></div>
- <div id="labActions"><button id="labRestore" class="sm warn-btn" hidden title="手動で変更した設定を元の実験条件に戻して案内を再開します">元の実験条件に戻す</button><button id="labAdvance" class="primary" hidden title="次の操作の時刻まで時計を進めます"></button><button id="labFind" title="案内中の操作箇所に移動します">操作箇所へ</button><button id="labDismiss">案内を閉じる</button></div>
+ <div id="labActions"><button id="labRestore" class="sm warn-btn" hidden title="手動で変更した設定を元の実験条件に戻して案内を再開します">元の実験条件に戻す</button><button id="labAdvance" class="primary" hidden title="次の操作の時刻まで時計を進めます"></button><button id="labFind" title="案内中の操作箇所に移動します">操作箇所へ</button><button id="labDismiss" title="手順案内を隠します。上の「案内を再表示」で、時計と記入内容をそのままにして戻せます">案内を閉じる</button></div>
 </div>
 <div id="labReq"><span class="req-k">確かめること</span><span id="labReqText"></span><span class="req-k">見る値</span><span id="labReqLook"></span><ol id="labFlow" aria-label="演習の流れ"><li>予測を書く</li><li>実験する</li><li>観測結果と判定を書く</li><li>GSN用の証拠を保存</li><li>GSNを書く</li></ol></div></div>
 <div id="mission_bar" class="mission-bar">
@@ -3865,9 +3867,12 @@ function applyStarter(key, skipConfirm=false){
 function buildEvidenceMarkdown(){
  const id = $('v_id').value.trim() || '（未入力）';
  const one = v => v.trim().replace(/\s*\n\s*/g, ' ／ ') || '（未記入）';
- const info = lab && REQ_CATALOG[lab] ? REQ_CATALOG[lab] : (pausedLab && REQ_CATALOG[pausedLab.key] ? REQ_CATALOG[pausedLab.key] : null);
- const cIdx = lab && REQ_CATALOG[lab] ? labChoice : (pausedLab ? pausedLab.choice : 0);
- const expName = info ? (info.name + '／' + info.cases[cIdx] + (!lab && pausedLab ? ' [手動変更あり]' : '')) : '自由実験';
+ const ref = lab && REQ_CATALOG[lab] ? {key: lab, choice: labChoice, paused: false}
+  : (pausedLab && REQ_CATALOG[pausedLab.key] ? {key: pausedLab.key, choice: pausedLab.choice, paused: true}
+  : (dismissedLab && REQ_CATALOG[dismissedLab.key] ? dismissedLab : null));
+ const info = ref ? REQ_CATALOG[ref.key] : null;
+ const cIdx = ref ? ref.choice : 0;
+ const expName = info ? (info.name + '／' + info.cases[cIdx] + (ref.paused ? ' [手動変更あり]' : '')) : '自由実験';
  const head = [
   '# GSN用の証拠メモ（' + id + '）',
   '',
@@ -4031,6 +4036,7 @@ function pushUndo(){
   sJson: JSON.stringify(S),
   ctrls: snapshotAllControls(),
   lab, labChoice, pausedLab: pausedLab ? Object.assign({}, pausedLab) : null,
+  dismissedLab: dismissedLab ? Object.assign({}, dismissedLab) : null,
   labSaved, labSeenOrb, stageTab: uiState.stageTab
  });
  if (undoStack.length > 15) undoStack.shift();
@@ -4051,6 +4057,7 @@ function popUndo(){
  labSaved = snap.labSaved; labSeenOrb = snap.labSeenOrb;
  document.body.classList.toggle('in-lab', !!lab);
  $('labRestore').hidden = !(!lab && pausedLab);
+ syncLabBarAfterUndo(snap.dismissedLab || null);
  uiState.stageTab = snap.stageTab;
  uiState.lastThumbKey = '';
  readParams();
@@ -4990,7 +4997,7 @@ $('guideFreeBtn').onclick=closeGuide;
 function exitIntro(){if(!lesson.hidden)lessonHome();else closeGuide()}
 
 // 全14要求（情報科学班 RI1〜RI6・電子班 RE1〜RE8）＋共通放出実験カタログと要求別カード保持
-let lab='',labChoice=0,pausedLab=null,activeLabGroup='common',currentCardKey='';
+let lab='',labChoice=0,pausedLab=null,activeLabGroup='common',currentCardKey='',dismissedLab=null;
 const savedCards={},archivedEvidence=new Map();
 const defaults=snapshotSettings();
 function normLabKey(k){
@@ -5643,7 +5650,10 @@ function finishHint(readings){
  return showHint('次へ','保存しました。同じ要求の別条件を試すか、上の要求ボタンから次の要求へ進みます。',$('labConditions').children[nextIdx],readings);
 }
 function pauseGuide(){
- if(!lab)return;
+ if(!lab){
+  if(dismissedLab)dismissedLab.paused=true;
+  return;
+ }
  saveCardDraft();
  pausedLab={key:lab,choice:labChoice};
  document.body.classList.remove('in-lab');
@@ -5721,6 +5731,7 @@ function labHint(){
 function leaveLab(){
  saveCardDraft();
  pausedLab=null;
+ dismissedLab=null;$('labReopen').hidden=true;
  document.body.classList.remove('in-lab');
  lab='';markLab(null);labGoal=null;$('labAdvance').hidden=true;$('labRestore').hidden=true;$('labHelp').classList.add('hide');
 }
@@ -5778,6 +5789,7 @@ function startLab(rawKey,choice){
  if(uiState.predLocked)$('v_lock').click();
 
  pausedLab=null;$('labRestore').hidden=true;
+ dismissedLab=null;$('labReopen').hidden=true;
  activeLabGroup=info.group;
  currentCardKey=key;
  lab=key;labChoice=choice;
@@ -5859,7 +5871,70 @@ guide.addEventListener('keydown',e=>{
  }
 });
 guide.oncancel=e=>{e.preventDefault();exitIntro()};
-$('labDismiss').onclick=leaveLab;
+// 「案内を閉じる」は案内を隠すだけにし、「案内を再表示」で時計と記入内容をそのままにして戻せるようにする。
+$('labDismiss').onclick=()=>{
+ const key=lab||(pausedLab?pausedLab.key:''),choice=lab?labChoice:(pausedLab?pausedLab.choice:0),wasPaused=!lab && !!pausedLab;
+ leaveLab();
+ if(key && REQ_CATALOG[key]){dismissedLab={key,choice,paused:wasPaused};$('labReopen').hidden=false;}
+ syncTopbarHeight();
+ if(!$('labReopen').hidden)$('labReopen').focus({preventScroll:true});
+};
+// 案内バーの見出し・条件ボタン・要求ピルを、時計や記入内容に触れずに描き直す。
+function renderLabHeader(key,choice){
+ const info=REQ_CATALOG[key];
+ activeLabGroup=info.group;
+ $('labLabel').textContent=info.name;
+ $('labReqText').textContent=info.ask;$('labReqLook').textContent=info.look;
+ $('labConditions').replaceChildren(...info.cases.map((label,i)=>{
+  const b=document.createElement('button');b.textContent=label;
+  b.classList.toggle('on',i===choice);b.setAttribute('aria-pressed',String(i===choice));
+  b.onclick=()=>startLab(key,i);
+  return b;
+ }));
+ renderLabNav();
+}
+function showPausedMessage(){
+ $('labRestore').hidden=false;
+ $('labPhase').textContent='手動変更中';
+ $('labText').textContent='設定を手動で変更したため手順案内を一時停止しています（このまま自由に実験できます）。「元の実験条件に戻す」で案内を再開できます。';
+}
+// 「1手戻す」の後に、案内バーと「案内を再表示」の表示を内部状態に合わせる。
+function syncLabBarAfterUndo(snapDismissed){
+ dismissedLab=snapDismissed;$('labReopen').hidden=!dismissedLab;
+ if(lab && REQ_CATALOG[lab]){
+  renderLabHeader(lab,labChoice);
+  $('labHelp').classList.remove('hide');
+ }else if(pausedLab && REQ_CATALOG[pausedLab.key]){
+  markLab(null);labGoal=null;$('labAdvance').hidden=true;
+  renderLabHeader(pausedLab.key,pausedLab.choice);
+  showPausedMessage();
+  $('labHelp').classList.remove('hide');
+ }else{
+  markLab(null);labGoal=null;$('labAdvance').hidden=true;
+  $('labHelp').classList.add('hide');
+ }
+ syncTopbarHeight();
+}
+$('labReopen').onclick=()=>{
+ if(!dismissedLab)return;
+ const {key,choice,paused:wasPaused}=dismissedLab;
+ dismissedLab=null;$('labReopen').hidden=true;
+ if(!REQ_CATALOG[key])return;
+ labChoice=choice;
+ renderLabHeader(key,choice);
+ if(wasPaused){
+  pausedLab={key,choice};lab='';
+  markLab(null);labGoal=null;$('labAdvance').hidden=true;
+  showPausedMessage();
+ }else{
+  lab=key;
+  document.body.classList.add('in-lab');
+ }
+ $('labHelp').classList.remove('hide');
+ syncTopbarHeight();
+ dirty=true;render();
+ ($('labRestore').hidden?$('labDismiss'):$('labRestore')).focus({preventScroll:true});
+};
 $('labFind').onclick=()=>{
  if(!labTarget)return;
  labTarget.focus({preventScroll:true});
