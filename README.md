@@ -6,7 +6,7 @@
 
 - `index.html`：授業と教科書の紹介、シミュレーターおよび各回のスライドへのリンク
 - [15分チュートリアル](https://yutakajssst.github.io/reliability-engineering/simulator.html#tutorial)　衛星の構成と給電、放出を確認した後、各班で正常時と異常時を比較します。観測結果と分析メモは再読み込みの前にテキストファイルで保存してください。
-- `simulator.html`：第11・12回の総合演習向け HEPTA-SAT ブラウザ版シミュレーター（36秒の導入、正常時と故障時の比較、放出実験、情報科学班と電子班の演習を収録した単一 HTML。授業内限定図は使用せず、オリジナルの SVG/Canvas 描画のみで構成）
+- `simulator.html`：第11〜13回の総合演習向け HEPTA-SAT ブラウザ版シミュレーター（36秒の導入、正常時と故障時の比較、放出実験、情報科学班と電子班の要求テストを収録した単一 HTML。授業内限定図は使用せず、オリジナルの SVG/Canvas 描画のみで構成）
 - `slides/sim_tutorial.html`：HEPTA-SAT シミュレーターの使い方と安全分析検証の手引きスライド（学生配布用25枚。2〜8枚目は導入、9〜25枚目は操作説明書。講師用の解答例とノートは含まない）
 - `slides/lecNN.html`：各回のスライド（学生配布用。演習の解答例と講師ノートは含まない）
 - `slides/deck.css`、`slides/deck.js`：スライドの表示と発表モード
@@ -24,7 +24,7 @@ node tools/build.mjs                      # ../assurance_book_tex を参照
 node tools/build.mjs /path/to/lecture2026/slides   # 場所が違う場合
 ```
 
-追加のパッケージは不要です（Node.js 18以降）。`role` が `answer` のスライドと講師ノートは出力しません。また、外部再配布不可の図（山﨑研究室提供のHEPTA-SAT構成図）、授業内限定のMiro URL、受講生個人名は公開版では省略・匿名化します。公開する最終回は環境変数 `MAX_LECTURE`（既定: `11`）で制御します。授業予定の表は、第1回の「授業スケジュール」と各回の題名から作ります。
+追加のパッケージは不要です（Node.js 18以降）。`role` が `answer` のスライドと講師ノートは出力しません。また、外部再配布不可の図（山﨑研究室提供のHEPTA-SAT構成図）、授業内限定のMiro URL、受講生個人名は公開版では省略・匿名化します。公開する最終回は環境変数 `MAX_LECTURE`（既定: `13`）で制御します。授業予定の表は、第1回の「授業スケジュール」と各回の題名から作ります。
 
 `simulator.html` を更新する場合は、`assurance_book_tex/lecture2026/hepta-sat/simulator.html` からコピーします。同ファイルはオリジナルの SVG/Canvas 描画のみを用いており、授業内限定図の外部再配布を含みません。
 

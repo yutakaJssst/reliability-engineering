@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 授業スライドの元データ（JSON）から、公開用のHTMLを作る。
 //   node tools/build.mjs [assurance_book_tex/lecture2026/slides のパス]
-//   MAX_LECTURE=12 node tools/build.mjs   # 公開する最終回を指定（既定: 11）
+//   MAX_LECTURE=12 node tools/build.mjs   # 公開する最終回を指定（既定: 13）
 // 公開するのは学生配布用（role が answer のスライドと講師ノートを除いた版）。
 // 外部再配布不可の図・授業内限定URL・受講生個人名は公開版から自動的に除外・匿名化する。
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.resolve(process.argv[2] || path.join(root, '../assurance_book_tex/lecture2026/slides'));
-const MAX_LECTURE = Number(process.env.MAX_LECTURE || 11);
+const MAX_LECTURE = Number(process.env.MAX_LECTURE || 13);
 const BOOK_URL = 'https://www.coronasha.co.jp/np/isbn/9784339029598/';
 const CHAPTERS = [
   ['1章', 'ディペンダビリティの基礎'],
@@ -58,8 +58,11 @@ function sanitizePublic(s) {
     .replace(/（アドバイザ：郷路さん）/g, '（アドバイザ：山﨑研究室の受講生）')
     .replace(/アドバイザ：郷路さん/g, 'アドバイザ（山﨑研究室の受講生）')
     .replace(/航空宇宙工学専攻（山﨑研究室）の郷路さん/g, '航空宇宙工学専攻（山﨑研究室）の受講生')
+    .replace(/アドバイザ講評の観点（郷路さん）/g, 'アドバイザ講評の観点')
     .replace(/アドバイザ（郷路さん）/g, 'アドバイザ')
-    .replace(/アドバイザの郷路さん/g, 'アドバイザ');
+    .replace(/アドバイザの郷路さん/g, 'アドバイザ')
+    .replace(/（郷路さん）/g, '（アドバイザ）')
+    .replace(/郷路さん/g, 'アドバイザ');
 }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = s => esc(s).replace(/https?:\/\/[^\s<>（）「」、。]+/g, u => `<a href="${u}">${u}</a>`).replace(/\n/g, '<br>');
