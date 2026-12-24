@@ -263,10 +263,7 @@ body:has(#guide[open]){overflow:hidden}
 }
 /* 15分チュートリアル */
 #guide [hidden]{display:none!important}
-#lessonStart{width:100%;display:block;text-align:left;background:#0097A7;color:white;border:0;border-radius:9px;margin:0 0 14px;padding:14px 17px;line-height:1.65}
-#lessonStart:hover{background:#007C8A}
-#lessonStart span{font-size:13px;font-weight:700;color:#b5f7eb}
-#lessonStart strong{display:block;font-size:clamp(16px,1.25vw,18px);margin:2px 0 4px}
+.home-lesson{margin:0 0 14px;color:var(--ex-grey)}
 #lesson{width:min(1130px,94%);margin:auto;padding:16px 0 38px;font-size:15px;line-height:1.65;color:#333333}
 #lesson button{font-weight:600;font-size:14px;min-height:39px;padding:7px 13px;line-height:1.5}
 #lesson button:disabled{opacity:.52;cursor:default}
@@ -345,10 +342,6 @@ body:has(#guide[open]){overflow:hidden}
  #lesson .l-table th,#lesson .l-table td{padding:6px}
 }
 @media(max-width:930px){
- #lessonStart{order:-1;padding:9px 15px;margin:0 0 15px}
- #lessonStart span{margin-right:10px}
- #lessonStart strong{display:inline}
- #lessonStart strong:after{content:'';display:block}
  #lesson .l-grid,#lesson .l-grid.l-choices{grid-template-columns:minmax(0,1fr);gap:13px}
  #lesson .lesson-nav small{display:block;margin:2px 0 0}
 }
@@ -368,7 +361,6 @@ body:has(#guide[open]){overflow:hidden}
  #lesson .l-circuit button{font-size:12px;padding:9px 0}
  #lesson .l-circuit svg{width:38px}
  #lesson .l-log li{gap:8px}
- #lessonStart strong{display:block}
 }
 
 /* 講義スライド（matsulab）の配色と見出しに合わせる */
@@ -382,7 +374,6 @@ body:has(#guide[open]){overflow:hidden}
 .tbl thead th{background:#333;color:#fff}
 .pill.pwr{color:#B35F00}
 .pill.ok{color:#0B8A33}
-#lessonStart span{color:#E0F7FA}
 #lesson .l-read strong{color:#80DEEA}
 .site-foot{padding:6px 14px 12px;font-size:11.5px;font-weight:700;color:var(--green)}
 .site-foot span{color:#999;font-weight:400;margin-left:12px}
@@ -646,6 +637,7 @@ button.ex-main:hover{background:#005f6b}
    </div>
    <p>設定と故障は既定値、場面は実習室（場面B）、時計は T+00:00:00 で始まります。</p>
   </section>
+  <p class="home-lesson">予習用　<button type="button" id="lessonStart" class="ex-link"><span>15分チュートリアル（衛星の構成、給電、放出、班別の正常運用）</span></button></p>
   <section class="ex-pick" id="teacherPick" hidden>
    <h2>講師用　班別テスト（手順の案内つき）</h2><span>詰まった班に該当する条件を見せるときに使います。</span>
    <div class="ex-teams">
@@ -655,7 +647,6 @@ button.ex-main:hover{background:#005f6b}
   </section>
   <footer class="ex-foot"><b>信頼性工学 2026　｜　matsulab</b><span>授業用モデル</span></footer>
   <div id="exerciseResources" hidden>
-   <button type="button" id="lessonStart"><span>15分チュートリアル</span></button>
    <button type="button" id="filmToggleBtn" aria-expanded="false"><strong>36秒解説映像を開く</strong></button>
 
    <div id="filmDrawer" class="hide">
@@ -5073,7 +5064,7 @@ function partMission(){
 }
 function analysisText(){
  const t=teams[learn.team],a=learn[learn.team],runs=trials[learn.team];
- return ['HEPTA-SAT　第12回　'+t.name+'（'+t.mission+'）','基本モデルの図と照合するための分析メモ','',
+ return ['HEPTA-SAT　15分チュートリアル　'+t.name+'（'+t.mission+'）','基本モデルの図と照合するための分析メモ','',
   '比較終了時刻　'+fmt(runs[0].end),'授業モデルで変えた条件　'+t.condition,'事前予想　'+(a.prediction||'未記入'),
   ...t.metrics.map((label,i)=>label+'　通常 '+runs[0].rows[i]+' ／ '+t.abnormal+' '+runs[1].rows[i]),'',
   t.question,...t.prompts.map((q,i)=>(i+1)+'．'+q+'\n'+(a.notes[i]||'未記入')),
@@ -5103,7 +5094,7 @@ function partAnalysis(){
    <p id="lessonReady" role="status" class="l-alert good"></p>
   </div>
   <p class="l-note">UCAの書き出し例　「［状態］のとき、［制御者］が［対象］に［指令］を出す／出さないと、［危険な状態］になる」。</p>
-  <p><b>次の演習</b>　基本モデルの図を使い、非安全なコントロールアクション（UCA）を2つ書きます。授業後半の検証実験（${t.id}）には、ここから進めます。</p>`;
+  <p><b>次の演習</b>　詳細操作で、担当する要求を満たす条件と破る条件を自分で作って試します。操作の前に、合否基準と見る値を決めておきます。</p>`;
 }
 function updateMemoProgress(){
  const n=learn[learn.team].notes.filter(v=>v.trim()).length;
@@ -5124,7 +5115,7 @@ function drawLesson(n=learn.page,move=false){
   <div class="l-foot">${lessonBtn(n?'page:'+(n-1):'home',n?'← 前へ':'← はじめに')}
    <small>${ready && n<4?'確認できました。次へ進みましょう。':hint}</small>
    ${n<4?lessonBtn('page:'+(n+1),'次へ　'+lessonParts[n+1]+' →','primary'):
-    lessonBtn('lab','後半の検証実験へ →','primary')}</div>`;
+    lessonBtn('lab',teams[learn.team].name+'の詳細操作へ →','primary')}</div>`;
  if($('lessonPhoto'))drawCamThumb($('lessonPhoto'),trials.camera[0].image);
  if($('lessonCount'))updateMemoProgress();
  if(move){guide.scrollTop=0;$('lessonTitle').focus({preventScroll:true})}
@@ -5186,7 +5177,7 @@ lesson.addEventListener('click',e=>{
    link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
    return;
   }
-  case 'lab':return startLab(learn.team,0);
+  case 'lab':lessonHome();return openFreeWorkbench(false,learn.team);
  }
  drawLesson();
  const focus=lesson.querySelector('[data-do="'+button.dataset.do+'"]')||lesson.querySelector('.l-question button, .l-foot .primary');
