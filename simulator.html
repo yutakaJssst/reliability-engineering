@@ -863,7 +863,7 @@ button.ex-main:hover{background:#005f6b}
 </div>
 <div class="ctrl-group">
 <span class="small" title="電力・軌道・送信時間等は演習用モデル値です">※数値は演習用モデル値・オリジナルSVG</span>
-<span id="top_status_pill" class="pill blue">RDS-3配線: 3個直列（実機確認済）</span>
+<span id="top_status_pill" class="pill blue">RDS-3配線: 3個直列（授業用の仮定）</span>
 <button id="btn_split" class="sm" title="構成図と物理/軌道を並べて表示">分割表示: OFF</button>
 </div>
 </div>
@@ -1262,7 +1262,7 @@ button.ex-main:hover{background:#005f6b}
 <label id="lbl_pcb_bound" class="hide"><input type="checkbox" id="chk_pcb_bound" checked> 物理基板の境界を表示</label>
 <label id="lbl_rds3_model">RDS-3配線
 <select id="rds3model">
-<option value="series3" selected>3個直列（実機確認済み：押下で給電0V）</option>
+<option value="series3" selected>3個直列（授業用の仮定：押下で給電0V）</option>
 <option value="diagram">構成図表記比較（充電マイナス側のみ）</option>
 </select>
 </label>
@@ -3080,7 +3080,7 @@ function render(){
   $('dtab_flt').innerHTML = fn > 0 ? ('故障注入 <span class="flt-badge">' + fn + '</span>') : '故障注入';
  }
  $('top_status_pill').textContent = S.rds3Model === 'series3'
-  ? 'RDS-3配線: 3個直列（実機確認済）' : 'RDS-3配線: 構成図表記比較（充電−側）';
+  ? 'RDS-3配線: 3個直列（授業用の仮定）' : 'RDS-3配線: 構成図表記比較（充電−側）';
  $('top_status_pill').className = 'pill ' + (S.rds3Model === 'series3' ? 'blue' : 'warn');
  const vTrue = trueVoltage(), vObc = obcPerceivedVoltage();
  const temp = temperature();
@@ -5005,7 +5005,7 @@ function partSwitches(){
   <p>${learn.energized?'✓':'①'} 電源をONにし、3個とも「解放」にします。</p>
   <p>${passed?'✓':'②'} そのままRDSを1個だけ押し、給電の変化を見ます。</p>
   ${lessonBtn('stow','収納状態に戻す')}`,
-  `<span class="l-tag">実機で確認した動作</span><h3>押すと切れるスイッチ</h3>
+  `<span class="l-tag">授業用の仮定（実機では未確認）</span><h3>押すと切れるスイッチ</h3>
   <p>RDSは押されると電流を遮り、解放されると電流を通します。ここでは電源が十分にあり、他の部品は正常とします。</p>
   <p>基本モデルの状態遷移図で「放出待ち（電源OFF）」から「起動待ち」に移る条件を指してください。</p>
   ${passed?'<div class="l-alert good">1個でも押すと給電が止まりました。3個のうち1個だけが導通したまま故障したら、収納中に気づけるでしょうか。</div>':'<div class="l-alert">スイッチの表示は現在の状態です。押すたびに状態が切り替わります。</div>'}`);
@@ -6492,7 +6492,7 @@ readParams();
 applyStageView();
 applySysLevel();
 syncTopbarHeight();
-log('env', 'シミュレーター起動：場面B（実習室）／ RDS-3配線=3個直列（実機確認済み）。');
+log('env', 'シミュレーター起動：場面B（実習室）／ RDS-3配線=3個直列（授業用の仮定）。');
 if(location.hash==='#free'){
  $('freeWorkbench').hidden=false;entered=true;syncTopbarHeight();render();
 }else{
