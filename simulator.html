@@ -397,16 +397,20 @@ button.on .flt-badge{background:#fff;color:#D32F2F}
 .wave-legend{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center}
 .wave-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 /* 用語集 */
-#gloss{width:min(760px,94vw);max-height:86vh;border:1px solid #D6DBD4;border-radius:10px;padding:0;color:#333}
-#gloss::backdrop{background:#33333366}
-#gloss header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:3px solid #D9EAD3;position:sticky;top:0;background:#fff}
-#gloss h2{margin:0;font-size:18px;color:var(--teal)}
-#gloss .g-body{padding:6px 18px 16px;font-size:13.5px;line-height:1.7}
-#gloss h3{margin:14px 0 4px;font-size:14px;border-left:4px solid var(--teal);padding-left:8px}
-#gloss dl{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:4px 14px;margin:0}
-#gloss dt{font-weight:700}
-#gloss dd{margin:0;border-bottom:1px solid #F0F0F0;padding-bottom:4px}
-@media(max-width:650px){#gloss dl{grid-template-columns:1fr}#gloss dd{margin-bottom:4px}}
+#gloss,#manualDlg{width:min(820px,94vw);max-height:86vh;border:1px solid #D6DBD4;border-radius:10px;padding:0;color:#333}
+#gloss::backdrop,#manualDlg::backdrop{background:#33333366}
+#gloss header,#manualDlg header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:3px solid #D9EAD3;position:sticky;top:0;background:#fff;z-index:2}
+#gloss h2,#manualDlg h2{margin:0;font-size:18px;color:var(--teal)}
+#gloss .g-body,#manualDlg .g-body{padding:8px 18px 18px;font-size:13.2px;line-height:1.65}
+#gloss h3,#manualDlg h3{margin:14px 0 6px;font-size:14px;border-left:4px solid var(--teal);padding-left:8px}
+#gloss dl,#manualDlg dl{display:grid;grid-template-columns:minmax(130px,195px) 1fr;gap:5px 14px;margin:0}
+#gloss dt,#manualDlg dt{font-weight:700}
+#gloss dd,#manualDlg dd{margin:0;border-bottom:1px solid #F0F0F0;padding-bottom:5px}
+.man-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.man-card{background:#FAFAFA;border:1px solid #D6DBD4;border-radius:6px;padding:8px 10px}
+.man-card b{display:block;color:var(--teal);margin-bottom:2px}
+.man-tip{background:#E6F5F7;border-left:4px solid var(--teal);border-radius:4px;padding:7px 10px;margin:8px 0;font-size:12.8px}
+@media(max-width:650px){#gloss dl,#manualDlg dl,.man-grid{grid-template-columns:1fr}#gloss dd,#manualDlg dd{margin-bottom:4px}}
 
 /* 第13回の演習。主操作と観測値を先に、そのほかの機能は自由操作で扱う。 */
 :root{--ex-teal:#007785;--ex-line:#d9ead3;--ex-grey:#56636a}
@@ -567,7 +571,7 @@ button.ex-main:hover{background:#005f6b}
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="guide-head"><div class="guide-wrap guide-row">
   <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 1 29 8.5 16 16 3 8.5Z" fill="#02BD35"/><path d="m3 11 12 7v13L3 24Z" fill="#0097A7"/><path d="m17 18 12-7v13l-12 7Z" fill="#333333"/><circle cx="22" cy="21" r="2" fill="#FF8F00"/></svg><b>HEPTA-SAT シミュレーター</b><span>信頼性工学　総合演習</span></div>
-  <div class="ctrl-group"><button class="ex-link" id="glossBtn2">用語集</button><button id="homeResults" class="ex-link" hidden>テスト結果</button><button id="guideSkip" hidden>実験に戻る</button></div>
+  <div class="ctrl-group"><button class="ex-link" id="manualBtnHome">操作マニュアル</button><button class="ex-link" id="glossBtn2">用語集</button><button class="ex-link" id="homeFree" title="衛星・地上局・故障を自分で操作する詳細画面を開きます">詳細操作（自分で試す）</button><button id="homeResults" class="ex-link" hidden>テスト結果</button><button id="guideSkip" hidden>実験に戻る</button></div>
  </div></div>
  <section id="lesson" hidden aria-label="15分チュートリアル"></section>
  <div id="guideHome" class="guide-wrap">
@@ -656,7 +660,9 @@ button.ex-main:hover{background:#005f6b}
  <div class="ex-top">
   <button class="ex-link" id="exHome">‹　実験を選ぶ</button>
   <span id="exTeam"></span>
+  <button class="ex-link" id="exManual">操作マニュアル</button>
   <button class="ex-link" id="exGloss">用語集</button>
+  <button class="ex-link" id="exFree" title="現在の条件・設定のまま衛星や地上局を自分で操作します">詳細操作で試す</button>
   <button class="ex-link" id="exResults" hidden>テスト結果</button>
  </div>
  <h1 id="exTitle" tabindex="-1"></h1>
@@ -701,7 +707,9 @@ button.ex-main:hover{background:#005f6b}
 </svg>
 <h1>HEPTA-SAT シミュレーター</h1>
 </div>
+<button id="freeBackEx" class="primary sm hide" title="元のガイド実験に戻ります（記録は保持されます）">‹ ガイドに戻る</button>
 <button id="guideBack" class="sm">はじめに</button>
+<button id="manualBtnFree" class="sm" title="画面構成と要求検証の逆引き早見表">操作マニュアル</button>
 <button id="glossBtn" class="sm" title="画面に出てくる略語や専門用語の説明">用語集</button>
 <div class="seg" role="group" aria-label="場面切替">
 <button id="btn_sceneB" class="on">場面B：実習室</button>
@@ -2070,6 +2078,32 @@ button.ex-main:hover{background:#005f6b}
 <dt>UART</dt><dd>OBCとGPS・通信機を1対1でつなぐ通信。</dd>
 <dt>ADC</dt><dd>電圧や温度を数値に変える回路。OBCはこの値で電圧を「知る」ので、実際の値とずれることがある。</dd>
 </dl>
+</div>
+</dialog>
+<dialog id="manualDlg" aria-labelledby="manualTitle">
+<header><h2 id="manualTitle">HEPTA-SAT シミュレーター操作マニュアル（逆引き早見表）</h2><button id="manualClose" class="sm">閉じる</button></header>
+<div class="g-body">
+<div class="man-tip"><strong>使い分けの目安：</strong>まず<strong>「詳細操作（自分で試す）」</strong>で自分の要求を破綻させる条件（設定・故障・コマンド・スイッチ）を考えて衛星を動かし、手順や2条件の比較表を揃えたいときに<strong>ガイド画面</strong>（「テスト結果」→「表をコピー」）を使います。</div>
+<h3>1. 詳細操作画面の4エリア</h3>
+<div class="man-grid">
+<div class="man-card"><b>① 上部バー（場面・時計）</b>場面B（実習室）／場面A（軌道上）、情報班／電子班、倍速（×1〜×3600）・▶再開・+1s・+60s・次の可視まで・+1周回・1手戻す。</div>
+<div class="man-card"><b>② 中央3タブ（衛星と軌道）</b>「①物理・実機」で衛星のRDS-1〜3・電源SW・RBFピン・DMMプローブ・可変電源を直接クリック。「②構成」で遮断経路、「③軌道」で地球周回（▶周回再生）とRF発射回数を確認。</div>
+<div class="man-card"><b>③ ミッション操作バー（地上局指令）</b>情報班：撮影予約(+3分)・保存データ要求・TLM取得。電子班：ミッション開始・保存データ要求・TLM取得。WAIT中は「抑止満了まで早送り」も表示。</div>
+<div class="man-card"><b>④ 右パネル（条件づくりと確認）</b>「設計設定」で閾値・検査・優先順位を変更、「故障注入」でRDS固着・時計ずれ・劣化・無応答等を注入、「地上局」で受信画像・放射線グラフ・混信テストを確認。</div>
+</div>
+<h3>2. やりたいこと別・逆引き表（要求検証のヒント）</h3>
+<dl>
+<dt>放出前の給電遮断・誤起動（RE5・RI3）</dt><dd>場面Aで「故障注入」→RDS導通固着、または「①物理」の「放出 (Deploy)」。場面Bでは衛星図のRDS-1〜3を直接クリックし、基板上の「RDS Ω」プローブで抵抗（OL／0.5 Ω）を計測。</dd>
+<dt>電源瞬断と再起動タイマー（RI3・T2）</dt><dd>「設計設定」→「再起動時の待ち時間（継続／リセット）」を切り替え、「故障注入」→「電源瞬断」を起こして再起動から初回送信までの経過を比較。</dd>
+<dt>混信・なりすまし・CRC検査（RI1）</dt><dd>場面Bで「設計設定」→Dest／Src／CRCの3検査をON/OFFし、「地上局」タブの混信・なりすまし・CRC破損テストボタンでコマンドを送信。</dd>
+<dt>予約撮影と時計ずれ（RI2）</dt><dd>「故障注入」→「OBC時計ずれ (+30s/分)」を入れ、ミッションバーの「撮影予約 (+3分)」→撮影→「保存データ要求」で「地上局」タブの記録時刻と真の撮影時刻を比較。</dd>
+<dt>自動送信・可視外送信抑止（RI4・RI5）</dt><dd>「設計設定」→「自動ビーコン」「可視外送信（抑止／許可）」を切り替え、「③軌道」タブのRF発射モニタ（総発射・可視外発射）と地上局受信を比較。</dd>
+<dt>画像送信中の優先応答（RI6）</dt><dd>「設計設定」→「送信優先（TLM・CMD優先／データ優先）」を切り替え、画像送信中にミッションバーの「TLM取得」を押して受付可否（BUSY／ACK）と応答秒数を確認。</dd>
+<dt>継続測定・過放電防止（RE1・RE6）</dt><dd>「設計設定」→下限電圧・復帰電圧（3.6 V／3.8 V）・動作（低電力／放電停止）や「故障注入」の保存容量1/10を切替。場面Bの可変電源スライダでT3のヒステリシスも確認可能。</dd>
+<dt>SAA・データ回収・電力収支（RE2〜RE4）</dt><dd>「故障注入」で放射線センサ0固定／XBee無応答／太陽電池50%劣化を注入。「③軌道」タブの「▶ 周回再生 (×600)」や「+1周回(90m)」で1周回（5,400秒）の収支やSAAピークを確認。</dd>
+<dt>許可周波数・過温度・組立安全（RE7・RE8）</dt><dd>「設計設定」の過温度SAFE・周波数、または場面B「①物理」の配線短絡・逆接続・アンテナ未接続を切り替え、電流・保護ヒューズ・基板温度と「③軌道」の帯域外発射を確認。</dd>
+</dl>
+<div class="man-tip"><strong>メモ：</strong>ガイド画面から「詳細操作で試す」を開くと、現在の条件のコピーで自由に実験でき、左上の「‹ ガイドに戻る」で元の記録を保ったまま戻れます。</div>
 </div>
 </dialog>
 <script>
@@ -5897,7 +5931,7 @@ function updateBench(host,key,choice){
 
 // 実験ごとに時計と設定を保持する。完了時の数値は再実験でも上書きしない。
 const runs=new Map(), lastChoice=new Map(), results=[];
-let current=null, separating=false;
+let current=null, separating=false, freeReturn=null;
 function busy(){return !!ffAnim || separating;}
 function activeChoices(){
  const options=exercises[lab][2].map((_,i)=>i);
@@ -5951,6 +5985,7 @@ function startLab(key,choice,restart=false){
   runs.set(id,current);
  }
  $('freeWorkbench').hidden=true;
+ $('freeBackEx').classList.add('hide');
  $('exercise').hidden=false;
  $('exTeam').textContent=key==='release'?'両班共通　RE5・RI3':(key.startsWith('RI')?'情報科学班　':'電子班　')+key;
  $('exTitle').textContent=exercises[key][1];
@@ -6093,7 +6128,7 @@ function renderExercise(){
  $('exNext').disabled=running;
  $('exUndo').hidden=done || !idx || running;
  $('exResults').hidden=!results.length || done && next===undefined;
- for(const el of document.querySelectorAll('#exCases button,#exCases select,#exHome,#exResults,#exGloss'))el.disabled=running;
+ for(const el of document.querySelectorAll('#exCases button,#exCases select,#exHome,#exResults,#exGloss,#exFree'))el.disabled=running;
  $('exProgress').style.width=100*(idx+(ffAnim?ffAnim.done/ffAnim.total:0))/actions.length+'%';
  $('exBench').hidden=S.scene!=='B';
  $('exScene').hidden=S.scene!=='A';
@@ -6156,13 +6191,43 @@ for(const [key,[name]] of Object.entries(exercises)){
 for(const b of $('guideHome').querySelectorAll('[data-lab]')){
  b.onclick=()=>startLab(b.dataset.lab);
 }
+function openFreeWorkbench(fromExercise){
+ if(busy())return;
+ flushFastForward();
+ if(!paused)$('pause').click();
+ if(fromExercise && lab && current){
+  current.state=S;
+  current.controls=snapshotAllControls();
+  current.undo=undoStack;
+  freeReturn={key:lab,choice:labChoice};
+  S=JSON.parse(JSON.stringify(S));
+  clearUndo();
+  uiState.stageTab=(S.scene==='A' && !S.stowed)?'orb':'phys';
+ }else{
+  freeReturn=null;
+  if(!S)S=createInitialState('A','camera');
+ }
+ lab='';
+ current=null;
+ $('btn_sceneB').classList.toggle('on',S.scene==='B');
+ $('btn_sceneA').classList.toggle('on',S.scene==='A');
+ $('btn_misCam').classList.toggle('on',S.mission==='camera');
+ $('btn_misRad').classList.toggle('on',S.mission==='radiation');
+ $('exercise').hidden=true;
+ $('freeWorkbench').hidden=false;
+ $('freeBackEx').classList.toggle('hide',!freeReturn);
+ if(guide.open)guide.close();
+ entered=true;lastTickMs=0;logDirty=true;dirty=true;
+ readParams();applyStageView();syncPlayControls();syncTopbarHeight();render();
+ window.scrollTo(0,0);
+}
 function openGuide(){
  if(busy() && lab)return;
  flushFastForward();
  if(!paused)$('pause').click();
  $('homeResults').hidden=!results.length;
  $('guideSkip').hidden=!entered;
- $('guideSkip').textContent='実験に戻る';
+ $('guideSkip').textContent=lab?'実験に戻る':'詳細操作に戻る';
  for(const b of $('guideHome').querySelectorAll('[data-lab]')){
   const key=b.dataset.lab;
   const done=exercises[key][2].every((_,i)=>key==='release' && i>=2 || runs.get(key+':'+i)?.result);
@@ -6182,8 +6247,22 @@ function closeGuide(){
 function exitIntro(){if(!lesson.hidden)lessonHome();else if(entered)closeGuide()}
 $('guideBack').onclick=$('exHome').onclick=openGuide;
 $('guideSkip').onclick=exitIntro;
+$('homeFree').onclick=()=>openFreeWorkbench(false);
+$('exFree').onclick=()=>openFreeWorkbench(true);
+$('freeBackEx').onclick=()=>{
+ if(freeReturn){
+  const target=freeReturn;freeReturn=null;
+  if(!paused)$('pause').click();
+  cancelFastForward();
+  startLab(target.key,target.choice);
+ }else openGuide();
+};
 guide.oncancel=e=>{e.preventDefault();exitIntro()};
 $('exGloss').onclick=()=>$('gloss').showModal();
+const openManual=()=>$('manualDlg').showModal();
+$('manualBtnHome').onclick=$('exManual').onclick=$('manualBtnFree').onclick=openManual;
+$('manualClose').onclick=()=>$('manualDlg').close();
+$('manualDlg').addEventListener('click',e=>{if(e.target===$('manualDlg'))$('manualDlg').close()});
 window.addEventListener('resize',()=>{
  if(lab && S.scene==='A')updateMission($('exScene'));
 });
@@ -6284,7 +6363,10 @@ if(location.hash==='#free'){
   $('filmDrawer').scrollIntoView();
  }
 }
-window.addEventListener('hashchange',()=>{if(location.hash==='#tutorial' && !busy())showLesson()});
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#tutorial' && !busy())showLesson();
+ if(location.hash==='#free' && !busy())openFreeWorkbench(false);
+});
 requestAnimationFrame(loop);
 })();
 </script>
