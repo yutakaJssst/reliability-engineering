@@ -2242,7 +2242,7 @@ let uiState = {
 function createInitialState(scene, mission){
  const isA = scene === 'A';
  return {
-  t: 0, scene, mission,
+  t: 0, scene, mission, starter: '',
   rng: 123456789,
   sw: isA,
   pwrSrc: isA ? 'SOLAR' : 'EXT', // Mutually exclusive: 'SOLAR' | 'EXT'
@@ -3067,6 +3067,9 @@ function render(){
  if(lab){renderExercise();dirty=false;return}
  if($('freeWorkbench').hidden){dirty=false;return}
  const blind = uiState.lens === 'blind';
+ const starter = S.starter && $('starter').querySelector('option[value="' + S.starter + '"]');
+ const starterText = starter ? '選択中：' + starter.textContent.split('：')[1] : '（運用状態を選択…）';
+ if ($('starter').options[0].textContent !== starterText) $('starter').options[0].textContent = starterText;
  $('clock').textContent = fmt(S.t);
  renderEvents();
  $('blind_banner').classList.toggle('hide', !blind);
@@ -4178,7 +4181,8 @@ function applyStarter(key){
   uiState.stageTab = 'orb'; applyStageView();
   applyDrawerTab('gs');
  }
- $('starter').value = '';
+ S.starter = key;
+ $('starter').value = ''; // 同じシナリオを選び直せるよう空に戻す。名前は render() が表示する
  syncElectricalNow();
  dirty = true;
 }
