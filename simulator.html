@@ -439,6 +439,27 @@ button.ex-main:hover{background:#005f6b}
 .ex-pick{padding:22px 0 16px}
 #guide .ex-pick h2{display:inline-block;margin:0 16px 0 0;font-size:23px}
 .ex-pick>span{color:var(--ex-grey)}
+.free-start{display:flex;flex-wrap:wrap;gap:14px 20px;margin:18px 0 12px}
+#guideHome .free-start .ex-main{min-width:310px}
+#guideHome #freeStart p{font-size:14px;margin:0}
+#recDlg{width:min(980px,95vw);max-height:92vh;padding:20px 26px;border:1px solid #acbdbe;border-radius:7px;font-size:15px;line-height:1.6;color:#333}
+#recDlg::backdrop{background:#10293888}
+#recDlg[open]{display:flex;flex-direction:column;gap:12px}
+#recDlg h2{margin:0;font-size:21px;color:var(--ex-teal)}
+#recDlg h3{margin:0 0 4px;font-size:15px;color:var(--ex-teal)}
+#recDlg .rec-auto{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;overflow:auto;min-height:120px;border-block:1px solid var(--ex-line);padding:10px 0}
+#recDlg .rec-auto>div{min-width:0}
+#recDlg .rec-auto ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;overflow-wrap:anywhere}
+#recDlg .rec-auto table{width:100%;border-collapse:collapse;font-size:13.5px}
+#recDlg .rec-auto :is(th,td){border-bottom:1px solid #cad3db;padding:3px 8px;text-align:left;font-weight:400;vertical-align:top;overflow-wrap:anywhere}
+#recDlg .rec-auto td{font-weight:600}
+#recDlg .rec-form{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px 14px}
+#recDlg .rec-form label{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;font-size:14px;font-weight:600}
+#recDlg .rec-form .wide{grid-column:1/-1}
+#recDlg .rec-form :is(input,select,textarea){font:inherit;font-weight:400;min-height:36px;padding:5px 8px;border:1px solid #92a6ad;border-radius:4px;background:#fff}
+#recDlg button{min-height:38px;font-size:15px;border-radius:4px}
+#recMsg{margin-right:auto;font-size:14px;color:#a33000}
+@media(max-width:700px){#recDlg .rec-auto,#recDlg .rec-form{grid-template-columns:1fr}}
 .ex-teams{display:grid;grid-template-columns:1fr 1fr;gap:4.2%;margin-top:18px}
 .ex-teams>div>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:18px;margin-top:9px}
 #pickInfo{grid-template-rows:repeat(3,auto)}
@@ -506,7 +527,11 @@ button.ex-main:hover{background:#005f6b}
 #exReport .ex-row{padding-bottom:10px;border-bottom:3px solid var(--ex-line);flex-shrink:0}
 #reportRows{overflow:auto;min-height:90px}
 #exReport td{font-size:14px;white-space:pre-line;min-width:5.5em;font-weight:400;vertical-align:top}
-#exReport td:nth-child(4){min-width:19em}
+#exReport td:nth-child(3),#exReport td:nth-child(6){min-width:3.6em}
+#exReport td:nth-child(4){min-width:14em}
+#exReport td:nth-child(5){min-width:17em}
+#exReport td:nth-child(7){min-width:9em}
+#exReport td:nth-child(n+8){white-space:nowrap}
 #exReport .ex-exports{justify-content:flex-end;flex-shrink:0}
 #reportInfo,#reportMsg{font-size:14px;color:var(--ex-grey)}
 #reportMsg{margin-right:auto}
@@ -571,7 +596,7 @@ button.ex-main:hover{background:#005f6b}
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="guide-head"><div class="guide-wrap guide-row">
   <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 1 29 8.5 16 16 3 8.5Z" fill="#02BD35"/><path d="m3 11 12 7v13L3 24Z" fill="#0097A7"/><path d="m17 18 12-7v13l-12 7Z" fill="#333333"/><circle cx="22" cy="21" r="2" fill="#FF8F00"/></svg><b>HEPTA-SAT シミュレーター</b><span>信頼性工学　総合演習</span></div>
-  <div class="ctrl-group"><button class="ex-link" id="manualBtnHome">操作マニュアル</button><button class="ex-link" id="glossBtn2">用語集</button><button class="ex-link" id="homeFree" title="衛星・地上局・故障を自分で操作する詳細画面を開きます">詳細操作（自分で試す）</button><button id="homeResults" class="ex-link" hidden>テスト結果</button><button id="guideSkip" hidden>実験に戻る</button></div>
+  <div class="ctrl-group"><button class="ex-link" id="manualBtnHome">操作マニュアル</button><button class="ex-link" id="glossBtn2">用語集</button><button id="homeResults" class="ex-link" hidden>テスト結果</button><button id="guideSkip" hidden>実験に戻る</button></div>
  </div></div>
  <section id="lesson" hidden aria-label="15分チュートリアル"></section>
  <div id="guideHome" class="guide-wrap">
@@ -613,11 +638,19 @@ button.ex-main:hover{background:#005f6b}
     </g>
    </svg>
   </section>
-  <section class="ex-pick">
-   <h2>班別テスト</h2><span>自班で担当する要求を選んでください。</span>
+  <section class="ex-pick" id="freeStart">
+   <h2>② 演習1　詳細操作</h2><span>担当する要求を確かめる条件と操作を自分で考え、衛星と地上局を動かして試します。</span>
+   <div class="free-start">
+    <button type="button" class="ex-main" data-free="camera">情報科学班　予約撮影で始める</button>
+    <button type="button" class="ex-main" data-free="radiation">電子班　放射線観測で始める</button>
+   </div>
+   <p>設定と故障は既定値、場面は実習室（場面B）、時計は T+00:00:00 で始まります。</p>
+  </section>
+  <section class="ex-pick" id="teacherPick" hidden>
+   <h2>講師用　班別テスト（手順の案内つき）</h2><span>詰まった班に該当する条件を見せるときに使います。</span>
    <div class="ex-teams">
-    <div><h3>② 情報科学班　予約撮影</h3><div id="pickInfo"></div></div>
-    <div><h3>③ 電子班　放射線観測</h3><div id="pickElec"></div></div>
+    <div><h3>情報科学班　予約撮影</h3><div id="pickInfo"></div></div>
+    <div><h3>電子班　放射線観測</h3><div id="pickElec"></div></div>
    </div>
   </section>
   <footer class="ex-foot"><b>信頼性工学 2026　｜　matsulab</b><span>授業用モデル</span></footer>
@@ -658,7 +691,7 @@ button.ex-main:hover{background:#005f6b}
 
 <main id="exercise" hidden>
  <div class="ex-top">
-  <button class="ex-link" id="exHome">‹　実験を選ぶ</button>
+  <button class="ex-link" id="exHome">‹　はじめの画面</button>
   <span id="exTeam"></span>
   <button class="ex-link" id="exManual">操作マニュアル</button>
   <button class="ex-link" id="exGloss">用語集</button>
@@ -696,6 +729,20 @@ button.ex-main:hover{background:#005f6b}
  <div id="reportRows" tabindex="0"></div>
  <div class="ex-exports"><span id="reportMsg" role="status"></span><button id="exCopy">表をコピー</button><button id="exCSV" class="ex-main">CSVで保存</button></div>
 </dialog>
+<dialog id="recDlg" aria-labelledby="recTitle">
+ <h2 id="recTitle">この結果を記録</h2>
+ <div class="rec-auto" tabindex="0">
+  <div><h3>変えた設定（既定値との違い）</h3><ul id="recSet"></ul><h3>操作の履歴</h3><ul id="recOps"></ul></div>
+  <div><h3>観測値</h3><table><tbody id="recObs"></tbody></table></div>
+ </div>
+ <div class="rec-form">
+  <label>確かめた要求<select id="recReq"><option value="">選択してください</option></select></label>
+  <label>条件の名前<input id="recName" placeholder="何を変えた条件かを短く書く"></label>
+  <label>合否<select id="recVerdict"><option value="">選択してください</option><option>合格</option><option>不合格</option><option>要確認</option></select></label>
+  <label class="wide">根拠にした値（どの値を見て、要求の合否基準とどう比べたか）<textarea id="recBasis" rows="2"></textarea></label>
+ </div>
+ <div class="ex-exports"><span id="recMsg" role="status"></span><button id="recCancel">やめる</button><button id="recSave" class="ex-main">記録する</button></div>
+</dialog>
 <section id="freeWorkbench" hidden>
 <header class="topbar">
 
@@ -709,7 +756,7 @@ button.ex-main:hover{background:#005f6b}
 </div>
 <button id="freeBackEx" class="primary sm hide" title="元のガイド実験に戻ります（記録は保持されます）">‹ ガイドに戻る</button>
 <button id="guideBack" class="sm">はじめに</button>
-<button id="manualBtnFree" class="sm" title="画面構成と要求検証の逆引き早見表">操作マニュアル</button>
+<button id="manualBtnFree" class="sm" title="どこに何の操作があるかの一覧">操作マニュアル</button>
 <button id="glossBtn" class="sm" title="画面に出てくる略語や専門用語の説明">用語集</button>
 <div class="seg" role="group" aria-label="場面切替">
 <button id="btn_sceneB" class="on">場面B：実習室</button>
@@ -757,6 +804,9 @@ button.ex-main:hover{background:#005f6b}
 <button id="step_orbit" class="sm" title="軌道1周回分（90分＝5,400秒）時計を進めます">+1周回(90m)</button>
 <button id="btn_undo" class="sm" disabled title="直前の時間送り・コマンド・設定変更の1手前に戻します">↩ 1手戻す</button>
 <button id="reset" class="sm" title="動作を初期化。設計設定・故障設定は保持し、ドリル中は開始前の設定に復元">リセット</button>
+<button id="resetAll" class="sm" title="設計設定と故障設定もすべて既定値に戻して、今の場面を最初から始めます">既定設定に戻す</button>
+<button id="recBtn" class="primary sm" title="変えた設定・操作の履歴・観測値を残し、根拠と合否を書きます">この結果を記録</button>
+<button id="freeResults" class="sm" hidden>テスト結果</button>
 </div>
 </header>
 <div id="mission_bar" class="mission-bar">
@@ -2081,29 +2131,40 @@ button.ex-main:hover{background:#005f6b}
 </div>
 </dialog>
 <dialog id="manualDlg" aria-labelledby="manualTitle">
-<header><h2 id="manualTitle">HEPTA-SAT シミュレーター操作マニュアル（逆引き早見表）</h2><button id="manualClose" class="sm">閉じる</button></header>
+<header><h2 id="manualTitle">操作マニュアル（どこに何の操作があるか）</h2><button id="manualClose" class="sm">閉じる</button></header>
 <div class="g-body">
-<div class="man-tip"><strong>使い分けの目安：</strong>まず<strong>「詳細操作（自分で試す）」</strong>で自分の要求を破綻させる条件（設定・故障・コマンド・スイッチ）を考えて衛星を動かし、手順や2条件の比較表を揃えたいときに<strong>ガイド画面</strong>（「テスト結果」→「表をコピー」）を使います。</div>
-<h3>1. 詳細操作画面の4エリア</h3>
-<div class="man-grid">
-<div class="man-card"><b>① 上部バー（場面・時計）</b>場面B（実習室）／場面A（軌道上）、情報班／電子班、倍速（×1〜×3600）・▶再開・+1s・+60s・次の可視まで・+1周回・1手戻す。</div>
-<div class="man-card"><b>② 中央3タブ（衛星と軌道）</b>「①物理・実機」で衛星のRDS-1〜3・電源SW・RBFピン・DMMプローブ・可変電源を直接クリック。「②構成」で遮断経路、「③軌道」で地球周回（▶周回再生）とRF発射回数を確認。</div>
-<div class="man-card"><b>③ ミッション操作バー（地上局指令）</b>情報班：撮影予約(+3分)・保存データ要求・TLM取得。電子班：ミッション開始・保存データ要求・TLM取得。WAIT中は「抑止満了まで早送り」も表示。</div>
-<div class="man-card"><b>④ 右パネル（条件づくりと確認）</b>「設計設定」で閾値・検査・優先順位を変更、「故障注入」でRDS固着・時計ずれ・劣化・無応答等を注入、「地上局」で受信画像・放射線グラフ・混信テストを確認。</div>
-</div>
-<h3>2. やりたいこと別・逆引き表（要求検証のヒント）</h3>
+<div class="man-tip"><strong>詳細操作の進め方：</strong>設定や故障を決める → シナリオか場面を選ぶ → 時計を進めて操作する → 「この結果を記録」で根拠と合否を書く。どの値で合否を決めるかは、自班の要求文と検証方法から考えます。</div>
+<h3>時計と場面（上部のバー）</h3>
 <dl>
-<dt>放出前の給電遮断・誤起動（RE5・RI3）</dt><dd>場面Aで「故障注入」→RDS導通固着、または「①物理」の「放出 (Deploy)」。場面Bでは衛星図のRDS-1〜3を直接クリックし、基板上の「RDS Ω」プローブで抵抗（OL／0.5 Ω）を計測。</dd>
-<dt>電源瞬断と再起動タイマー（RI3・T2）</dt><dd>「設計設定」→「再起動時の待ち時間（継続／リセット）」を切り替え、「故障注入」→「電源瞬断」を起こして再起動から初回送信までの経過を比較。</dd>
-<dt>混信・なりすまし・CRC検査（RI1）</dt><dd>場面Bで「設計設定」→Dest／Src／CRCの3検査をON/OFFし、「地上局」タブの混信・なりすまし・CRC破損テストボタンでコマンドを送信。</dd>
-<dt>予約撮影と時計ずれ（RI2）</dt><dd>「故障注入」→「OBC時計ずれ (+30s/分)」を入れ、ミッションバーの「撮影予約 (+3分)」→撮影→「保存データ要求」で「地上局」タブの記録時刻と真の撮影時刻を比較。</dd>
-<dt>自動送信・可視外送信抑止（RI4・RI5）</dt><dd>「設計設定」→「自動ビーコン」「可視外送信（抑止／許可）」を切り替え、「③軌道」タブのRF発射モニタ（総発射・可視外発射）と地上局受信を比較。</dd>
-<dt>画像送信中の優先応答（RI6）</dt><dd>「設計設定」→「送信優先（TLM・CMD優先／データ優先）」を切り替え、画像送信中にミッションバーの「TLM取得」を押して受付可否（BUSY／ACK）と応答秒数を確認。</dd>
-<dt>継続測定・過放電防止（RE1・RE6）</dt><dd>「設計設定」→下限電圧・復帰電圧（3.6 V／3.8 V）・動作（低電力／放電停止）や「故障注入」の保存容量1/10を切替。場面Bの可変電源スライダでT3のヒステリシスも確認可能。</dd>
-<dt>SAA・データ回収・電力収支（RE2〜RE4）</dt><dd>「故障注入」で放射線センサ0固定／XBee無応答／太陽電池50%劣化を注入。「③軌道」タブの「▶ 周回再生 (×600)」や「+1周回(90m)」で1周回（5,400秒）の収支やSAAピークを確認。</dd>
-<dt>許可周波数・過温度・組立安全（RE7・RE8）</dt><dd>「設計設定」の過温度SAFE・周波数、または場面B「①物理」の配線短絡・逆接続・アンテナ未接続を切り替え、電流・保護ヒューズ・基板温度と「③軌道」の帯域外発射を確認。</dd>
+<dt>場面B／場面A</dt><dd>実習室の机上と、軌道上を切り替える。切り替えると時計は最初に戻り、設定と故障は残る。</dd>
+<dt>シナリオ</dt><dd>机上電源・放出機構収納・軌道上1周回運用・複数班運用の状態から始める。設定と故障は残る。</dd>
+<dt>時計</dt><dd>▶ 再開／一時停止、×1〜×3600、+1s、+60s、次の可視まで、+1周回(90m)。</dd>
+<dt>やり直し</dt><dd>「1手戻す」は直前の操作だけを戻す。「リセット」は動作だけを最初に戻し、設定と故障を残す。「既定設定に戻す」は設定と故障も戻す。</dd>
 </dl>
-<div class="man-tip"><strong>メモ：</strong>ガイド画面から「詳細操作で試す」を開くと、現在の条件のコピーで自由に実験でき、左上の「‹ ガイドに戻る」で元の記録を保ったまま戻れます。</div>
+<h3>衛星と軌道（中央の3つのタブ）</h3>
+<dl>
+<dt>① 物理・実機</dt><dd>電源スイッチ、RDS-1〜3、RBFピン、放出と収納、テスターで測る点（RDS Ω・電池・5.0V・3.3V）。場面Bでは可変安定化電源、配線・極性・アンテナ・電池の状態も変えられる。</dd>
+<dt>② システム構成</dt><dd>電力と信号の経路。どこで切れているかを色で示す。</dd>
+<dt>③ 軌道・地上局・通信</dt><dd>軌道上の位置と可視範囲、衛星が電波を出した回数、パケットの一覧と結果、他班の地上局からの指令。</dd>
+</dl>
+<h3>地上局からの指令（ミッションバーと「地上局」）</h3>
+<dl>
+<dt>ミッションバー</dt><dd>情報班：撮影予約(+3分)・保存データ要求・TLM取得。電子班：ミッション開始・保存データ要求・TLM取得。</dd>
+<dt>コマンド送信コンソール</dt><dd>送信元・宛先・コマンド・引数を自分で決めて送る。</dd>
+<dt>受信データ</dt><dd>最新のテレメトリ、受信した画像と放射線データ。表に出るのは最新8件。「真の時刻を表示」で実際の時刻と並べる。</dd>
+</dl>
+<h3>条件をつくる（右の「設計設定」と「故障注入」）</h3>
+<dl>
+<dt>設計設定</dt><dd>起動後の抑止時間、再起動時のタイマー、WDT、下限電圧・動作・継続時間・復帰電圧、過温度保護、受信フレーム検査、自動送信、送信キュー優先、可視外送信、送信周波数、通信機の再初期化、測定間隔。</dd>
+<dt>故障注入</dt><dd>RDSの固着、電源2秒瞬断、電池容量・太陽電池出力50%、過温度、OBCのハング・時計ずれ、TLM/ADCの遅延、保存領域 1/10、センサ0固定、フレーム損失、周波数逸脱、CRC破損、通信機の無応答、他班の混信・なりすまし。</dd>
+</dl>
+<h3>結果を読む・残す</h3>
+<dl>
+<dt>時刻のバー</dt><dd>場面Aで、放出・起動・初回送信・初回受信の時刻と送信回数を表示する。</dd>
+<dt>実行ログ</dt><dd>右側の一番端のタブ。操作と観測の記録を時刻つきで表示し、コピーできる。</dd>
+<dt>この結果を記録</dt><dd>変えた設定、操作の履歴、観測値を残す。確かめた要求、根拠にした値、合否は自分で書く。</dd>
+<dt>テスト結果</dt><dd>記録の一覧。「表をコピー」でMiroへ、「CSVで保存」で手元へ残す。再読み込みすると消える。</dd>
+</dl>
 </div>
 </dialog>
 <script>
@@ -2222,7 +2283,7 @@ function createInitialState(scene, mission){
   gen: 0, use: 0, orbitSeconds: 0, lastOrbit: null, minV: null, minVAt: null, lowAt: null,
   hist: [], // {t, v, genW, useW, mode, sun, link, tlmV}
   tlm: null, rxImg: [], rxRec: [], rxRecCount: 0,
-  log: []
+  log: [], ops: [], comm: []
  };
 }
 function simRand(){
@@ -2235,6 +2296,8 @@ function simRand(){
 function log(who, msg){
  S.log.push({ t: S.t, who, msg });
  if (S.log.length > 2000) S.log.shift();
+ // 「この結果を記録」用の操作履歴。ログの消去や上限の影響を受けない。
+ if (who === 'env' && !/^(AOS|LOS)：|^応答なし/.test(msg)) S.ops.push({ t: S.t, msg });
  logDirty = true;
 }
 function recordTransition(from, to, trigger){
@@ -2358,6 +2421,8 @@ function recordPacket(dir, src, dest, cmd, param, crcOk, freq, result){
  S.pktSeq++;
  S.packets.unshift({ t: S.t, dir, src, dest, cmd, param, seq: S.pktSeq, crcOk, freq, result });
  if (S.packets.length > 20) S.packets.pop();
+ if (dir === 'UL') S.ops.push({ t: S.t, msg: '指令：' + src + '→' + dest + ' ' + cmd + (param && param !== '-' ? '（' + param + '）' : '') });
+ if (cmd !== 'TLM(Beacon)') S.comm.push({ t: S.t, dir, src, dest, cmd, param, crcOk, result });
 }
 function boot(reason){
  const prev = S.mode;
@@ -4123,6 +4188,7 @@ function applyStarter(key){
   applyDrawerTab('gs');
  }
  $('starter').value = '';
+ syncElectricalNow();
  dirty = true;
 }
 async function copyText(text, msgEl, msg){
@@ -6146,12 +6212,16 @@ function renderExercise(){
 
 // 画面・コピー・CSVは同じ行を使う。メモは文字列として扱う。
 function reportTable(){
- const rows=[['実験','条件','要求','観測結果','判定','メモ','開始','終了']];
+ const rows=[['実験','条件','要求','設定と操作','観測結果','判定','根拠・メモ','開始','終了']];
  results.forEach((r,i)=>{
-  const [name,,names]=exercises[r.key];
   const metrics=r.metrics.map(([k,v])=>k+'　'+v).join('\n');
+  if(r.free){
+   rows.push([(i+1)+'　詳細操作',r.name,r.req,r.how,metrics,r.verdict,r.basis,fmt(r.start),fmt(r.end)]);
+   return;
+  }
+  const [name,,names]=exercises[r.key];
   for(const {id,verdict,note} of r.items){
-   rows.push([(i+1)+'　'+name,names[r.choice],id,metrics,verdict||'未判定',note,fmt(r.start),fmt(r.end)]);
+   rows.push([(i+1)+'　'+name,names[r.choice],id,'ガイドの手順',metrics,verdict||'未判定',note,fmt(r.start),fmt(r.end)]);
   }
  });
  return rows;
@@ -6159,7 +6229,7 @@ function reportTable(){
 function showResults(){
  if(!results.length)return;
  const [head,...rows]=reportTable();
- $('reportInfo').textContent=results.length+'件の実験を記録しました。ページを閉じるか再読み込みすると消えるので、必要な結果を保存してください。';
+ $('reportInfo').textContent=results.length+'件の結果を記録しました。ページを閉じるか再読み込みすると消えるので、必要な結果を保存してください。';
  $('reportRows').innerHTML='<table class="ex-table"><thead><tr>'+head.map(c=>'<th scope="col">'+c+'</th>').join('')+
   '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  $('reportMsg').textContent='';
@@ -6172,7 +6242,7 @@ function exportText(csv){
   return csv?'"'+cell.replace(/"/g,'""')+'"':cell.replace(/[\t\r\n]+/g,' ／ ');
  }).join(csv?',':'\t')).join('\r\n');
 }
-$('exResults').onclick=$('homeResults').onclick=showResults;
+$('exResults').onclick=$('homeResults').onclick=$('freeResults').onclick=()=>{stopClock();showResults()};
 $('exClose').onclick=()=>$('exReport').close();
 $('exCopy').onclick=()=>copyText(exportText(false),$('reportMsg'),'表をコピーしました。');
 $('exCSV').onclick=()=>{
@@ -6191,22 +6261,38 @@ for(const [key,[name]] of Object.entries(exercises)){
 for(const b of $('guideHome').querySelectorAll('[data-lab]')){
  b.onclick=()=>startLab(b.dataset.lab);
 }
-function openFreeWorkbench(fromExercise){
- if(busy())return;
+function stopClock(){
  flushFastForward();
  if(!paused)$('pause').click();
- if(fromExercise && lab && current){
+}
+// 設計設定・故障・場面・表示をすべて既定に戻す。
+function resetToDefaults(scene,mission){
+ if(drillSettings)restoreDrillSettings();
+ resetCleanParams();
+ resetSim(scene,mission);
+ acc=0;
+}
+function openFreeWorkbench(fromExercise,mission='camera'){
+ if(busy())return;
+ stopClock();
+ if(lab && current){
   current.state=S;
   current.controls=snapshotAllControls();
   current.undo=undoStack;
+ }
+ if(fromExercise && lab && current){
   freeReturn={key:lab,choice:labChoice};
-  S=JSON.parse(JSON.stringify(S));
-  clearUndo();
+  // 送信中のデータと保存領域の参照関係を保ったまま写す。
+  S=structuredClone(S);
   uiState.stageTab=(S.scene==='A' && !S.stowed)?'orb':'phys';
  }else{
   freeReturn=null;
-  if(!S)S=createInitialState('A','camera');
+  resetToDefaults('B',mission);
+  $('truth').checked=false;
+  uiState.stageTab='phys';uiState.split=false;
+  applyLens('all');applyDrawerTab('cfg');
  }
+ clearUndo();
  lab='';
  current=null;
  $('btn_sceneB').classList.toggle('on',S.scene==='B');
@@ -6216,6 +6302,7 @@ function openFreeWorkbench(fromExercise){
  $('exercise').hidden=true;
  $('freeWorkbench').hidden=false;
  $('freeBackEx').classList.toggle('hide',!freeReturn);
+ $('freeResults').hidden=!results.length;
  if(guide.open)guide.close();
  entered=true;lastTickMs=0;logDirty=true;dirty=true;
  readParams();applyStageView();syncPlayControls();syncTopbarHeight();render();
@@ -6247,7 +6334,69 @@ function closeGuide(){
 function exitIntro(){if(!lesson.hidden)lessonHome();else if(entered)closeGuide()}
 $('guideBack').onclick=$('exHome').onclick=openGuide;
 $('guideSkip').onclick=exitIntro;
-$('homeFree').onclick=()=>openFreeWorkbench(false);
+for(const b of document.querySelectorAll('[data-free]'))b.onclick=()=>openFreeWorkbench(false,b.dataset.free);
+$('resetAll').onclick=()=>{
+ cancelFastForward();pushUndo();
+ if(!paused)$('pause').click();
+ resetToDefaults(S.scene,S.mission);render();
+};
+
+// 詳細操作の記録。設定・操作・観測値は自動で残し、根拠と合否は学生が書く。
+function freeSettings(){
+ return defaults.filter(([el,k,v])=>el[k]!==v).map(([el])=>{
+  const val=el.type==='checkbox'?(el.checked?'ON':'OFF'):el.tagName==='SELECT'?el.selectedOptions[0].textContent:el.value;
+  return (el.id.startsWith('f_')?'故障　':'設計　')+labelOf(el).replace(/\s*\(0=[^)]*\)/,'')+' = '+val;
+ });
+}
+function freeObservations(){
+ const at=(n,none)=>n==null?none:fmt(n), n=x=>x+'回';
+ const blind=uiState.lens==='blind';
+ const rows=blind?[['時刻（運用者ブラインド表示）',fmt(S.t)],
+  ['最新のテレメトリ',S.tlm?fmt(S.tlm.rx)+'　'+S.tlm.v.toFixed(2)+' V　'+S.tlm.mode:'未受信'],['地上局の初回受信',at(S.firstRxAt,'未受信')]]:[
+  ['場面・時刻',(S.scene==='A'?'軌道上':'実習室')+'　'+fmt(S.t)],['モード',modeLabel()],
+  ['給電',(S.powered?'あり':'なし')+'　バス '+S.busV.toFixed(2)+' V　放電 '+S.disMa+' mA'],
+  ['電池・電源の電圧',trueVoltage().toFixed(2)+' V'],['RDS TESTピンの抵抗',computeDmm('rds_test').val],
+  ['放出',S.scene==='A'?at(S.deployedAt,S.stowed?'未放出':'開始前'):'—'],
+  ['初回起動',at(S.firstBootAt,S.booted?'開始前':'未起動')],
+  ['衛星の初回送信',at(S.firstTxAt,'未送信')],['地上局の初回受信',at(S.firstRxAt,'未受信')],
+  ['衛星の総送信回数',n(S.emis)],['収納中の送信',n(S.stowedEmis)],['起動後45分未満の送信',n(S.before45Emis)],
+  ['可視外の送信',n(S.losEmis)],['帯域外の送信',n(S.oobEmis)],
+  ['モードの遷移',n(S.transHist.length)+(S.transHist.length?'　最後 '+fmt(S.transHist.at(-1).t)+' '+(MODE_JP[S.transHist.at(-1).from]||S.transHist.at(-1).from)+'→'+(MODE_JP[S.transHist.at(-1).to]||S.transHist.at(-1).to):'')],
+  ['保存・予約',S.store.length+'件・'+S.reservations.length+'件']
+ ];
+ S.rxImg.slice(-3).forEach(i=>rows.push(['受信画像','予約 '+fmt(i.resv)+'　記録時刻 '+fmt(i.stamp)+'　位置 '+i.pos+
+  (!blind && $('truth').checked?'　真の時刻 '+fmt(i.real):'')]));
+ if(S.rxRecCount)rows.push(['受信した放射線データ',S.rxRecCount+'件']);
+ for(const p of S.comm.slice(-12))rows.push(['通信 '+fmt(p.t),(p.dir==='UL'?'指令 ':'衛星から ')+p.src+'→'+p.dest+' '+p.cmd+'　'+p.result]);
+ return rows;
+}
+let draft=null;
+for(const [key,[name]] of Object.entries(exercises))
+ if(key!=='release')$('recReq').add(new Option(key,key));
+$('recBtn').onclick=()=>{
+ stopClock();readParams();
+ const set=freeSettings(), ops=S.ops.map(o=>fmt(o.t)+'　'+o.msg);
+ draft={set,ops,metrics:freeObservations(),start:S.ops[0]?.t??0,end:S.t};
+ const list=(id,items)=>{$(id).innerHTML=(items.length?items:['なし']).map(x=>'<li>'+esc(x)+'</li>').join('')};
+ list('recSet',set);list('recOps',ops);
+ $('recObs').innerHTML=draft.metrics.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('');
+ $('recName').value=$('recBasis').value=$('recVerdict').value='';
+ $('recMsg').textContent='';
+ $('recDlg').showModal();
+};
+$('recCancel').onclick=()=>$('recDlg').close();
+$('recSave').onclick=()=>{
+ const missing=[['recReq','確かめた要求'],['recName','条件の名前'],['recVerdict','合否'],['recBasis','根拠にした値']].filter(([id])=>!$(id).value.trim());
+ if(missing.length){
+  $('recMsg').textContent=missing.map(x=>x[1]).join('、')+'を書いてください。';
+  $(missing[0][0]).focus();return;
+ }
+ results.push({free:true,req:$('recReq').value,name:$('recName').value.trim(),verdict:$('recVerdict').value,basis:$('recBasis').value.trim(),
+  how:['設定：'+(draft.set.join('、')||'既定値のまま'),...draft.ops].join('\n'),metrics:draft.metrics,start:draft.start,end:draft.end});
+ $('recDlg').close();
+ $('freeResults').hidden=false;
+ $('freeResults').textContent='テスト結果（'+results.length+'件）';
+};
 $('exFree').onclick=()=>openFreeWorkbench(true);
 $('freeBackEx').onclick=()=>{
  if(freeReturn){
@@ -6259,7 +6408,7 @@ $('freeBackEx').onclick=()=>{
 };
 guide.oncancel=e=>{e.preventDefault();exitIntro()};
 $('exGloss').onclick=()=>$('gloss').showModal();
-const openManual=()=>$('manualDlg').showModal();
+const openManual=()=>{stopClock();$('manualDlg').showModal()};
 $('manualBtnHome').onclick=$('exManual').onclick=$('manualBtnFree').onclick=openManual;
 $('manualClose').onclick=()=>$('manualDlg').close();
 $('manualDlg').addEventListener('click',e=>{if(e.target===$('manualDlg'))$('manualDlg').close()});
@@ -6267,7 +6416,7 @@ window.addEventListener('resize',()=>{
  if(lab && S.scene==='A')updateMission($('exScene'));
 });
 
-$('glossBtn').onclick=$('glossBtn2').onclick=()=>$('gloss').showModal();
+$('glossBtn').onclick=$('glossBtn2').onclick=()=>{stopClock();$('gloss').showModal()};
 $('glossClose').onclick=()=>$('gloss').close();
 $('gloss').addEventListener('click',e=>{if(e.target===$('gloss'))$('gloss').close()});
 const TIPS={
@@ -6356,6 +6505,7 @@ log('env', 'シミュレーター起動：場面B（実習室）／ RDS-3配線=
 if(location.hash==='#free'){
  $('freeWorkbench').hidden=false;entered=true;syncTopbarHeight();render();
 }else{
+ $('teacherPick').hidden=location.hash!=='#teacher';
  openGuide();
  if(location.hash==='#tutorial')showLesson();
  if(location.hash==='#film'){
@@ -6366,6 +6516,7 @@ if(location.hash==='#free'){
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#tutorial' && !busy())showLesson();
  if(location.hash==='#free' && !busy())openFreeWorkbench(false);
+ if(location.hash==='#teacher'){$('teacherPick').hidden=false;openGuide()}
 });
 requestAnimationFrame(loop);
 })();
