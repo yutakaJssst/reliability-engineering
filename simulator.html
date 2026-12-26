@@ -2162,13 +2162,24 @@ button.ex-main:hover{background:#005f6b}
 "use strict";
 (function(){
 const P = {
- orbit: 5400, sun: 3600, passStart: 600, passLen: 480,
+ orbit: 5400, sun: 3600, passStart: 600, passLen: 480, day: 86400,
  capWh: 3.0, solarW: 1.0, extW: 1.0,
  baseW: 0.35, saveW: 0.15, measJ: 0.6, camJ: 5.0, txW: 0.4,
  vMin: 3.0, vMax: 4.2, sagVperW: 0.15,
  imgTx: 120, recTx: 10, recPerFrame: 50, tlmTx: 2, ackTx: 1,
  storage: 1000, imgUnits: 50, beacon: 30
 };
+// 地上局は地球の自転とともに1日1回転する。衛星（周期90分）から見た地上局の回帰周期（会合周期）は
+// 1/(1/5400−1/86400)=5760秒。1回目の可視は T+00:10:00〜00:18:00、以後は96分ごと（周回ごとに6分遅れる）。
+P.synodic = Math.round(1 / (1 / P.orbit - 1 / P.day));  // 5760（浮動小数の誤差で可視の境界がずれないよう整数にする）
+const passRel = t => (((t - P.passStart) % P.synodic) + P.synodic) % P.synodic;
+const inPass = t => passRel(t) < P.passLen;
+const passEndAt = t => t - passRel(t) + P.passLen;
+const nextAosAt = t => t - passRel(t) + P.synodic;
+// 地上局の位置（衛星軌道と同じ向きの角度を1周=1で表す）と地球の回転角
+const gsFrac = t => ((((P.passStart + P.passLen / 2) / P.synodic) + t / P.day) % 1 + 1) % 1;
+const earthDegAt = t => (t / P.day) * 360;
+const passHalfFrac = (P.passLen / 2) / P.synodic;
 const MODE_JP = {
  OFF: '電源OFF', WAIT: '起動待ち', STANDBY: '待機',
  MISSION: 'ミッション', LOW: '低電力', SAFE: 'Safe'
@@ -2552,7 +2563,7 @@ function step(){
  }
  const ph = S.t % P.orbit;
  const sun = S.scene === 'A' && ph < P.sun;
- const link = S.scene === 'B' || (ph >= P.passStart && ph < P.passStart + P.passLen);
+ const link = S.scene === 'B' || inPass(S.t);
  if (S.scene === 'A' && link !== S.link){
   log('env', link ? 'AOS：可視パス開始（交信可能）' : 'LOS：可視パス終了');
  }
@@ -3419,10 +3430,10 @@ function renderOrbitVisuals(simT, blind){
   return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rad} ${rad} 0 ${span > 0.5 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
  };
  const [sx, sy] = pt(frac, r);
- const aStart = P.passStart / P.orbit, aEnd = (P.passStart + P.passLen) / P.orbit;
- const [gx, gy] = pt((aStart + aEnd) / 2, 66);
+ const gf = gsFrac(simT), aStart = gf - passHalfFrac, aEnd = gf + passHalfFrac;
+ const [gx, gy] = pt(gf, 66);
  const [p0x, p0y] = pt(aStart, r), [p1x, p1y] = pt(aEnd, r);
- const earthDeg = ((simT / 86400) * 360 + visualClockSec * 2.4) % 360;
+ const earthDeg = earthDegAt(simT) % 360;
  const earthSpinEl = $('orb_earth_spin');
  if (earthSpinEl) earthSpinEl.setAttribute('transform', 'rotate(' + earthDeg.toFixed(2) + ' 210 155)');
  const txActive = !blind && (!!S.tx || (S.emis > 0 && S.lastEmis !== null && S.lastEmis >= 0 && (S.t - S.lastEmis) <= 8));
@@ -3473,7 +3484,7 @@ function renderOrbitVisuals(simT, blind){
  const mcx = 298, mcy = 44, mr = 22;
  const [msx, msy] = pt(frac, mr, mcx, mcy);
  $('mini_orb_sun').setAttribute('d', arcPath(0, P.sun / P.orbit, mr, mcx, mcy));
- const [mgx, mgy] = pt((aStart + aEnd) / 2, 11.5, mcx, mcy);
+ const [mgx, mgy] = pt(gf, 11.5, mcx, mcy);
  const [mp0x, mp0y] = pt(aStart, mr, mcx, mcy), [mp1x, mp1y] = pt(aEnd, mr, mcx, mcy);
  $('mini_orb_aos').setAttribute('d', `M ${mgx.toFixed(1)} ${mgy.toFixed(1)} L ${mp0x.toFixed(1)} ${mp0y.toFixed(1)} A ${mr} ${mr} 0 0 1 ${mp1x.toFixed(1)} ${mp1y.toFixed(1)} Z`);
  $('mini_orb_trail').setAttribute('d', arcPath(frac - 0.16, frac, mr, mcx, mcy));
@@ -3503,10 +3514,10 @@ function renderOrbitAndPackets(fq, blind){
   const pos = position(S.t);
   $('orb_info_pos').textContent = '位置: ' + pos.label;
   if (S.link){
-   const rem = (P.passStart + P.passLen) - ph;
+   const rem = passEndAt(S.t) - S.t;
    $('orb_info_next').textContent = '可視パス中（LOSまで ' + dur(rem) + '）';
   } else {
-   const wait = ((P.passStart - ph) + P.orbit) % P.orbit;
+   const wait = nextAosAt(S.t) - S.t;
    $('orb_info_next').textContent = '次の可視パス (AOS) まで ' + dur(wait);
   }
  } else {
@@ -4298,8 +4309,7 @@ function stepToNextAos(){
  }
  pushUndo();
  readParams();
- const ph = S.t % P.orbit;
- const wait = S.link ? ((P.orbit - ph) + P.passStart) : (((P.passStart - ph) + P.orbit) % P.orbit || P.orbit);
+ const wait = nextAosAt(S.t) - S.t;
  startFastForward(wait, 850);
 }
 function stepOneOrbit(){
@@ -4745,14 +4755,14 @@ function drawFlight(canvas,t,fault,powered,tx){
   });
  }else{
   // 放出から45分後〜次の可視時間。授業モデルの可視区間は10〜18分。
-  const tm=5700+phase(29,36)*780;
-  const a=(tm/P.orbit)*tau - Math.PI/2-tau*840/P.orbit;
+  const tm=6060+phase(29,36)*780;
+  const a=(tm/P.orbit-gsFrac(tm))*tau - Math.PI/2;
   const sx=184*Math.cos(a), sy=128+184*Math.sin(a);
   g.lineWidth=1.5;g.strokeStyle='#9ccee2';g.setLineDash([6,5]);
   g.beginPath();g.arc(0,128,184,0,tau);g.stroke();g.setLineDash([]);
   disc(0,128,118,'#70c9ff');disc(0,128,115,grade(-120,128,85,120,'#68bfed','#115795','#051531'));
   disc(0,15,7,'#8df4df');
-  const visible=tm%P.orbit>=P.passStart && tm%P.orbit<P.passStart+P.passLen;
+  const visible=inPass(tm);
   if(visible)path([0,15,sx,sy],'#65fdd8',3);
   g.textAlign='center';g.fillStyle='white';g.font='bold 20px sans-serif';g.fillText('地上局',0,54);
   cube(sx-13,sy,.39,phase(29,36)*2);
@@ -5300,10 +5310,10 @@ const setups={
    S.mission='radiation';$('d_beacon').value='off';$('d_int').value='10';
    $('d_xbee_rec').value=choice===2?'30':'0';
    applyStarter('orbit_ops');
-   S.t=6000;S.log[0].t=6000;S.sun=true;S.link=true;S.soc=0.82;S.mode='MISSION';
+   S.t=6360;S.log[0].t=6360;S.sun=true;S.link=true;S.soc=0.82;S.mode='MISSION';
    readParams();
-   populateOrbitRadiation(641,5991);
-   if(choice>=1){S.xbeeHung=true;S.xbeeHangSince=6000;}
+   populateOrbitRadiation(641,6351);
+   if(choice>=1){S.xbeeHung=true;S.xbeeHangSince=6360;}
   }
  },
  RE4:{
@@ -5424,9 +5434,9 @@ function plan(key,c){
   [820,'3分進める','新たに保存できた件数と破棄された件数を見ます。'],records,
   [845,'受信を確認する','測定したデータを地上局で確認します。']];
  case 'RE2':return [[5160,'南大西洋を通過する','放射線の計数値が15 cps以上になる時刻と位置を調べます。']];
- case 'RE3':return [...(c===2?[[6035,'35秒進める','通信機の再初期化が起こるかを見ます。']]:[]),records,
-  [c===2?6165:6130,'受信を確認する','要求から130秒間の受信件数と放射線のピークを調べます。']];
- case 'RE4':return [[6000,'可視時間まで進める','日照中の発電量と消費量を見ます。'],records,
+ case 'RE3':return [...(c===2?[[6395,'35秒進める','通信機の再初期化が起こるかを見ます。']]:[]),records,
+  [c===2?6525:6490,'受信を確認する','要求から130秒間の受信件数と放射線のピークを調べます。']];
+ case 'RE4':return [[6360,'可視時間まで進める','日照中の発電量と消費量を見ます。'],records,
   [10800,'1周回を終える','日陰を含む90分間の発電量と消費量を比べます。']];
  case 'RE5':return c?[still]:[1,2,3,1,1,2,2].map((n,i)=>['rds'+n,'RDS-'+n+'を'+([3,5].includes(i)?'押す':'離す'),
   '分離検知スイッチの押し方を変え、抵抗と給電の有無を見ます。']);
@@ -5517,7 +5527,7 @@ function exerciseMetrics(key,choice){
   const los=up(p=>p.t<P.passStart)?.result ||
    (logged('gs','可視外のため送信抑止')?'BLOCKED':logged('gs','可視外送信（到達せず）')?'LOS_DROP':dash);
   return [
-   ['地上局の可視外指令',los],['可視中の指令',up(p=>p.t>=P.passStart && p.t<P.passStart+P.passLen)?.result||dash],
+   ['地上局の可視外指令',los],['可視中の指令',up(p=>inPass(p.t))?.result||dash],
    ['要求したTLMの受信',at(logged('gs','TLM受信：')?.t,'未受信')],
    ['衛星の可視外送信',count(S.losEmis)],['衛星の総送信回数',count(S.emis)]
   ];
@@ -5633,7 +5643,7 @@ function flightVizBuild(host){
   <circle r="85" fill="#228ed2" opacity=".13"/><circle r="81" fill="#44cbfb" opacity=".18"/>
   <circle r="77" fill="url(#flightVizSea)" stroke="#91def4" stroke-width="1.5"/>
   <g clip-path="url(#flightVizGlobe)">
-   <g fill="#6bbfa7" stroke="#a2d8ba" stroke-width=".65" stroke-linejoin="round">
+   <g data-v="land"><g fill="#6bbfa7" stroke="#a2d8ba" stroke-width=".65" stroke-linejoin="round">
     <path d="M-85 -25L-68 -60 -51 -58 -46 -50 -54 -40 -38 -44 -31 -32 -19 -33 -11 -19 -16 -8 -27 -9 -23 -2 -9 6 -11 12 -35 1 -42 -13 -47 -7 -49 -16 -61 -26 -73 -14 -74 1Z"/>
     <path d="M-8 7L6 10 22 23 16 34 9 35 3 47 -4 51 -9 65 -14 66 -13 53 -16 33 -24 23 -17 14Z"/>
     <path d="M-15 -79L13 -73 7 -59 -1 -57 -9 -46 -18 -54 -14 -65 -22 -71Z M16 -48L33 -59 51 -67 76 -43 88 -6 67 14 72 27 54 37 45 28 39 4 25 -6 31 -19 44 -15 41 -25 27 -28 18 -22 10 -30 24 -35Z"/>
@@ -5641,7 +5651,7 @@ function flightVizBuild(host){
    <g fill="none" stroke="#f5ffff" opacity=".48" stroke-linecap="round">
     <path d="M-78 -31Q-45 -68 -9 -52M-33 -37Q-18 -44 -4 -40M-68 12Q-53 24 -32 22M6 4Q32 -6 56 1M-31 53Q-10 57 25 40" stroke-width="3"/>
     <path d="M-68 -26Q-50 -43 -24 -45M-53 23Q-31 32 -3 27M6 33Q28 23 45 27M-37 48Q-20 51 -8 49" stroke-width="1.6"/>
-   </g>
+   </g></g>
    <path d="M0 -81Q-59 0 0 81H85V-81Z" fill="url(#flightVizShadow)"/>
    <g fill="#ffe791">${Array.from({length:24},(_,i)=>'<circle cx="'+(33+Math.sin(i*3.8)*16+(i%4)*6)+'" cy="'+(-26+i*2.23+6*Math.cos(i))+'" r="'+(.45+i%4*.19)+'"/>').join('')}</g>
   </g>
@@ -5726,12 +5736,8 @@ function flightVizBuild(host){
   return [r*Math.cos(a),r*Math.sin(a)];
  };
  const arc=(from,to)=>'M'+point(from)+' A122 122 0 '+(to-from>P.orbit/2?1:0)+' 1 '+point(to);
- const station=point(P.passStart+P.passLen/2,76);
  e.sunArc.setAttribute('d',arc(0,P.sun));
- e.pass.setAttribute('d',arc(P.passStart,P.passStart+P.passLen)+'L'+station+'Z');
- e.station.setAttribute('transform','translate('+station+')');
- e.link.setAttribute('x1',station[0]);e.link.setAttribute('y1',station[1]);
- return {svg,e,point,arc,station,old:null};
+ return {svg,e,point,arc,station:[0,0],old:null};
 }
 function updateMission(host){
  if(!host || !S)return;
@@ -5741,11 +5747,17 @@ function updateMission(host){
   return;
  }
  if(!v || v.svg.parentNode!==host)v=host.flightViz=flightVizBuild(host);
- const {e,point,arc,station}=v, now=performance.now(), reduced=prefersReducedMotion();
+ const {e,point,arc}=v, now=performance.now(), reduced=prefersReducedMotion();
+ // 地上局は地球とともに自転する。可視範囲は地上局の位置から求める。
+ const frac2t=f=>f*P.orbit, gf=gsFrac(S.t), station=point(frac2t(gf),76);v.station=station;
  const attr=(el,k,x)=>{if(el.getAttribute(k)!==String(x))el.setAttribute(k,x);};
  const text=(el,s)=>{if(el.textContent!==s)el.textContent=s;};
  const show=(el,yes)=>attr(el,'display',yes?'inline':'none');
  const move=(el,p)=>attr(el,'transform','translate('+p+')');
+ attr(e.land,'transform','rotate('+(earthDegAt(S.t)%360).toFixed(2)+')');
+ attr(e.station,'transform','translate('+station+')');
+ attr(e.link,'x1',station[0]);attr(e.link,'y1',station[1]);
+ attr(e.pass,'d','M'+point(frac2t(gf-passHalfFrac))+' A122 122 0 0 1 '+point(frac2t(gf+passHalfFrac))+'L'+station+'Z');
  // 狭い画面では軌道と拡大図を縦に並べる。
  const narrow=window.innerWidth<=540;
  if(v.narrow!==narrow){
@@ -5771,7 +5783,7 @@ function updateMission(host){
  if(old && !cam && S.lastMeas>old.meas)v.measure=now;
  if(old && pk && S.pktSeq!==old.seq){
   v.packet=now;v.up=pk.dir==='UL';v.success=v.up?pk.result==='ACK':['ACK','RX','NACK'].includes(pk.result);
-  v.atPacket=point(pk.t);v.inRange=(pk.t%P.orbit>=P.passStart && pk.t%P.orbit<P.passStart+P.passLen);
+  v.atPacket=point(pk.t);v.inRange=inPass(pk.t);
   if(pk.result==='BLOCKED')v.packet=-Infinity;
  }
  v.old={model:S,t:S.t,held,seq:S.pktSeq,capTime,meas:S.lastMeas,emis:S.emis};
